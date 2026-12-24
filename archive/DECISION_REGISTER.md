@@ -63,3 +63,26 @@ See the UI/UX handoff for the full locked, rejected, postponed and unresolved li
 - Actual two-way ChatGPT sync implementation and authentication/data flow.
 - Exact current cloud storage provider/schema and encryption details.
 - Full historic decision numbering and chronology pending ChatGPT export.
+
+
+## Canonical product / UX baseline from 2026-11-20 handoff
+
+The canonical design handoff explicitly distinguishes design direction from implementation proof. Preserve these items unless the owner confirms a change:
+
+- One Aadhini identity across device environments; personality remains consistent while behaviour adapts to mode.
+- Tamil-first, English-supported, natural Tanglish; text and voice are both supported.
+- Normal, Task, Professional/Work, Emotional Support, Presence, Guardian, TV Kids, TV Entertainment, TV Work, BIK-E and Avita Work environments are documented. Exact dialogue scripts and some activation rules remain unresolved.
+- Presence/avatar is optional and OFF by default.
+- Memory user experience: Recent, Important and Patterns; user can review, edit, pin and forget retained items.
+- Privacy/security levels: Normal, Protected and High-risk/privileged; use Android biometric/device credential for protected access.
+- No silent call recording, no silent transcription, no automatic read-aloud of ordinary notifications, and no sensitive lock-screen exposure without authentication.
+- BIK-E must never guess gear state; safety and riding information take priority.
+- TV is a dedicated full-screen environment, not phone mirroring.
+- Do not redesign frozen UX, add bottom navigation, force the avatar, or introduce generic chatbot greetings rejected in the handoff.
+
+## Branch and implementation decision status
+
+- The repository has multiple later prototype branches. No branch is selected as the canonical production base by this archive.
+- A successful CI run does not establish the installed APK or active renderer.
+- The Core Engine v1 branch has both an AadhiniCoreClient adapter and an OfflineTamilProvider path. The inspected MainActivity uses the offline provider at that branch head. Do not assume the Termux client is active.
+- Universal Memory v2 remains approved design, not verified implementation. Do not migrate or replace SQLite/cloud components until the live Termux runtime and database are backed up and inspected.
