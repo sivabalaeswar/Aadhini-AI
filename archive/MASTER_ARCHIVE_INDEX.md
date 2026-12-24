@@ -36,7 +36,7 @@ This is a continuation archive, not a new-project brief. It must not restart, re
 - [Phase 2 P1.2 Memory & Provider Audit](PHASE2_P1.2_MEMORY_PROVIDER_AUDIT_2026-12-24.md) — read-only audit of three memory stores, provider paths, call sites, approval/scheduler boundaries and database integrity; no source or DB changes.
 - [P2-A/P2-B Compatibility-First Gateway Design](P2A_P2B_COMPATIBILITY_FIRST_GATEWAY_DESIGN_2026-12-24.md) — versioned API proposal, legacy endpoint compatibility, staged rollout and test gates; Python transitional backend selected.
 - [P2 Gateway G0 Backend Decision & Contract Freeze](P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md) — owner-approved Aadhini Core v3 Python backend, frozen G1 /v1/chat contract, legacy compatibility rules, safe error baseline and G1/G2 gates.
-- [P2 Gateway G1 Mocked Contract Test Report](P2_GATEWAY_G1_MOCKED_CONTRACT_TEST_REPORT_2026-12-25.md) — isolated contract reference harness and 14 passing Python unit tests; explicitly not a running Gateway or live integration.
+- [P2 Gateway G1 Mocked Contract Test Report](P2_GATEWAY_G1_MOCKED_CONTRACT_TEST_REPORT_2026-12-25.md) — isolated contract reference harness and 14 passing Python unit tests.\n- [P2 Gateway G1 Implementation Report](P2_GATEWAY_G1_IMPLEMENTATION_REPORT_2026-12-25.md) — localhost Gateway adapter, legacy/Bridge routing, 12 mocked integration tests and successful GitHub Actions validation; live Termux/device integration remains pending.
 
 ## Project repositories identified
 
@@ -70,4 +70,4 @@ All five conversation JSON files uploaded for this audit were parsed (406 conver
 - P2-A/P2-B: compatibility-first Gateway design committed; versioned /v1/chat proposal and legacy API preservation matrix documented. Backend choice and live port allocation remain explicit decisions; no runtime implementation started.
 - ChatGPT Project upload: pending user action; GitHub archive branch is available now.\n- Phase 1 integration audit: documentation committed; no application source, DB schema, service or port was changed.
 
-**Important:** The audit branch contains documentation only. No application source code, prototype branch, default branch or installed APK was changed by the archive work.
+**Important:** The historical archive branch remains documentation-focused. The separate `engineering/aadhini-gateway-v1` branch contains the isolated Gateway adapter and mocked tests. The default branch, production Core/NiRa/Bridge/Mobile Agent sources, Android clients, databases and installed APKs remain unchanged.
