@@ -32,6 +32,7 @@ This is a continuation archive, not a new-project brief. It must not restart, re
 - [Implementation Register](IMPLEMENTATION_REGISTER.md) — repository, device and runtime evidence with status distinctions.
 - [Repository Branch Audit](REPOSITORY_BRANCH_AUDIT.md) — main + engineering/prototype branches, commit chronology, Core/Platform/Android implementation notes and test-tree inventory.
 - [Runtime and Build Audit](RUNTIME_AND_BUILD_AUDIT.md) — source-level GitHub runtime, memory persistence, ports, avatar dependencies, API-key handling, CI artifact evidence and prioritized device checks.\n- [Phase 1 Runtime & Integration Audit](PHASE1_RUNTIME_INTEGRATION_AUDIT_2026-12-24.md) — read-only Motorola/Termux source audit of Aadhini Core v3, NiRa Core, Bridge v02, Mobile Agent, SQLite inventory, permissions, approvals, scheduler, historical migration scripts and integration gaps.
+- [Phase 2 Integration Blueprint](PHASE2_INTEGRATION_BLUEPRINT_2026-12-24.md) — target system boundaries, component ownership, request lifecycle, memory integration, security gates, staged integration sequence and open decisions; planning only.
 
 ## Project repositories identified
 
