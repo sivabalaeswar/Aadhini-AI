@@ -51,3 +51,24 @@ The archive is not complete until:
 
 **Phase 1 — Historical Audit / source collection.**  
 No application source code has been modified by this archive operation.
+
+
+## Additional audit documents (2026-12-24)
+
+- [Repository Branch Audit](REPOSITORY_BRANCH_AUDIT.md) — main + engineering/prototype branches, commit chronology, Core/Platform/Android implementation notes and test-tree inventory.
+- [Runtime and Build Audit](RUNTIME_AND_BUILD_AUDIT.md) — source-level runtime, memory persistence, ports, avatar dependencies, API-key handling, CI artifact evidence and prioritized device checks.
+
+## Newly discovered branch checkpoints
+
+The Aadhini-AI repository has later branches beyond `main`: `prototype/aadhini-core-engine-v1`, `prototype/aadhini-android-hybrid-shell`, `prototype/aanira-v01-live-3d-avatar`, `prototype/aanira-v02-fullscreen-avatar` and `engineering/ui-foundation`. These branches have not been merged by this archive. Their exact head commits and differences are recorded in the branch audit.
+
+## Updated audit status
+
+- Library handoff and canonical design baseline: read through the available full handoff.
+- GitHub branch inventory and key source audit: expanded.
+- CI artifact evidence: inspected for one successful Aadhini hybrid build and one successful Newavatar build.
+- Runtime/device/SQLite reconciliation: pending fresh inspection on the user's devices.
+- Full ChatGPT conversation extraction: pending Data Export upload.
+- ChatGPT Project upload: pending user action; GitHub archive branch is available now.
+
+**Important:** The audit branch contains documentation only. No application source code, prototype branch, default branch or installed APK was changed by the archive work.
