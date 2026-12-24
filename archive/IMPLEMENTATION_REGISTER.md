@@ -64,3 +64,21 @@ Observed project:
 ## Important rule
 
 A source file existing in Git is not proof that its class is called at runtime. A successful CI run is not proof that a particular artifact was installed. Keep evidence levels separate.
+
+
+## Additional verified source/CI details (2026-12-24)
+
+| Area | Additional evidence | Updated status | Required follow-up |
+|---|---|---|---|
+| Later Aadhini branches | Core Engine v1, Hybrid Shell, AaNira v01/v02 and UI foundation branches exist | COMMITTED / BRANCHES NOT MERGED | Identify owner-intended working branch from local checkout and installed APK |
+| Termux bridge adapter | AadhiniCoreClient exists with 8766 default and chat/health/memory APIs | COMMITTED; WIRING UNVERIFIED | Compare live Termux routes and check whether current Android build calls it |
+| Offline Tamil provider | OfflineTamilProvider is injected by core-engine-v1 MainActivity | COMMITTED | Validate current Motorola build and speech services |
+| Durable SQLite memory | Kotlin BasicMemoryEngine uses mutable in-process list; repo tree does not include Termux Python runtime | NOT VERIFIED IN GITHUB SOURCE | Inspect actual Termux package and database files on device |
+| Universal Memory v2 | Cloud + bidirectional ChatGPT sync approved | APPROVED / NOT IMPLEMENTED OR VERIFIED | Audit actual current persistence/sync implementation before migration |
+| Aadhini hybrid CI | Successful run 45745299415; 40,311,763-byte artifact | BUILD OBSERVED | Confirm artifact identity and device installation |
+| Newavatar CI | Successful run 48771327108; 2,355,259-byte artifact | BUILD OBSERVED | Install/test; inspect actual bundled model |
+| Newavatar CDN dependencies | index.html imports Three.js/GLTFLoader/OrbitControls from jsDelivr | SOURCE VERIFIED | Make local bundled assets authoritative if offline behaviour is required |
+| Newavatar API key storage | Gemini key stored in WebView localStorage; direct Gemini request | SOURCE VERIFIED / SECURITY REVIEW NEEDED | Move to secure owner-controlled secret handling after architecture review |
+| Newavatar local chat URL | index.html points to 8765 while Core adapter defaults to 8766 | SOURCE VERIFIED / CONTRACT MISMATCH | Inspect live service ports; do not change blindly |
+| Avatar renderer | WebView and Filament sources exist; Filament asset name and runtime selection need reconciliation | PARTIAL / UNRESOLVED | Trace active renderer and asset path in selected branch and device build |
+| Automated tests | No conventional test directories found in six inspected branch trees | NOT FOUND IN REPO TREES | Add tests only within existing architecture after baseline audit |
