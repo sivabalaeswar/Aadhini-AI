@@ -1,6 +1,6 @@
 # Aadhini OS — P2-A/P2-B Compatibility-First Gateway Design
 Date: 2026-12-24
-Status: Design proposal; no source, database, service, port or Android client changes performed.
+Status: G0 backend decision approved; G0 API contract baseline frozen for G1 mocked tests. No source, database, service, port or Android client changes performed.
 
 ## 1. Purpose
 Define a reversible API compatibility layer and staged Aadhini Gateway rollout using the audited existing Termux services. This document continues the existing Aadhini OS architecture; it does not replace or restart it.
@@ -81,13 +81,13 @@ Return service identity, API version and component readiness. Do not disclose se
 - Resolve the NiRa Core/Bridge 8765 collision by assigning distinct backend ports only in a documented cutover plan with rollback. Do not move either service yet.
 - Gateway candidate port is selected only after the live check and a recorded decision.
 
-## 8. Backend selection decision — unresolved
-The audit establishes Aadhini Core v3 as the architectural owner, but it does not prove the final runtime deployment choice. Before G2, select one of:
-1. Aadhini Core v3 Python as the initial backend behind a thin Gateway;
-2. Kotlin Core runtime after its Android integration path is made real and tested;
-3. A transitional Gateway that delegates to an explicitly selected existing backend while Core ownership is progressively consolidated.
-
-Do not silently choose the Kotlin prototype or treat NiRa Core as Master Core. The preferred low-risk proposal is option 1 as a transitional backend, while keeping the final deployment choice explicitly reviewable.
+## 8. Backend selection decision — APPROVED
+The project owner selected **Aadhini Core v3 Python** as the initial transitional backend behind the Gateway.
+- This is a transitional runtime choice; it does not change canonical ownership or reject the Kotlin Core prototype.
+- Gateway uses a narrow internal adapter to Aadhini Core v3. Gateway must not access SQLite directly or bypass Core policy.
+- Provider/model response metadata is included only when actually confirmed by the backend.
+- The decision and frozen G1 API baseline are recorded in `P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md`.
+- Universal Memory v2 cloud/ChatGPT sync and full capability execution remain unimplemented/unverified.
 
 ## 9. Test matrix and acceptance gates
 - Contract validation: valid request, missing message, malformed JSON, oversized body, unsupported mode.
@@ -114,10 +114,11 @@ Do not silently choose the Kotlin prototype or treat NiRa Core as Master Core. T
 - No BIK-E hardware integration.
 - No port changes, Android app edits, APK build/install or service start in this design-only stage.
 
-## 12. Decisions required before runtime implementation
-1. Confirm transitional backend choice for G2 (recommended proposal: Aadhini Core v3 Python behind Gateway).
-2. Approve the versioned /v1/chat contract and legacy compatibility matrix.
-3. After the fresh listener check, record Gateway and backend port allocation.
+## 12. G0 decision and next gates
+1. **Backend:** approved — Aadhini Core v3 Python (transitional).
+2. **API contract:** G1 baseline frozen in `P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md`.
+3. **Next:** G1 mocked contract tests only; no service start or socket bind.
+4. **Before G2:** perform a fresh consolidated Termux listener/startup check, then record Gateway/backend port allocation and rollback plan.
 
 ## 13. Current status
-P2-A/P2-B design proposal documented. Implementation has not started. Existing architecture, code, databases, ports and Android clients remain unchanged.
+P2-A/P2-B design documented; G0 backend decision and G1 contract baseline recorded. G1 implementation/tests have not yet been run. Existing application source, databases, ports, running services and Android clients remain unchanged.
