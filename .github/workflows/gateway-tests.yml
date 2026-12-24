@@ -1,0 +1,28 @@
+name: Aadhini Gateway Tests
+
+on:
+  push:
+    branches:
+      - engineering/aadhini-gateway-v1
+  pull_request:
+    branches:
+      - engineering/aadhini-gateway-v1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gateway-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Gateway modules
+        run: python -m py_compile gateway_contract.py gateway_server.py
+      - name: Run Gateway unit and mocked integration tests
+        run: python -m unittest discover -s tests -v
