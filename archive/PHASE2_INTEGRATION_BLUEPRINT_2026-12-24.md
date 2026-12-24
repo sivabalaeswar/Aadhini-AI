@@ -58,7 +58,7 @@ The avatar is a presentation surface. It must not own system memory, API secrets
 - Scheduler: records due events and requests approval. It must not imply a scheduled action ran until an executor reports completion.
 - BIK-E: separate device adapter and safety boundary; no direct access to general assistant secrets or unrelated capabilities.
 
-## 5. Port and endpoint reconciliation — decision pending
+## 5. Port and endpoint reconciliation — allocation pending
 Observed defaults: NiRa Core 8765; Bridge v02 8765 (collision); Aadhini Core v3 8766; Mobile Agent 8767; Newavatar calls 8765.
 Do not change ports based on this proposal alone. First capture current start scripts, app base URLs, health payloads and actual listener state together. Then select one canonical gateway endpoint and update clients through a compatibility period. Avoid two servers binding the same host/port. Record any allocation as a decision before implementation.
 
@@ -107,12 +107,12 @@ Before implementation: inventory each DB schema, row counts, timestamps and rest
 - Motorola tests cover offline, provider failure, approval denial, replay, timeout and recovery.
 - CI build success is reported separately from device install/runtime test success.
 
-## 11. Open decisions requiring explicit user choice before code changes
-1. Canonical gateway placement: Aadhini Core Python runtime, Kotlin Core runtime, or a thin gateway over one selected Core.
-2. Which current chat backend is retained as a compatibility adapter during cutover.
-3. Cloud provider and encryption/key ownership for Universal Memory v2.
-4. Exact ChatGPT sync mechanism and scope within supported interfaces.
-5. Port allocation after live endpoint/start-script evidence is collected.
+## 11. Decisions and remaining gates
+1. **Transitional Gateway backend — APPROVED:** Aadhini Core v3 Python, selected by the project owner on 2026-12-24. Kotlin Core remains part of the project and is not rejected.
+2. **G0 API contract baseline — FROZEN for G1 mocked tests:** see `P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md`.
+3. Cloud provider and encryption/key ownership for Universal Memory v2 remain open.
+4. Exact ChatGPT sync mechanism and scope within supported interfaces remain open.
+5. Gateway/backend port allocation remains open until a fresh consolidated listener/startup check before G2.
 
 ## 12. Current phase status
 - Phase 1 source/runtime audit: documented.
@@ -123,4 +123,4 @@ Before implementation: inventory each DB schema, row counts, timestamps and rest
 - Port changes: none.
 - Live end-to-end Motorola integration: not yet verified.
 
-Next safe action: review and explicitly select the transitional backend and API contract. Then perform one fresh consolidated listener/startup check before G2. Do not change ports or clients before that gate.
+G0 backend decision is recorded: Aadhini Core v3 Python. G0 API contract baseline is frozen for G1 mocked tests. Next safe action: implement/run G1 mocked contract tests without starting services or binding ports. Before G2, perform one fresh consolidated Termux listener/startup check and record port allocation. Do not change ports or clients before that gate.
