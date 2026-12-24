@@ -34,6 +34,7 @@ This is a continuation archive, not a new-project brief. It must not restart, re
 - [Runtime and Build Audit](RUNTIME_AND_BUILD_AUDIT.md) — source-level GitHub runtime, memory persistence, ports, avatar dependencies, API-key handling, CI artifact evidence and prioritized device checks.\n- [Phase 1 Runtime & Integration Audit](PHASE1_RUNTIME_INTEGRATION_AUDIT_2026-12-24.md) — read-only Motorola/Termux source audit of Aadhini Core v3, NiRa Core, Bridge v02, Mobile Agent, SQLite inventory, permissions, approvals, scheduler, historical migration scripts and integration gaps.
 - [Phase 2 Integration Blueprint](PHASE2_INTEGRATION_BLUEPRINT_2026-12-24.md) — target system boundaries, component ownership, request lifecycle, memory integration, security gates, staged integration sequence and open decisions; planning only.
 - [Phase 2 P1.2 Memory & Provider Audit](PHASE2_P1.2_MEMORY_PROVIDER_AUDIT_2026-12-24.md) — read-only audit of three memory stores, provider paths, call sites, approval/scheduler boundaries and database integrity; no source or DB changes.
+- [P2-A/P2-B Compatibility-First Gateway Design](P2A_P2B_COMPATIBILITY_FIRST_GATEWAY_DESIGN_2026-12-24.md) — versioned API proposal, legacy endpoint compatibility, staged rollout, test gates, unresolved backend/port decisions; design only.
 
 ## Project repositories identified
 
@@ -53,7 +54,7 @@ The archive is not complete until:
 
 ## Current phase
 
-**Phase 1 runtime/integration audit and Phase 2 P1.2 memory/provider audit completed; compatibility-first gateway design is next.** Historical export extraction and cross-source reconciliation remain part of the wider archive.  
+**Phase 1 runtime/integration audit, Phase 2 P1.2 memory/provider audit and P2-A/P2-B Gateway design completed; implementation gates remain.** Historical export extraction and cross-source reconciliation remain part of the wider archive.  
 All five conversation JSON files uploaded for this audit were parsed (406 conversation records). Aadhini-related historical content has been added as a separate supplement. The four companion export metadata/asset files were retained as metadata/context sources; unrelated personal conversation content was excluded.
 
 ## Audit status
@@ -64,6 +65,7 @@ All five conversation JSON files uploaded for this audit were parsed (406 conver
 - ChatGPT export extraction: five conversation JSON files parsed; historical supplement committed.
 - Runtime/device/SQLite reconciliation: Phase 1 and P1.2 read-only Termux inspections completed; seven SQLite databases integrity-checked and backed up; live end-to-end execution remains unverified.
 - Phase 2 P1.2: three separate memory stores confirmed; all seven SQLite databases passed integrity_check; provider routing and Bridge executor gaps documented. No application source, database, service or port changed.
+- P2-A/P2-B: compatibility-first Gateway design committed; versioned /v1/chat proposal and legacy API preservation matrix documented. Backend choice and live port allocation remain explicit decisions; no runtime implementation started.
 - ChatGPT Project upload: pending user action; GitHub archive branch is available now.\n- Phase 1 integration audit: documentation committed; no application source, DB schema, service or port was changed.
 
 **Important:** The audit branch contains documentation only. No application source code, prototype branch, default branch or installed APK was changed by the archive work.
