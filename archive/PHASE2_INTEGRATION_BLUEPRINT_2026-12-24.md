@@ -116,10 +116,11 @@ Before implementation: inventory each DB schema, row counts, timestamps and rest
 
 ## 12. Current phase status
 - Phase 1 source/runtime audit: documented.
-- Phase 2 integration blueprint: documented as proposal.
+- Phase 2 P1.2 memory/provider audit: documented; seven DB integrity checks passed.
+- P2-A/P2-B compatibility-first Gateway design: documented in `P2A_P2B_COMPATIBILITY_FIRST_GATEWAY_DESIGN_2026-12-24.md`.
 - Source code changes: none.
 - Database migrations: none.
 - Port changes: none.
 - Live end-to-end Motorola integration: not yet verified.
 
-Next safe action: capture a single consolidated read-only Termux snapshot of service start scripts, client base URLs, route definitions and current listeners; compare it against this blueprint before choosing the canonical gateway.
+Next safe action: review and explicitly select the transitional backend and API contract. Then perform one fresh consolidated listener/startup check before G2. Do not change ports or clients before that gate.
