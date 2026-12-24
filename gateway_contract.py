@@ -44,6 +44,8 @@ def serialize_core_response(request, upstream):
         raise ContractError("upstream_invalid_response","The Core returned an invalid response.",502)
     status = upstream.get("action_status","response_only")
     if status not in VALID_STATUSES: status = "failed"
+    if status == "succeeded" and upstream.get("executor_confirmed") is not True:
+        status = "response_only"
     out = {"request_id":request["request_id"],"conversation_id":request["conversation_id"],
            "status":status,"reply":upstream["reply"]}
     if isinstance(upstream.get("mode"),str): out["mode"] = upstream["mode"]
