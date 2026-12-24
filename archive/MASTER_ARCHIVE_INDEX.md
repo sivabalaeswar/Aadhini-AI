@@ -31,7 +31,7 @@ This is a continuation archive, not a new-project brief. It must not restart, re
 - [Decision Register](DECISION_REGISTER.md) — preserved principles, locked decisions and unresolved discrepancies.
 - [Implementation Register](IMPLEMENTATION_REGISTER.md) — repository, device and runtime evidence with status distinctions.
 - [Repository Branch Audit](REPOSITORY_BRANCH_AUDIT.md) — main + engineering/prototype branches, commit chronology, Core/Platform/Android implementation notes and test-tree inventory.
-- [Runtime and Build Audit](RUNTIME_AND_BUILD_AUDIT.md) — source-level runtime, memory persistence, ports, avatar dependencies, API-key handling, CI artifact evidence and prioritized device checks.
+- [Runtime and Build Audit](RUNTIME_AND_BUILD_AUDIT.md) — source-level GitHub runtime, memory persistence, ports, avatar dependencies, API-key handling, CI artifact evidence and prioritized device checks.\n- [Phase 1 Runtime & Integration Audit](PHASE1_RUNTIME_INTEGRATION_AUDIT_2026-12-24.md) — read-only Motorola/Termux source audit of Aadhini Core v3, NiRa Core, Bridge v02, Mobile Agent, SQLite inventory, permissions, approvals, scheduler, historical migration scripts and integration gaps.
 
 ## Project repositories identified
 
@@ -51,7 +51,7 @@ The archive is not complete until:
 
 ## Current phase
 
-**Phase 2 — Export extraction completed; cross-source reconciliation remains.**  
+**Phase 1 runtime/integration source audit completed; implementation planning is next.** Historical export extraction and cross-source reconciliation remain part of the wider archive.  
 All five conversation JSON files uploaded for this audit were parsed (406 conversation records). Aadhini-related historical content has been added as a separate supplement. The four companion export metadata/asset files were retained as metadata/context sources; unrelated personal conversation content was excluded.
 
 ## Audit status
@@ -60,7 +60,7 @@ All five conversation JSON files uploaded for this audit were parsed (406 conver
 - GitHub branch inventory and key source audit: expanded.
 - CI artifact evidence: inspected for one successful Aadhini hybrid build and one successful Newavatar build.
 - ChatGPT export extraction: five conversation JSON files parsed; historical supplement committed.
-- Runtime/device/SQLite reconciliation: pending fresh read-only inspection on the user's devices.
-- ChatGPT Project upload: pending user action; GitHub archive branch is available now.
+- Runtime/device/SQLite reconciliation: Phase 1 read-only Termux inspection completed; seven SQLite databases integrity-checked and backed up; live end-to-end execution remains unverified.
+- ChatGPT Project upload: pending user action; GitHub archive branch is available now.\n- Phase 1 integration audit: documentation committed; no application source, DB schema, service or port was changed.
 
 **Important:** The audit branch contains documentation only. No application source code, prototype branch, default branch or installed APK was changed by the archive work.
