@@ -26,6 +26,10 @@ class ResponseContractTests(unittest.TestCase):
         out=serialize_core_response(req,{"reply":"Hello","mode":"companion","provider":"Gemini","model":"gemini-2.5-flash","memory_used":True,"memory_saved":False,"memory_id":7})
         self.assertEqual(out["status"],"response_only"); self.assertEqual(out["provider"],"Gemini")
         self.assertEqual(out["memory"],{"used":True,"saved":False,"source_id":"7"})
+    def test_success_status_requires_executor_confirmation(self):
+        req=validate_request({"message":"Hi"})
+        self.assertEqual(serialize_core_response(req,{"reply":"Done","action_status":"succeeded"})["status"],"response_only")
+        self.assertEqual(serialize_core_response(req,{"reply":"Done","action_status":"succeeded","executor_confirmed":True})["status"],"succeeded")
     def test_unknown_provider_and_model_omitted(self):
         out=serialize_core_response(validate_request({"message":"Hi"}),{"reply":"Hello"})
         self.assertNotIn("provider",out); self.assertNotIn("model",out)
