@@ -168,3 +168,20 @@ The export should be filtered for Aadhini / Aadhini OS / NiRa / BIK-E / Aadhini 
 - [ ] Final master handoff generated.
 
 **This document is an initial evidence-backed audit, not the completed archive.**
+
+
+## 5. Additional branch and runtime audit findings (2026-12-24)
+
+The repository branch inventory revealed that `main` is not the latest known engineering checkpoint. Later branches exist for Core Engine v1, Android Hybrid Shell, AaNira v01/v02 and UI foundation. The branch names, observed head SHAs and commit chronology are recorded in [REPOSITORY_BRANCH_AUDIT.md](REPOSITORY_BRANCH_AUDIT.md). No branches were merged or deleted.
+
+Source inspection of `prototype/aadhini-core-engine-v1` confirms an injected Core AIProvider design and a Termux client adapter defaulting to port 8766. However, the inspected MainActivity at that branch head injects OfflineTamilProvider, not AadhiniCoreClient. The same milestone document explicitly describes a free-first offline Android baseline. The Kotlin BasicMemoryEngine stores SHORT_TERM records in a mutable in-process list; it is not durable SQLite.
+
+Source inspection of Newavatar found a separate Android WebView wrapper. Its page currently points to local chat port 8765, imports Three.js dependencies from jsDelivr even though local copies are bundled, and stores a Gemini key in WebView localStorage. These are implementation/security/availability mismatches to resolve only after inspecting the live phone setup. The bundled GLB's Git tree size is 1,948 bytes, so it must not be assumed to be the final production avatar model.
+
+CI evidence was strengthened:
+- Aadhini hybrid run 45745299415 completed successfully and uploaded a 40,311,763-byte debug APK artifact.
+- Newavatar run 48771327108 completed successfully and uploaded a 2,355,259-byte debug APK artifact.
+
+These CI results prove successful builds and uploads only. No physical Motorola installation/validation was established by these results. No conventional automated test directory was found in the inspected branch trees.
+
+See [RUNTIME_AND_BUILD_AUDIT.md](RUNTIME_AND_BUILD_AUDIT.md) for the detailed source-level findings and prioritized verification checklist.
