@@ -41,7 +41,7 @@ class AadhiniHomeWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_ampm, SimpleDateFormat("a", Locale.getDefault()).format(now))
             views.setTextViewText(R.id.widget_date, SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now))
 
-            // Weather stays honest until a live weather source is connected.
+            // Weather values will be populated by Aadhini's own live weather provider.
             views.setTextViewText(R.id.widget_weather_temp, "--°")
             views.setTextViewText(R.id.widget_weather_place, "Weather")
 
@@ -54,20 +54,16 @@ class AadhiniHomeWidgetProvider : AppWidgetProvider() {
             val slot = ((System.currentTimeMillis() / 60_000L) % pulseItems.size).toInt()
             views.setTextViewText(R.id.widget_live_pulse, pulseItems[slot])
 
-            // Native Android destinations: Clock/Alarms, Calendar, and Weather.
             val clockIntent = Intent(AlarmClock.ACTION_SHOW_ALARMS)
             val calendarUri = CalendarContract.CONTENT_URI.buildUpon()
                 .appendPath("time")
                 .appendPath(now.time.toString())
                 .build()
             val calendarIntent = Intent(Intent.ACTION_VIEW).setData(calendarUri)
-            val weatherIntent = Intent("android.intent.action.MAIN")
-                .addCategory("android.intent.category.APP_WEATHER")
-            if (weatherIntent.resolveActivity(context.packageManager) == null) {
-                weatherIntent.action = Intent.ACTION_VIEW
-                weatherIntent.data = Uri.parse("https://www.google.com/search?q=weather+near+me")
-                weatherIntent.categories?.clear()
-            }
+
+            // Open the user's installed 1Weather app directly; fall back to its Play listing.
+            val weatherIntent = context.packageManager.getLaunchIntentForPackage("com.handmark.expressweather")
+                ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.handmark.expressweather"))
 
             views.setOnClickPendingIntent(R.id.widget_time, activityIntent(context, clockIntent, 10 + widgetId))
             views.setOnClickPendingIntent(R.id.widget_ampm, activityIntent(context, clockIntent, 20 + widgetId))
