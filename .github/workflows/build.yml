@@ -36,3 +36,5 @@ jobs:
           name: Aadhini-Home-Widget-debug
           path: aadhini-android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+# Trigger validation build for the widget feature branch.
