@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Aadhini</string>
+    <string name="aadhini_widget_description">Aadhini Home — time, weather, Live Pulse, universal search and A/N shortcuts.</string>
 </resources>
