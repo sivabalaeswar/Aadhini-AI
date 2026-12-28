@@ -34,7 +34,7 @@ if [ -d "$REPO/.git" ]; then
   git -C "$REPO" branch --show-current 2>&1 | sed 's/^/Branch: /'
   git -C "$REPO" log -1 --format='HEAD: %h%nCommit date: %cs%nCommit: %s' 2>&1
   printf 'Working tree:\n'
-  git -C "$REPO" status --short --branch 2>&1 | sed 's/^/  /'
+  GIT_OPTIONAL_LOCKS=0 git -C "$REPO" status --short --branch 2>&1 | sed 's/^/  /'
 else
   printf 'Repository not found at %s\n' "$REPO"
 fi
