@@ -4,9 +4,9 @@
 **Version:** 0.1  
 **Snapshot date:** 28 December 2026  
 **Status:** Initial coordination baseline committed; draft PR #1 open  
-**Repository:** \`sivabalaeswar/Aadhini-AI\`  
-**Branch:** \`coordination/wrk-00-organizer\`  
-**Base:** \`main\`
+**Repository:** `sivabalaeswar/Aadhini-AI`  
+**Branch:** `coordination/wrk-00-organizer`  
+**Base:** `main`
 
 ---
 
@@ -31,12 +31,12 @@ No specialist AI may silently override a confirmed architecture decision. Disagr
 
 | Repository | Responsibility | Coordination rule |
 |---|---|---|
-| \`Aadhini-OS\` | Android master application and UI/Agents | Preserve frozen UI and existing product boundaries. Do not use it as a substitute for Core. |
-| \`Aadhini-AI\` | Aadhini AI platform, Gateway/Core engineering and technical documentation | Current WRK-00 coordination documents are staged here under \`docs/coordination/\`. |
-| \`Newavatar\` | Separate NiRa companion application repository | Treat as a separate client consuming shared Core services; do not merge it into Aadhini-OS. |
+| `Aadhini-OS` | Android master application and UI/Agents | Preserve frozen UI and existing product boundaries. Do not use it as a substitute for Core. |
+| `Aadhini-AI` | Aadhini AI platform, Gateway/Core engineering and technical documentation | Current WRK-00 coordination documents are staged here under `docs/coordination/`. |
+| `Newavatar` | Separate NiRa companion application repository | Treat as a separate client consuming shared Core services; do not merge it into Aadhini-OS. |
 | Other adapters/subsystems | For example BIK-E | Keep behind documented contracts and separate ownership. |
 
-Preserve the existing dependency direction: \`aadhini-android → aadhini-platform → aadhini-core\`. Inspect the latest repository state before relying on any older branch or handoff description.
+Preserve the existing dependency direction: `aadhini-android → aadhini-platform → aadhini-core`. Inspect the latest repository state before relying on any older branch or handoff description.
 
 ## 4. AI/tool capability and assignment matrix
 
@@ -75,7 +75,7 @@ WRK-05 and WRK-06 must not be treated as confirmed names or scopes merely becaus
 
 ### WRK-04 immediate next action
 
-Collect the already-requested read-only Termux baseline from \`~/Aadhini-AI\`:
+Collect the already-requested read-only Termux baseline from `~/Aadhini-AI`:
 - current branch;
 - current HEAD commit;
 - working-tree status;
@@ -176,7 +176,7 @@ A new ChatGPT chat does not automatically inherit the entire prior chat or read 
 
 Suggested checkpoint command:
 
-\`Aadhini Organizer — Create Continuity Checkpoint\`
+`Aadhini Organizer — Create Continuity Checkpoint`
 
 Suggested new-chat instruction:
 
@@ -223,14 +223,15 @@ Do not describe L2, L3 or L4 as operational until the corresponding integrations
 ## Current WRK-00 checkpoint
 
 **Completed in this initialization step**
-- Verified GitHub access and repository permissions for \`sivabalaeswar/Aadhini-AI\` and \`sivabalaeswar/Aadhini-OS\`.
-- Confirmed \`Aadhini-AI\` default branch is \`main\` and its README provides a \`docs/\` documentation structure.
-- Created isolated documentation branch \`coordination/wrk-00-organizer\` from \`main\`.
-- Prepared this initial Organizer charter. It does not modify application source code.
+- Verified GitHub access and repository permissions for `sivabalaeswar/Aadhini-AI` and `sivabalaeswar/Aadhini-OS`.
+- Confirmed `Aadhini-AI` default branch is `main` and its README provides a `docs/` documentation structure.
+- Created isolated documentation branch `coordination/wrk-00-organizer` from `main`.
+- Committed the Organizer charter, machine-readable WRK registry, AI task packet template, and work evidence template. These are documentation-only changes and do not modify application source code.
 
 **Still pending**
 - Review draft PR #1 and confirm the long-term home for cross-repository coordination documentation.
 - Confirm practical access/quota for Codex and Antigravity in the user's working setup before assigning implementation tasks.
+- Complete WRK-00 verification/acceptance-gate operationalization and integration-gate workflow.
 - Continue WRK-04 baseline and Core/Bridge verification.
 - Define WRK-05 and WRK-06 only after inspecting authoritative project state.
 
