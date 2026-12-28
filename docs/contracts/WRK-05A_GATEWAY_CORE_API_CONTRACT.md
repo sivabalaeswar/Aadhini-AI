@@ -1,6 +1,6 @@
 # WRK-05A — Gateway ↔ Core API Contract Reconciliation
 
-**Status:** Draft for ChatGPT/Aadhini Organizer review; documentation only  
+**Status:** Final evidence-based documentation specification; runtime implementation is outside this assignment  
 **Evidence baseline:** Aadhini-AI commit `c8180219c06ac41158e17f4b9d681e45fd4ec25d`, branch `engineering/aadhini-gateway-v1`  
 **Review branch:** `wrk-05a-contract-reconciliation`  
 **Scope:** Reconcile observable Gateway behavior and audit-recorded Core v3 / Bridge behavior. This document does not change runtime code, database state, ports, clients, or UI. It does not assert live integration.
@@ -18,11 +18,11 @@ The following WRK-05 decisions are locked and constrain this contract:
 5. **Reliability:** validate requests, track request IDs, use controlled timeout/retry, return a standard response/error format, protect against duplicates, and report Core unavailability honestly. Never blindly retry non-idempotent task/approval writes.
 6. **Integration:** eventual end-to-end path is Android frontend → Gateway → Core → provider → Core → Gateway → frontend. Mocked tests are distinct from live/device verification; live pilot and deployment are out of scope here.
 
-The following WRK-03 decisions are locked by the Product Owner and Organizer and remain binding. Their exact original D-01–D-03 wording was not supplied for reproduction here; this contract does not reinterpret or supersede them.
+WRK-03 D-01–D-04 are locked and binding decisions confirmed by the Product Owner and Organizer. This contract preserves them and does not reinterpret or supersede them. The exact D-01–D-03 wording is not reproduced in this document; this is an evidence limitation, not a pending decision or approval.
 
 - **D-04 — permission, approval, storage, and audit boundary:** Android owns runtime permission handling. Core owns approval verification authority. Storage must be encrypted. Audit logging must contain metadata only.
 
-Throughout this document, **Observed** describes behavior found in G1 source or existing audit records; **Locked** describes a decision above or another explicitly approved decision; **Proposed** identifies a technical contract choice awaiting explicit agreement; **Unresolved** identifies a question whose answer is not established by source or approved decision.
+Throughout this document, **Observed** describes behavior found in G1 source or existing audit records; **Locked** describes an approved decision; **Proposed** describes a candidate technical detail that is not established as current behavior or a locked decision; **Unresolved** describes a fact or implementation detail not established by available source evidence.
 
 ## 2. Existing contract matrix
 
@@ -75,11 +75,11 @@ This section records semantics supported by locked decisions and the existing G1
 
 ### Versioned chat
 
-- **Request identity — observed:** G1 accepts optional request_id and conversation_id, generates either when omitted, and echoes them in the versioned response. G1 does not forward them to Core. **Proposed/unresolved:** whether the canonical contract requires Gateway generation of conversation_id, how Core persists either identifier, and the idempotency/replay semantics. Do not treat a generated ID as duplicate protection.
-- **Input — observed:** message is required and non-empty. G1 accepts the request key `mode`, plus optional client and locale. G1 retains client/locale in its local validated request but does not forward them to Core. **Proposed/unresolved:** canonical forwarding and field/alias policy for metadata and mode.
+- **Request identity — observed:** G1 accepts optional request_id and conversation_id, generates either when omitted, and echoes them in the versioned response. G1 does not forward them to Core. **Proposed/unresolved:** Gateway generation of conversation_id is not a locked canonical requirement; Core persistence and idempotency/replay semantics are not evidenced. Do not treat a generated ID as duplicate protection.
+- **Input — observed:** message is required and non-empty. G1 accepts the request key mode, plus optional client and locale. G1 retains client/locale in its local validated request but does not forward them to Core. **Proposed/unresolved:** canonical forwarding and field/alias policy for metadata and mode.
 - **Mode resolution — locked semantics, proposed wire details:** Core owns the global default and per-conversation override. Unset conversation inherits the current default; changing one conversation does not change another. Effective mode is Core-resolved state and must not be inferred by Gateway. G1 currently serializes Core-reported `mode`; response naming as `effective_mode` is proposed and unresolved.
 - **Modes — locked values, unresolved migration mapping:** the canonical set is exactly Normal, Work, Task, Emotional, Guardian, Intimacy. G1 currently accepts companion, task, work, emotional, guardian, bike, tv_kids, tv_entertainment, tv_work, avita_work; it rejects Normal and Intimacy and accepts extra values. Case and legacy alias mappings are not established.
-- **Response/action state — observed versus proposed:** G1 currently uses response_only, awaiting_approval, executing, succeeded, failed as its status vocabulary. Treat that vocabulary and any field name for it as proposed/unresolved for the canonical contract until explicitly accepted. The locked safety invariant remains: planning, approval-ready, pending, or queued work is not succeeded; a success claim requires Core-authoritative executor confirmation. Provider/model is included only when Core reports what actually handled the request. Memory metadata is non-sensitive; private memory content is not returned by default.
+- **Response/action state — observed versus proposed:** G1 currently uses response_only, awaiting_approval, executing, succeeded, failed as its status vocabulary. That vocabulary and its field name are not a locked canonical contract. The locked safety invariant is that planning, approval-ready, pending, or queued work is not succeeded; a success claim requires Core-authoritative executor confirmation. Provider/model is included only when Core reports what actually handled the request. Memory metadata is non-sensitive; private memory content is not returned by default.
 
 ### Ownership and route compatibility
 
@@ -94,7 +94,7 @@ This section records semantics supported by locked decisions and the existing G1
 2. **Conversation context:** G1 accepts and echoes conversation_id but does not pass it to Core. It is correlation metadata today, not proof of Core conversation isolation.
 3. **Metadata:** client and locale are accepted by G1 but dropped before the Core chat call.
 4. **Memory:** audited Core has memory operations, but G1 does not route them. Exact methods, paths, schemas, and status codes are not in this checkout. WRK-05C supplies the future Core-owned contract.
-5. **Task/schedule/approval authority:** G1 currently forwards /schedule, /scheduled, and /approve to Bridge. WRK-05D makes Core authoritative, so current routing is incompatible with the target ownership rule unless Bridge delegates to Core or these routes are explicitly retained as non-authoritative compatibility behavior. The choice is not established here.
+5. **Task/schedule/approval authority:** G1 currently forwards /schedule, /scheduled, and /approve to Bridge. WRK-05D locks Core authority and specifies the target ownership and lifecycle semantics. The existing route delegation/compatibility mapping remains unverified; any retained Bridge route must not create Bridge-owned authoritative state or bypass Core approval verification. See WRK-05D specification in docs/contracts/WRK-05D_CORE_OWNED_TASKS_SCHEDULES_APPROVALS.md.
 6. **Approval/execution:** G1 has no approval verification or replay-protection layer. Bridge audit found approval state handling but no scheduler executor after approved_ready. Do not treat approval as execution or claim action completion without Core-authoritative confirmation.
 7. **Errors:** /v1/chat uses a normalized Gateway error envelope; legacy /chat and Bridge routes pass through upstream error bodies/statuses. This difference is intentional compatibility behavior in G1, not a uniform envelope across every route.
 8. **Android/live integration:** current G1 report says no Android base URL was changed and no live service was started. The historical Android source path instantiates an in-process Kotlin AadhiniCore; repository evidence does not establish an Android client using this Gateway. Loopback defaults and the 8765 collision require a separately approved integration/port check.
@@ -120,20 +120,22 @@ These are required tests for a later implementation/contract conformance stage; 
 
 The current G1 suites use an injected mock transport and dispatch calls directly; they do not start an HTTP listener or contact Core/Bridge. Existing suite evidence is not live integration evidence.
 
-## 6. Exact unresolved questions
+## 6. Unresolved technical evidence and decisions
 
-1. What exact Core v3 source revision is authoritative for this rollout, and can its sanitized route definitions be supplied without secrets or database contents?
-2. Does Core accept request_id and conversation_id today? Which component generates conversation_id in the canonical flow, and what Core-side contract owns persistence and identity?
-3. Is the request field `mode` retained, or is a new request key required? Is the response field `mode` retained or renamed to `effective_mode`? What exact case/alias mapping applies to the six locked modes, especially Normal versus legacy companion and Intimacy?
-4. Where is the global default stored, how are per-conversation overrides stored, and what event constitutes app close/reopen for Normal reset? WRK-05B must provide the owning state contract.
-5. What are the exact Core memory methods, paths, fields, response shapes, and status codes? WRK-05C must provide these; no memory route is proposed here.
-6. What are the exact Core-owned task/schedule/approval endpoints and payloads? Do legacy Bridge routes delegate to Core or remain read-only/advisory? What behavior preserves existing callers? WRK-05D must resolve this.
-7. What duplicate request semantics, idempotency retention window, payload-conflict rule, and retry boundaries are required? WRK-05E must resolve this.
-8. What exact action/status field and vocabulary are canonical? G1 values are documented as existing behavior only until Organizer approval.
-9. What are the exact Core and Bridge error/status contracts, including upstream error bodies and health readiness semantics?
-10. Which Android frontend/client is the rollout target, and what existing response fields does it consume? Repository source alone does not establish a live/current Gateway caller.
-11. Which authentication/authorization guarantees are required before any use beyond the loopback-only pilot? Security details are deferred to WRK-06; no auth behavior is inferred here.
-12. What single component owns the 8765 listener during a future pilot, given the audited NiRa Core/Bridge port collision? This is a deployment gate, not a port decision made by this contract.
+The following items are not claims that locked WRK-03 or WRK-05 decisions are pending. They identify source-level details or technical choices that cannot be established from the available audit evidence and must not be invented as existing behavior.
+
+1. **Core source revision and route schemas:** the exact authoritative Core v3 runtime revision, sanitized request/response schemas, and per-route status codes are not present in this repository.
+2. **Identifier propagation:** G1 generates and echoes IDs, but does not forward them to Core. Whether Core currently accepts them and which component canonically generates conversation_id are unresolved technical details.
+3. **Wire names and mode migration:** G1 request key is mode and response field is mode. Canonical effective-mode response naming, mode aliases/casing, and compatibility mapping to the six locked values are proposed/unresolved.
+4. **Mode persistence implementation:** locked behavior is global default plus per-conversation override and reset to Normal on app reopen. Current storage owner, persistence mechanism, and lifecycle event wiring are not evidenced.
+5. **Memory API:** exact Core-owned memory methods, paths, fields, response shapes, and status codes are not present in the Gateway baseline. WRK-05C decisions remain binding; no memory route is proposed here.
+6. **Task/schedule/approval routes:** WRK-05D locks Core ownership and supplies target semantics. Exact Core method/path/payload/status contracts and legacy Bridge delegation mapping are not evidenced by current source.
+7. **Idempotency implementation detail:** duplicate protection is locked by WRK-05E; exact retention window, payload-conflict response, persisted result replay, and retry boundaries are not present in G1 source.
+8. **Action/status wire vocabulary:** G1 vocabulary is observed behavior only. The canonical field name and enum values remain proposed/unresolved.
+9. **Error and health detail:** the exact Core and Bridge status/error schemas, upstream diagnostic mappings, and health readiness meanings are not present in the audited repository materials.
+10. **Android integration target:** checked-in Android source has an in-process Kotlin Core path. A current Android client using this Gateway is not evidenced.
+11. **Additional access controls:** D-04 assigns Android runtime permissions and Core approval verification. Other authentication/authorization protocol details are not defined here; WRK-06 remains the security workstream.
+12. **Listener allocation:** the historical audit records a NiRa Core/Bridge 8765 collision. A future live pilot requires an owner-approved port/listener decision; this contract makes none.
 
 ## 7. Source evidence and hashes
 
@@ -149,7 +151,7 @@ Hashes below are SHA-256 of the exact files at the stated baseline. The four Gat
 | archive/PHASE1_RUNTIME_INTEGRATION_AUDIT_2026-12-24.md | Audit-recorded Core v3/Bridge route and authority observations | 7839E1ADD84C2D5F2CC0F6397F85737041943FE437E8F9D572C63618FBF443EF |
 | archive/PHASE2_P1.2_MEMORY_PROVIDER_AUDIT_2026-12-24.md | Memory ownership, Bridge approval/scheduler and missing-executor observations | C16C3BF52C8C1DC440184847DA16B78332FD04BAD2FB397C22FC3F22DD4C42B3 |
 | engineering/DECISIONS.md | Frozen model/engine/adapter/Core principles | 43995A87389D63856F082192B76401FD75572421E96BEE8B5E989A40E56C1920 |
-| archive/DECISION_REGISTER.md | Recorded architecture and continuation decisions; WRK-03 D-01–D-04 remain binding; D-04 confirmed by Organizer | 2CD998810F6A860EECEDB9816868B5BDBDC2368CA43CFB1C1010803A8EE5C9E1 |
+| archive/DECISION_REGISTER.md | Recorded architecture and continuation decisions; WRK-03 D-01–D-04 remain binding | 2CD998810F6A860EECEDB9816868B5BDBDC2368CA43CFB1C1010803A8EE5C9E1 |
 | archive/P2_GATEWAY_G1_IMPLEMENTATION_REPORT_2026-12-25.md | G1 implementation scope and mocked/live evidence limits | 433183B19FB378E9012F1508F4F6237C9010A49CD91D4DE43C9A3EBC7BEE198B |
 | aadhini-android/src/main/kotlin/ai/aadhini/android/core/AadhiniCore.kt | Current repository Kotlin Core wiring evidence | 6B220D1ABEFB7197F3A95A17352B8CEC33130E40F1DAF182E9797CB989E64131 |
 | aadhini-android/src/main/kotlin/ai/aadhini/android/ui/MainActivity.kt | Current repository Android chat path instantiates AadhiniCore | 937C0086B818B86ABC309D09B2E41CE68B2CDE0AD385D64FCF5C5F06823DFB59 |
@@ -160,6 +162,6 @@ External audit-recorded source paths (not source files in this repository checko
 
 No SHA-256 is claimed for those external runtime files because their exact source bytes/revision were not present in the repository baseline. No secrets, .env values, database contents, or private memory were inspected.
 
-## 8. Review gate
+## 8. Final documentation status
 
-This is a contract reconciliation draft, not implementation approval. The open questions must be resolved or explicitly accepted by the ChatGPT/Aadhini Organizer. This contract is consistent with the already locked and binding WRK-03 D-01–D-04 decisions. The canonical contract must be approved before runtime changes begin. No live Core/Bridge integration is claimed.
+This is the final documentation-only WRK-05A contract reconciliation. Locked WRK-03 and WRK-05 decisions are recorded as binding; technical evidence gaps and proposed details remain labeled as such. No runtime change, live Core/Bridge integration, or implementation approval is claimed.
