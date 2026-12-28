@@ -2,63 +2,75 @@
 
 **Snapshot:** 28 December 2026  
 **Coordinator:** Aadhini Organizer (ChatGPT)  
-**Authoritative registry:** WRK_REGISTRY_v0.1.json  
-**Coordination branch:** coordination/wrk-00-organizer in sivabalaeswar/Aadhini-AI
+**Authoritative registry:** WRK_REGISTRY_v0.1.json (schema v0.2)  
+**Coordination/evidence branch:** coordination/wrk-05-contract-remediation  
+**Engineering baseline:** engineering/aadhini-gateway-v1 @ c8180219c06ac41158e17f4b9d681e45fd4ec25d
 
 ## Active coordination PR
 
 [PR #1 — WRK-00: Establish Aadhini Multi-AI Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1)
 
 - State: open, draft, unmerged.
-- Base: main; head: coordination/wrk-00-organizer.\n- Check the PR head commit before every delegated task; do not rely on a copied SHA from an older checkpoint.
-- The PR contains coordination documentation and a read-only diagnostic helper only; verify the live compare view before merging.
+- Base: main; head: coordination/wrk-00-organizer.
 - Do not merge until owner review.
+- WRK-05 scope and G2 audit addendum are on the follow-on branch coordination/wrk-05-contract-remediation. They have not been merged into main.
 
 ## Work package status
 
 | WRK | Status | Current position |
 |---|---|---|
-| WRK-00 — Multi-AI Organizer | IN_PROGRESS | Charter, registry, task packet, evidence template, verification model and GitHub coordination baseline committed. Cross-AI automatic dispatch is not active. |
-| WRK-03 — Architecture decisions | DONE (decision phase) | D-01 to D-04 confirmed in WRK-03_Architecture_Decision_Register_v1.0.md. |
-| WRK-04 — Gateway | IN_PROGRESS | G0 and G1 complete; G1 compile + mocked CI succeeded. G2 fresh Termux runtime/port audit pending. |
-| WRK-05 | PROPOSED | Name/scope not finalized. |
-| WRK-06 | PROPOSED | Name/scope not finalized. |
+| WRK-00 — Multi-AI Organizer | IN_PROGRESS | Organizer charter, WRK registry, templates and evidence workflow are committed; automatic cross-AI dispatch is not active. |
+| WRK-03 — Architecture decisions | DONE (decision phase) | D-01 to D-04 remain binding. |
+| WRK-04 — Gateway/G2 audit | IN_PROGRESS | G1 source/mocked CI complete. Fresh G2 Termux runtime inventory complete; pilot NO-GO. Full hash-verified Core/Bridge source-contract audit remains partial. |
+| WRK-05 — Gateway/Core Contract Remediation | SCOPING | Issue #3 opened; scope and G2 audit result recorded on coordination/wrk-05-contract-remediation. No application source code changed. |
+| WRK-06 — Gateway Security and Android Transport Hardening | PROPOSED | Follow-on only; not yet scoped or started. |
 
-## WRK-04 verified evidence
+## WRK-04 fresh G2 device evidence
 
-- Engineering branch: engineering/aadhini-gateway-v1.
-- Observed branch head: c8180219c06ac41158e17f4b9d681e45fd4ec25d.
-- GitHub Actions [run 51651595490](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/51651595490): completed success.
-- Verified green steps: Python 3.12 setup, Gateway py_compile, and python -m unittest discover -s tests -v.
-- Archived G0/G1 reports confirm implementation and mocked-test milestones; these do not prove live Termux/Core/Bridge or Android integration.
-- Reconciliation report: [WRK-04_G1_G2_RECONCILIATION_v0.2.md](WRK-04_G1_G2_RECONCILIATION_v0.2.md).
+- Audit helper timestamp: 2026-12-28T17:37:43+0530.
+- Termux checkout: `~/Aadhini-AI`; branch `engineering/aadhini-gateway-v1`; HEAD `c8180219c06ac41158e17f4b9d681e45fd4ec25d`.
+- Python: 3.13.13; working tree has two untracked generated cache directories only.
+- No listeners or matching service processes on ports 8765–8768. This is expected because services are manually started only for specific tests and Termux is closed afterwards.
+- Bridge v02 found at `~/downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02`; routes include /health, /scheduled, /chat, /discuss, /schedule, /approve and OPTIONS. Startup calls `start_scheduler()`; `start.sh` runs `python server.py` after checking for .env.
+- Source defaults: NiRa Core 127.0.0.1:8765; Bridge v02 127.0.0.1:8765; Aadhini Core v3 127.0.0.1:8766. No active collision, but a configuration-level 8765 conflict exists. Gateway 8768 remains unallocated/unverified.
+- Backup inventory: seven DB backup files, BACKUP_MANIFEST.json, and Aadhini WAL/SHM files. Historical 24 Dec report states 7/7 DB integrity checks and manifest verification; this inventory did not reopen DBs or repeat hashes/integrity checks.
+- Result: GO for read-only contract reconciliation and remediation planning; NO-GO for live integration pilot.
+- Detailed record: `docs/coordination/WRK-04_G2_DEVICE_AUDIT_RESULT_2026-12-28.md`.
+- Tracking: [WRK-04 G2 issue #2](https://github.com/sivabalaeswar/Aadhini-AI/issues/2).
 
-## Immediate next action
+## WRK-05 — immediate next step
 
-Run the reviewed read-only device audit helper once in Termux:
+[WRK-05 issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3)  
+Scope: `docs/coordination/WRK-05_GATEWAY_CORE_CONTRACT_REMEDIATION_v0.1.md`.
 
-[tools/diagnostics/wrk04_g2_readonly_audit.sh](../../tools/diagnostics/wrk04_g2_readonly_audit.sh)
+Workstreams:
+1. Capture current Core v3 route, session/conversation persistence and memory implementation source with relative paths + SHA-256 hashes.
+2. Define D-01 conversation-scoped mode resolution (global default plus isolated per-conversation overrides).
+3. Define D-02 unified Gateway Memory API over Core-owned Global Personal Memory and Conversation Context.
+4. Define D-03 Core-owned task/schedule/approval lifecycle; Bridge remains advisory/compatibility only.
+5. Fix Gateway response/error contract reliability and add handler/contract tests.
 
-For a one-line execution without storing a local script copy:
+**Exact next action:** Collect current Core v3 route/handler and persistence source from Termux read-only. Do not read .env, environment values, secrets, SQLite DBs, memory content or backups. Do not start services, change ports or edit source. After reviewing that source, freeze the exact Core adapter contract before source implementation.
 
-    curl -fsSL 'https://raw.githubusercontent.com/sivabalaeswar/Aadhini-AI/coordination/wrk-00-organizer/tools/diagnostics/wrk04_g2_readonly_audit.sh' | bash
+## Audit branch discovered
 
-The helper reports checkout metadata, known runtime-directory presence, entrypoint paths, and listener/process names/PIDs on 8765–8768. It does not read secrets, environment-file contents, memory rows or database contents; it does not start/stop services, change ports or modify the project. Review the script before running it.
+Branch `audit/wrk-04-core-v3-bridge-v02-contracts` is three commits ahead of the Gateway engineering baseline and contains a partial WRK-04 Core/Bridge audit plus a README path rename. It has no open PR and is not merged. Its report correctly says historical source notes are not fresh source proof. Reuse findings; do not duplicate or silently merge it.
 
-Tracking issue: [WRK-04 G2 — Issue #2](https://github.com/sivabalaeswar/Aadhini-AI/issues/2).
+## Architecture guardrails
 
-**No service start/stop/restart, port change, database migration, Android edit or live Gateway pilot is authorized by G2.**
-
-## AI tool access truth
-
-Current connected actions include GitHub repository, branch, file, PR and issue operations. Direct sessions for this user's Gemini Pro, Google Antigravity, GitHub Copilot Free, Microsoft Copilot and Meta AI are not connected in this environment. They are assigned proposed specialist roles, but automatic cross-chat dispatch/collection is not operational. Do not claim they were automatically assigned or ran reviews.
+- Preserve the route: Aadhini OS UI → Gateway → Core → Memory / Tasks / AI Providers.
+- Preserve WRK-03 D-01 through D-04.
+- Aadhini OS UI remains frozen; no layout, avatar or navigation changes.
+- NiRa/Newavatar stays a separate companion client; BIK-E remains separate.
+- Gateway does not own databases or execute capability actions.
+- No live integration pilot, port allocation or service start until the relevant contracts and security gates are passed.
+- Termux services remain manually started only when a specific test needs them; no 24/7 service assumption.
+- One active writer per file; source implementation requires its own isolated engineering branch.
+- No claim of passing tests without raw run evidence.
 
 ## New-chat recovery
 
-Start the next Organizer chat by asking it to:
-1. Read this file and WRK_REGISTRY_v0.1.json.
-2. Read the linked WRK-03/WRK-04 decision and evidence reports.
-3. Verify the latest GitHub branch/PR state.
-4. Resume from the immediate action above; do not restart completed G0/G1 work.
-
-Preserve the existing repository boundaries and WRK-03 decisions. Never redesign or restart Aadhini OS.
+1. Read this file, the WRK registry, WRK-03 decision register, WRK-04 G2 report and WRK-05 scope completely.
+2. Verify current GitHub branch, commit, issue and PR state before acting.
+3. Resume from WRK-05 immediate next step; do not restart G0/G1 or the completed G2 runtime inventory.
+4. Preserve all repository boundaries, existing code and frozen UI.
