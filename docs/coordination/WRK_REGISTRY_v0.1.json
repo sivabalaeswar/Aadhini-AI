@@ -1,0 +1,108 @@
+{
+  "schema_version": "0.1",
+  "project": "Aadhini OS",
+  "updated_on": "2026-12-28",
+  "registry_owner": "Aadhini Organizer (ChatGPT)",
+  "source_of_truth": "GitHub commits, branches, pull requests, verified reports and test evidence",
+  "repositories": [
+    {
+      "name": "Aadhini-AI",
+      "full_name": "sivabalaeswar/Aadhini-AI",
+      "role": "Aadhini AI platform, Gateway/Core engineering and coordination documentation",
+      "default_branch": "main",
+      "coordination_branch": "coordination/wrk-00-organizer"
+    },
+    {
+      "name": "Aadhini-OS",
+      "full_name": "sivabalaeswar/Aadhini-OS",
+      "role": "Android master application and UI/Agents",
+      "default_branch": "main"
+    },
+    {
+      "name": "Newavatar",
+      "full_name": "sivabalaeswar/Newavatar",
+      "role": "Separate NiRa companion app; verify current repository state before work"
+    }
+  ],
+  "status_legend": [
+    "PROPOSED",
+    "SCOPING",
+    "READY",
+    "IN_PROGRESS",
+    "REVIEW",
+    "BLOCKED",
+    "INTEGRATION",
+    "DONE",
+    "DEFERRED"
+  ],
+  "work_packages": [
+    {
+      "id": "WRK-00",
+      "name": "Aadhini Multi-AI Organizer & Orchestration Framework",
+      "status": "IN_PROGRESS",
+      "status_note": "Initial charter committed on isolated coordination branch; registry and templates being established. Automated multi-agent routing is not implemented.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "branch": "coordination/wrk-00-organizer",
+      "priority": "P0",
+      "sub_work": [
+        {"id":"WRK-00.1","name":"AI capability matrix and tool allocation","status":"DONE","evidence":"WRK-00 Organizer Charter v0.1"},
+        {"id":"WRK-00.2","name":"Shared WRK registry and lifecycle","status":"IN_PROGRESS","evidence":"This registry file"},
+        {"id":"WRK-00.3","name":"AI task-delegation packet","status":"IN_PROGRESS","evidence":"Task packet template pending commit"},
+        {"id":"WRK-00.4","name":"Shared report and evidence format","status":"READY","evidence":"Defined in Organizer Charter; template to be operationalized"},
+        {"id":"WRK-00.5","name":"Verification and acceptance gates","status":"READY","evidence":"G0-G6 defined in Organizer Charter"},
+        {"id":"WRK-00.6","name":"GitHub coordination workflow","status":"IN_PROGRESS","evidence":"Repository access verified; coordination branch created; charter committed"},
+        {"id":"WRK-00.7","name":"Multi-WRK integration gate","status":"READY","evidence":"Initial conflict-control and integration rules defined"},
+        {"id":"WRK-00.8","name":"New-chat recovery and checkpoints","status":"READY","evidence":"Recovery protocol defined; periodic handoff update remains manual"}
+      ],
+      "next_action": "Commit the reusable task packet and evidence template; then update the consolidated handoff."
+    },
+    {
+      "id": "WRK-03",
+      "name": "Architecture Decision Register",
+      "status": "DONE",
+      "status_note": "Decision phase complete. This does not mean all architecture implementation work is complete.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "evidence": "WRK-03_Architecture_Decision_Register_v1.0.md",
+      "decisions": ["D-01 conversation mode: global default plus conversation override","D-02 unified Gateway Memory API; Core owns memory","D-03 Core owns tasks, schedules and approval policy","D-04 runtime Android permissions, Core approval authority, encrypted storage and metadata-only audit"]
+    },
+    {
+      "id": "WRK-04",
+      "name": "Gateway G1 Read-Only Audit and Contract Verification",
+      "status": "IN_PROGRESS",
+      "status_note": "Initial source audit complete; local baseline tests and current Core/Bridge contract verification pending. No implementation changes authorized by the audit report.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "implementation_tool_preference": ["Codex when repository workspace access is confirmed","GitHub-connected implementation workflow where available"],
+      "review_tools": ["Gemini Pro","ChatGPT"],
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "branch_under_audit": "engineering/aadhini-gateway-v1",
+      "local_path": "~/Aadhini-AI",
+      "evidence": "WRK-04_Gateway_G1_ReadOnly_Audit_v0.1.md",
+      "next_action": "Collect branch, HEAD, working-tree, Python version and unit-test output; then inspect current Core and Bridge contracts."
+    },
+    {
+      "id": "WRK-05",
+      "name": null,
+      "status": "PROPOSED",
+      "status_note": "Not formally scoped. Earlier Core/Memory theme was only a proposal.",
+      "next_action": "Inspect authoritative project state and dependencies before naming or assigning."
+    },
+    {
+      "id": "WRK-06",
+      "name": null,
+      "status": "PROPOSED",
+      "status_note": "Not formally scoped. Earlier Android integration/security theme was only a proposal.",
+      "next_action": "Inspect authoritative project state and dependencies before naming or assigning."
+    }
+  ],
+  "rules": {
+    "one_active_writer_per_file": true,
+    "each_implementation_agent_uses_isolated_branch_or_worktree": true,
+    "reviewers_do_not_edit_the_same_active_files": true,
+    "no_completion_without_test_evidence": true,
+    "no_merge_without_integration_and_regression_checks": true,
+    "no_unconnected_ai_session_is_assumed_accessible": true,
+    "no_secrets_in_registry_or_reports": true
+  }
+}
