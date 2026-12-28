@@ -46,16 +46,56 @@
       "branch": "coordination/wrk-00-organizer",
       "priority": "P0",
       "sub_work": [
-        {"id":"WRK-00.1","name":"AI capability matrix and tool allocation","status":"DONE","evidence":"WRK-00 Organizer Charter v0.1"},
-        {"id":"WRK-00.2","name":"Shared WRK registry and lifecycle","status":"IN_PROGRESS","evidence":"This registry file"},
-        {"id":"WRK-00.3","name":"AI task-delegation packet","status":"IN_PROGRESS","evidence":"Task packet template pending commit"},
-        {"id":"WRK-00.4","name":"Shared report and evidence format","status":"READY","evidence":"Defined in Organizer Charter; template to be operationalized"},
-        {"id":"WRK-00.5","name":"Verification and acceptance gates","status":"READY","evidence":"G0-G6 defined in Organizer Charter"},
-        {"id":"WRK-00.6","name":"GitHub coordination workflow","status":"IN_PROGRESS","evidence":"Repository access verified; coordination branch created; charter committed"},
-        {"id":"WRK-00.7","name":"Multi-WRK integration gate","status":"READY","evidence":"Initial conflict-control and integration rules defined"},
-        {"id":"WRK-00.8","name":"New-chat recovery and checkpoints","status":"READY","evidence":"Recovery protocol defined; periodic handoff update remains manual"}
+        {
+          "id": "WRK-00.1",
+          "name": "AI capability matrix and tool allocation",
+          "status": "DONE",
+          "evidence": "WRK-00 Organizer Charter v0.1"
+        },
+        {
+          "id": "WRK-00.2",
+          "name": "Shared WRK registry and lifecycle",
+          "status": "DONE",
+          "evidence": "docs/coordination/WRK_REGISTRY_v0.1.json"
+        },
+        {
+          "id": "WRK-00.3",
+          "name": "AI task-delegation packet",
+          "status": "DONE",
+          "evidence": "docs/coordination/AI_TASK_PACKET_TEMPLATE_v0.1.md"
+        },
+        {
+          "id": "WRK-00.4",
+          "name": "Shared report and evidence format",
+          "status": "DONE",
+          "evidence": "docs/coordination/WORK_EVIDENCE_TEMPLATE_v0.1.md"
+        },
+        {
+          "id": "WRK-00.5",
+          "name": "Verification and acceptance gates",
+          "status": "READY",
+          "evidence": "G0-G6 defined in Organizer Charter"
+        },
+        {
+          "id": "WRK-00.6",
+          "name": "GitHub coordination workflow",
+          "status": "IN_PROGRESS",
+          "evidence": "GitHub access verified; isolated branch created; 4 documentation files committed; draft PR #1 open"
+        },
+        {
+          "id": "WRK-00.7",
+          "name": "Multi-WRK integration gate",
+          "status": "READY",
+          "evidence": "Initial conflict-control and integration rules defined"
+        },
+        {
+          "id": "WRK-00.8",
+          "name": "New-chat recovery and checkpoints",
+          "status": "READY",
+          "evidence": "Recovery protocol defined; periodic handoff update remains manual"
+        }
       ],
-      "next_action": "Commit the reusable task packet and evidence template; then update the consolidated handoff."
+      "next_action": "Review draft PR #1; then use the registry and task/evidence templates to coordinate WRK-04. Assess automation only after available agent connectors and quotas are confirmed."
     },
     {
       "id": "WRK-03",
@@ -65,7 +105,12 @@
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "evidence": "WRK-03_Architecture_Decision_Register_v1.0.md",
-      "decisions": ["D-01 conversation mode: global default plus conversation override","D-02 unified Gateway Memory API; Core owns memory","D-03 Core owns tasks, schedules and approval policy","D-04 runtime Android permissions, Core approval authority, encrypted storage and metadata-only audit"]
+      "decisions": [
+        "D-01 conversation mode: global default plus conversation override",
+        "D-02 unified Gateway Memory API; Core owns memory",
+        "D-03 Core owns tasks, schedules and approval policy",
+        "D-04 runtime Android permissions, Core approval authority, encrypted storage and metadata-only audit"
+      ]
     },
     {
       "id": "WRK-04",
@@ -73,8 +118,14 @@
       "status": "IN_PROGRESS",
       "status_note": "Initial source audit complete; local baseline tests and current Core/Bridge contract verification pending. No implementation changes authorized by the audit report.",
       "owner": "Aadhini Organizer (ChatGPT)",
-      "implementation_tool_preference": ["Codex when repository workspace access is confirmed","GitHub-connected implementation workflow where available"],
-      "review_tools": ["Gemini Pro","ChatGPT"],
+      "implementation_tool_preference": [
+        "Codex when repository workspace access is confirmed",
+        "GitHub-connected implementation workflow where available"
+      ],
+      "review_tools": [
+        "Gemini Pro",
+        "ChatGPT"
+      ],
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch_under_audit": "engineering/aadhini-gateway-v1",
       "local_path": "~/Aadhini-AI",
