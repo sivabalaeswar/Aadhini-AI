@@ -121,3 +121,10 @@ Both issues are open. Their opening does not authorize runtime edits, database m
 The WRK-06 design references the official Android Keystore P-256 signing example and current SQLCipher Android compatibility material. Those sources support platform feasibility only; the actual Termux Python Core/key-broker integration remains unverified.
 
 **Next executable action:** fresh read-only source metadata/hash capture on the user's Termux device. No server/service start is needed.
+
+
+## 10. WRK-05.1 source identity capture — complete
+
+User supplied fresh read-only `stat` and `sha256sum` output for all six required Termux source files on 28 December 2026. All six paths exist. The five previously recorded hashes match; `tasks/task_engine.py` now has its first recorded SHA-256. File sizes and modification timestamps are recorded in the [updated source identity manifest](WRK-05_1_TERMUX_CORE_BRIDGE_SOURCE_IDENTITY_MANIFEST_2026-12-28.md).
+
+The source identity capture issue #11 is therefore complete and may be closed. This closes only the path/size/mtime/hash capture deliverable; it does not close source-contract review, database/schema audit, security verification or authorize runtime changes. No services were started and no source/database files were modified during capture.
