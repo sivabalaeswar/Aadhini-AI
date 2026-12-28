@@ -146,6 +146,9 @@ Hashes below are SHA-256 of the exact files at the stated baseline. The four Gat
 | archive/PHASE2_P1.2_MEMORY_PROVIDER_AUDIT_2026-12-24.md | Memory ownership, Bridge approval/scheduler and missing-executor observations | C16C3BF52C8C1DC440184847DA16B78332FD04BAD2FB397C22FC3F22DD4C42B3 |
 | engineering/DECISIONS.md | Frozen model/engine/adapter/Core principles | 43995A87389D63856F082192B76401FD75572421E96BEE8B5E989A40E56C1920 |
 | archive/DECISION_REGISTER.md | Recorded architecture and continuation decisions; no WRK-03 D-01–D-04 text found | D98D6A171A4E8D879600AE3A2097481776568BEC |
+| archive/P2_GATEWAY_G1_IMPLEMENTATION_REPORT_2026-12-25.md | G1 implementation scope and mocked/live evidence limits | 433183B19FB378E9012F1508F4F6237C9010A49CD91D4DE43C9A3EBC7BEE198B |
+| aadhini-android/src/main/kotlin/ai/aadhini/android/core/AadhiniCore.kt | Current repository Kotlin Core wiring evidence | 6B220D1ABEFB7197F3A95A17352B8CEC33130E40F1DAF182E9797CB989E64131 |
+| aadhini-android/src/main/kotlin/ai/aadhini/android/ui/MainActivity.kt | Current repository Android chat path instantiates AadhiniCore | 937C0086B818B86ABC309D09B2E41CE68B2CDE0AD385D64FCF5C5F06823DFB59 |
 
 External audit-recorded source paths (not source files in this repository checkout):
 - Core v3: `aadhini_core/app/aadhini_engine_v3.py`
