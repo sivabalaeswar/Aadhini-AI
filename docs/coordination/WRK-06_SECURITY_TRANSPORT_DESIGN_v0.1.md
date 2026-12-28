@@ -1,0 +1,182 @@
+# WRK-06 — Security, Authentication & Android Transport Design v0.1
+
+**Status:** Organizer design baseline; implementation and target-runtime verification pending.  
+**Parent contract:** WRK-05 final reconciliation pack.  
+**Tracking issue:** [WRK-06 #12](https://github.com/sivabalaeswar/Aadhini-AI/issues/12).  
+**Source evidence prerequisite:** [WRK-05.1 #11](https://github.com/sivabalaeswar/Aadhini-AI/issues/11).
+
+## 1. Security objectives
+
+Protect Aadhini's local Gateway/Core from other local applications, hostile browser/WebView origins, replay, approval forgery, secret extraction, database theft and cross-scope Intimacy leakage.
+
+Security properties:
+1. Only paired, authenticated Aadhini clients may invoke protected Gateway/Core operations.
+2. Core—not UI, Gateway or Bridge—authorizes approvals and sensitive mutations.
+3. Sensitive persisted data is encrypted at rest; Intimacy uses a separate store and separate key.
+4. Sensitive operations are replay-resistant and bound to exact request/action parameters.
+5. Logs and errors disclose metadata only.
+6. If authentication, key custody or encryption cannot be verified, fail closed. Never silently downgrade to unauthenticated or plaintext storage.
+
+## 2. Threat model
+
+| Threat | Primary control | Authority |
+|---|---|---|
+| Another local app calls loopback Gateway | Device-bound signed client requests; strict Host/Origin; loopback-only bind | Core verifies client; Gateway enforces transport |
+| Browser/WebView CSRF or cross-origin request | Exact Origin allowlist, Host validation, JSON-only mutation requests, restricted OPTIONS/CORS | Gateway |
+| Replayed signed request | Timestamp + one-time nonce + request_id idempotency | Core |
+| Forged/replayed approval | Authenticated actor, exact operation hash, expiry, atomic one-time consumption | Core |
+| Malicious or compromised Bridge | Bridge advisory-only; no authoritative records or execution | Core |
+| Database file copied from device | SQLCipher or verified equivalent; separate vault key; Keystore-protected key material | Core/storage |
+| Intimacy content leaks to standard modes | Separate encrypted store/key; scope-checked retrieval; no raw cross-vault promotion | Core |
+| API key leaked from APK/WebView/log | Server-side secret storage, no APK/localStorage secrets, metadata-only logs | Core/Android |
+| Gateway/Core unavailable | Honest 503/504; no fake success; same-ID recovery | Gateway/Core |
+
+Threat model assumes an unrooted supported Android device and a locally running, manually started Termux/Core process. Root compromise or full device compromise is outside the protection guarantee; the system must document this limitation.
+
+## 3. Local client authentication — selected target
+
+### 3.1 Device-bound signing identity
+
+- Android app creates an ECDSA NIST P-256 key pair using Android Keystore.
+- Private key is non-exportable and used only for SHA-256 signing.
+- Public key is registered with Core during an explicit one-time pairing flow. Core binds it to a stable `client_id` and owner account/device record.
+- Revocation is authoritative in Core. A revoked/unknown client is denied.
+- Gateway validates header structure and forwards the signed envelope; Core verifies signature against the registered public key before authorizing the request.
+- Pairing must use a one-time, short-lived owner-controlled code/challenge; no hardcoded shared secret or API key is embedded in the APK.
+
+Android's official `KeyGenParameterSpec` reference provides a NIST P-256 ECDSA signing example and supports restricting key purposes/digests. See [Android KeyGenParameterSpec](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec) and [Android Keystore system](https://developer.android.com/privacy-and-security/keystore).
+
+### 3.2 Signed request envelope
+
+Each protected request carries:
+- `client_id`
+- `timestamp`
+- `nonce` (cryptographically random, single-use)
+- `request_id`
+- HTTP method
+- canonical path + query
+- SHA-256 hash of exact request body
+- ECDSA signature over the canonical envelope
+
+Final header names and canonical byte encoding must be specified in the implementation contract before code. Signature verification is mandatory for every protected mutation and sensitive read.
+
+### 3.3 Freshness and replay
+
+- Timestamp acceptance window: ±60 seconds.
+- Nonce is single-use and retained by Core for at least 5 minutes (or until after the maximum accepted timestamp/replay window).
+- A retry creates a fresh timestamp/nonce/signature but retains the same logical `request_id`.
+- Core idempotency prevents repeated side effects when the same signed logical request is retried.
+- Invalid signature, stale timestamp, unknown client or reused nonce is rejected before capability execution.
+- Client key revocation is checked at authorization time; cached trust must not outlive the revocation policy.
+
+## 4. Gateway and WebView transport
+
+### 4.1 Listener and Host protections
+
+- Gateway binds only to `127.0.0.1` / loopback. Never bind to `0.0.0.0` or LAN interfaces for the initial local deployment.
+- Validate Host against the exact configured loopback host/port; reject userinfo, unexpected hostnames, forwarded-host tricks and non-loopback values.
+- Parse upstream URLs structurally; reject userinfo URLs such as `http://127.0.0.1:8766@evil.example`.
+- Do not trust client-supplied IP, package name or `client` string as authentication.
+
+### 4.2 Origin, CSRF, Content-Type and CORS
+
+- Mutating routes require `Content-Type: application/json` and a valid signed request.
+- Accept only the exact app/WebView Origin(s) discovered from the selected Android client source. No wildcard `*` CORS.
+- Reject absent/disallowed Origin for browser/WebView mutation traffic unless the verified native-client transport uses a separately authenticated path.
+- OPTIONS preflight returns only the minimal allowlisted methods/headers for an approved Origin. Preflight never performs a mutation and never grants authentication.
+- Reject unsupported methods and unexpected content types consistently.
+- Legacy routes must not bypass signed-client validation or Core authority.
+
+### 4.3 Local channel confidentiality and integrity
+
+- Preferred target is HTTPS on loopback with a per-install Gateway certificate pinned during pairing. Android trusts only the pinned certificate; no trust-all certificate handler.
+- If HTTPS pinning cannot be established for the actual Termux deployment, a temporary loopback HTTP fallback may be used only for isolated development tests, never as a production security claim. Signed requests remain mandatory but do not by themselves protect response confidentiality/integrity.
+- Android cleartext exceptions, if any, must be narrowly scoped to loopback and documented in Network Security Config. No global `usesCleartextTraffic=true`.
+- Verify the actual Android HTTP client/WebView path, base URL, CORS requirements and timeout from source before configuring transport.
+- Gateway overall deadline remains 60 seconds; target Android read timeout is at least 65 seconds.
+
+## 5. Approval authority and execution protection
+
+Core validates all of the following before dispatch:
+1. Authenticated client and owner/approver identity.
+2. Approval ID exists and is pending.
+3. Approval is within its 10-minute default expiry.
+4. Exact task/schedule occurrence, action type, canonical parameter hash and request identity match.
+5. Decision has not been rejected, revoked or consumed.
+6. Approval is atomically consumed once at dispatch.
+7. Current Core policy still permits execution.
+8. Android adapter independently checks OS runtime permission immediately before the protected operation.
+
+A repeated same-ID approval decision returns the stored result without repeating dispatch. A changed action/parameter set requires a new approval. Core records success only after a correlated adapter result.
+
+## 6. Encryption and key custody
+
+### 6.1 Storage boundary
+
+- Main Core database: Global Personal Memory, standard conversations, five standard-mode partitions, approved Character Identity, tasks, schedules, approvals and metadata-only audit.
+- Separate Intimacy vault: Intimacy conversations and memories only, with a different encryption key.
+- No raw Intimacy transcript or key is exposed to a standard-mode process/context.
+- Sensitive persistent data is encrypted at rest. SQLCipher is the preferred SQLite implementation, subject to runtime compatibility testing.
+- No plaintext production fallback. If key retrieval or encryption fails, writes fail closed; an existing encrypted vault is never recreated as empty merely because a key is temporarily unavailable.
+
+### 6.2 Key handling
+
+- Android Keystore protects wrapping keys or signing private keys; app code never exports Keystore private signing material.
+- Database encryption keys are generated randomly, versioned and wrapped/protected by an appropriate Keystore-backed mechanism.
+- Main DB and Intimacy vault use separate keys; Intimacy key is released only after explicit authenticated Intimacy unlock.
+- Key rotation is versioned and tested with encrypted backups before migration.
+- No keys in source code, APK assets, Git, logs, shared preferences, WebView localStorage or plain `.env` committed files.
+- Termux Python Core's ability to use Android Keystore and the correct SQLCipher binding is **not assumed**. A proof-of-compatibility must establish whether secure key operations can be brokered safely to Termux or whether sensitive DB ownership must move behind a native Android storage component.
+- If Python/Termux cannot satisfy the key custody requirement, do not weaken the policy; change the storage integration design before production use.
+
+The current SQLCipher Android library documentation states support for Android API 23+ and arm64-v8a, among other ABIs. This is evidence for Android-native compatibility only, not proof that the existing Python/Termux Core runtime has a working SQLCipher binding. See [SQLCipher for Android](https://github.com/sqlcipher/sqlcipher-android). Android Keystore key material management remains an application integration responsibility; see [Android Keystore](https://developer.android.com/privacy-and-security/keystore).
+
+## 7. API/provider secrets
+
+- Provider API keys are held only by the server/Core-side secure credential provider.
+- Android client sends no provider API key in chat requests.
+- Remove any key from APK constants, build config, assets, WebView storage, logs and crash reports.
+- Secret retrieval is scoped to the operation and never returned to Gateway clients.
+- Rotation/revocation is supported without publishing a new APK where feasible.
+- Existing secret exposure, if discovered during later audit, triggers separate key rotation and incident handling; do not print the value in reports.
+
+## 8. Logging, errors and privacy
+
+Allowed audit metadata:
+- opaque `request_id`, `client_id`, `task_id`, `approval_id`, `execution_id`;
+- event type, timestamp, component, prior/new state, safe result code and policy version.
+
+Forbidden in logs:
+- chat text, raw memory, Intimacy content, secrets, API keys, passwords, full task parameters, approval payloads, database paths or raw SQL/provider exceptions.
+
+Use the canonical WRK-05 error envelope; all errors include a correlation ID. Redact upstream exceptions. Health endpoints reveal service status only—not private conversation IDs, Intimacy active state, credentials or key material.
+
+## 9. Implementation work packages
+
+1. **SEC-01 Client identity & pairing:** Android Keystore signing key, owner-controlled one-time pairing, Core registry/revocation, signature validation.
+2. **SEC-02 Gateway transport hardening:** loopback-only binding, Host validation, Origin/CSRF, Content-Type, OPTIONS/CORS, TLS/pinning or explicitly limited development fallback.
+3. **SEC-03 Approval hardening:** actor authentication, exact action hash, expiry, one-time consumption, replay/concurrency tests.
+4. **SEC-04 Storage encryption proof:** SQLCipher support on native Android and Python/Termux, separate vault keys, Keystore integration, backup/key-loss/rotation behavior.
+5. **SEC-05 Secret handling & audit:** remove APK/WebView keys, configure secure provider credentials, metadata-only logging and redaction.
+6. **SEC-06 Device and integration verification:** actual Android client path, timeout, cleartext/CORS configuration, negative security tests and separately approved live pilot.
+
+## 10. Required acceptance tests
+
+- Unpaired, unknown, revoked, invalid-signature, stale-timestamp and replayed-nonce clients are denied.
+- Re-signing a retry with a fresh nonce but same request ID cannot duplicate a mutation.
+- Disallowed Host/Origin, userinfo URL, malformed JSON, non-JSON mutation and unapproved OPTIONS origin are rejected.
+- No wildcard CORS, no global cleartext trust, no LAN listener.
+- Approval by wrong actor, expired approval, modified parameter hash, replayed or consumed approval cannot execute.
+- Permission denial/revocation on Android blocks platform action even when Core approval exists.
+- SQLCipher encrypted DB opens only with the correct key; wrong/missing key fails closed and does not recreate empty data.
+- Main DB and Intimacy vault keys are distinct; standard-mode query cannot access Intimacy DB or content.
+- Key rotation and backup restore work on disposable copies; no live user DB is used in tests.
+- Synthetic canary secrets and raw Intimacy text are absent from APK, WebView storage, logs, health, errors and standard DB.
+- Android read timeout supports the 60-second Gateway deadline.
+- Mocked, local HTTP, fixture and physical-device evidence are reported as separate tiers.
+
+## 11. Non-authorization and next gate
+
+This document is a security design baseline, not approval to change runtime code, databases, keys, ports, APK or production settings. WRK-05.1 source identity capture and read-only schema evidence come first. Then run an isolated feasibility proof for Android Keystore + SQLCipher with the actual selected Core runtime. Only after that should SEC-01–SEC-05 implementation branches be opened.
+
+Existing UI stays frozen. Termux services are never 24/7; start only for a named approved test and stop immediately afterwards.
