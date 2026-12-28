@@ -11,7 +11,7 @@ printf '%s\n' "AADHINI WRK-04 G2 READ-ONLY AUDIT"
 printf 'Timestamp: %s\n' "$STAMP"
 printf 'Host: '; uname -srm 2>/dev/null || printf 'unavailable\n'
 printf 'Home: %s\n' "$HOME"
-printf 'Termux PREFIX: %s\n' "\${PREFIX:-not-set}"
+printf 'Termux PREFIX: %s\n' "${PREFIX:-not-set}"
 
 printf '\n%s\n' "=== TOOL VERSIONS ==="
 for tool in git python python3 ss netstat; do
