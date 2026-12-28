@@ -5,6 +5,8 @@
 **Review branch:** `wrk-05a-contract-reconciliation`  
 **Scope:** Reconcile observable Gateway behavior and audit-recorded Core v3 / Bridge behavior. This document does not change runtime code, database state, ports, clients, or UI. It does not assert live integration.
 
+**Related work:** [WRK-05 parent issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3), [WRK-05A issue #5](https://github.com/sivabalaeswar/Aadhini-AI/issues/5), and [WRK-05D specification](WRK-05D_CORE_OWNED_TASKS_SCHEDULES_APPROVALS.md) / [issue #8](https://github.com/sivabalaeswar/Aadhini-AI/issues/8).
+
 ## 1. Authority and decisions
 
 The Gateway is a translation and compatibility adapter. Aadhini Core owns business logic, policy, and authoritative state. The Gateway must not access SQLite directly or make Bridge state authoritative. The AI Bridge is advisory/collaboration functionality; task, schedule, and approval authority belongs to Core. Android may provide notification, wake-up, and execution adapters under Core policy.
