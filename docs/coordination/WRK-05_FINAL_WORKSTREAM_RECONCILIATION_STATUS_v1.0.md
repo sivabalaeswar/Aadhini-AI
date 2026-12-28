@@ -101,3 +101,13 @@ Execution order:
 6. Request a separate go/no-go before Tier 4 live Motorola/Termux pilot.
 
 **Organizer final status:** WRK-05 contract/design reconciliation COMPLETE. Engineering implementation, security verification and integration are the next stage; they are not yet complete.
+
+
+## 8. Opened next-stage tracking issues
+
+After the WRK-05 reconciliation pack was verified, the next stage was opened:
+
+- [WRK-05.1 #11 — Core v3 & Bridge v02 Source Evidence Capture](https://github.com/sivabalaeswar/Aadhini-AI/issues/11). Read-only source path/size/timestamp/SHA-256 manifest; no service start, secrets, database contents or private-memory inspection.
+- [WRK-06 #12 — Security, Authentication & Android Transport Hardening](https://github.com/sivabalaeswar/Aadhini-AI/issues/12). Threat model, local client authentication, Origin/Host/CSRF/CORS, approval actor/expiry/replay, encryption/key lifecycle and Android transport.
+
+Both issues are open. Their opening does not authorize runtime edits, database migration/deletion, port allocation, APK rollout, live pilot or deployment.
