@@ -111,3 +111,13 @@ After the WRK-05 reconciliation pack was verified, the next stage was opened:
 - [WRK-06 #12 — Security, Authentication & Android Transport Hardening](https://github.com/sivabalaeswar/Aadhini-AI/issues/12). Threat model, local client authentication, Origin/Host/CSRF/CORS, approval actor/expiry/replay, encryption/key lifecycle and Android transport.
 
 Both issues are open. Their opening does not authorize runtime edits, database migration/deletion, port allocation, APK rollout, live pilot or deployment.
+
+
+## 9. Next-stage artifacts published
+
+- [WRK-05.1 Initial Termux Core/Bridge source identity manifest](WRK-05_1_TERMUX_CORE_BRIDGE_SOURCE_IDENTITY_MANIFEST_2026-12-28.md) — preserves the previously recorded Core v3 hash and four Bridge v02 source hashes. It is intentionally marked **partial** because fresh per-file size/mtime/hash capture and `tasks/task_engine.py` hash are still required.
+- [WRK-06 Security & Android Transport Design v0.1](WRK-06_SECURITY_TRANSPORT_DESIGN_v0.1.md) — selected design for Android Keystore-backed P-256 client signing, local Gateway request verification, Host/Origin/CSRF/CORS protections, approval replay controls, encrypted main/Intimacy stores, secret handling and acceptance tests.
+
+The WRK-06 design references the official Android Keystore P-256 signing example and current SQLCipher Android compatibility material. Those sources support platform feasibility only; the actual Termux Python Core/key-broker integration remains unverified.
+
+**Next executable action:** fresh read-only source metadata/hash capture on the user's Termux device. No server/service start is needed.
