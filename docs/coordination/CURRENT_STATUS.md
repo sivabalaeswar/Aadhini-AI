@@ -6,14 +6,11 @@
 **Coordination/evidence branch:** coordination/wrk-05-contract-remediation  
 **Engineering baseline:** engineering/aadhini-gateway-v1 @ c8180219c06ac41158e17f4b9d681e45fd4ec25d
 
-## Active coordination PR
+## Active coordination PRs
 
-[PR #1 — WRK-00: Establish Aadhini Multi-AI Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1)
-
-- State: open, draft, unmerged.
-- Base: main; head: coordination/wrk-00-organizer.
-- Do not merge until owner review.
-- WRK-05 scope and G2 audit addendum are on the follow-on branch coordination/wrk-05-contract-remediation. They have not been merged into main.
+- [PR #1 — WRK-00: Establish Aadhini Multi-AI Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1): open, draft, unmerged; base main; head coordination/wrk-00-organizer.
+- [PR #4 — WRK-05: Gateway/Core contract remediation scope](https://github.com/sivabalaeswar/Aadhini-AI/pull/4): open, draft, unmerged; base coordination/wrk-00-organizer; head coordination/wrk-05-contract-remediation.
+- Do not merge either PR until owner review.
 
 ## Work package status
 
@@ -21,8 +18,8 @@
 |---|---|---|
 | WRK-00 — Multi-AI Organizer | IN_PROGRESS | Organizer charter, WRK registry, templates and evidence workflow are committed; automatic cross-AI dispatch is not active. |
 | WRK-03 — Architecture decisions | DONE (decision phase) | D-01 to D-04 remain binding. |
-| WRK-04 — Gateway/G2 audit | IN_PROGRESS | G1 source/mocked CI complete. Fresh G2 Termux runtime inventory complete; pilot NO-GO. Full hash-verified Core/Bridge source-contract audit remains partial. |
-| WRK-05 — Gateway/Core Contract Remediation | SCOPING | Issue #3 opened; scope and G2 audit result recorded on coordination/wrk-05-contract-remediation. No application source code changed. |
+| WRK-04 — Gateway/G2 audit | IN_PROGRESS | G1 source/mocked CI complete. Fresh G2 Termux runtime inventory complete and issue #2 closed. Full hash-verified Core/Bridge source-contract audit remains partial. |
+| WRK-05 — Gateway/Core Contract Remediation | SCOPING | [Issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3) opened; scope and G2 audit result recorded; draft PR #4 open. No application source code changed. |
 | WRK-06 — Gateway Security and Android Transport Hardening | PROPOSED | Follow-on only; not yet scoped or started. |
 
 ## WRK-04 fresh G2 device evidence
@@ -36,7 +33,7 @@
 - Backup inventory: seven DB backup files, BACKUP_MANIFEST.json, and Aadhini WAL/SHM files. Historical 24 Dec report states 7/7 DB integrity checks and manifest verification; this inventory did not reopen DBs or repeat hashes/integrity checks.
 - Result: GO for read-only contract reconciliation and remediation planning; NO-GO for live integration pilot.
 - Detailed record: `docs/coordination/WRK-04_G2_DEVICE_AUDIT_RESULT_2026-12-28.md`.
-- Tracking: [WRK-04 G2 issue #2](https://github.com/sivabalaeswar/Aadhini-AI/issues/2).
+- [WRK-04 G2 issue #2](https://github.com/sivabalaeswar/Aadhini-AI/issues/2) is closed as completed for the runtime inventory scope only.
 
 ## WRK-05 — immediate next step
 
