@@ -3,7 +3,7 @@
 **Document:** Organizer Charter and Operating Protocol  
 **Version:** 0.1  
 **Snapshot date:** 28 December 2026  
-**Status:** Initial coordination baseline  
+**Status:** Initial coordination baseline committed; draft PR #1 open  
 **Repository:** \`sivabalaeswar/Aadhini-AI\`  
 **Branch:** \`coordination/wrk-00-organizer\`  
 **Base:** \`main\`
@@ -203,7 +203,7 @@ Do not describe L2, L3 or L4 as operational until the corresponding integrations
 | WRK-00.3 | AI task-delegation packet | **Baseline defined** |
 | WRK-00.4 | Shared report/evidence format | **Baseline defined** |
 | WRK-00.5 | Verification and acceptance gates | **Baseline defined** |
-| WRK-00.6 | GitHub coordination workflow | **Connection verified; coordination branch created; file publication in progress** |
+| WRK-00.6 | GitHub coordination workflow | **Connection verified; coordination branch created; charter, registry and templates committed; draft PR #1 open** |
 | WRK-00.7 | Multi-WRK integration gate | **Baseline defined; automation not implemented** |
 | WRK-00.8 | New-chat recovery and checkpoints | **Baseline defined; handoff update process remains operationally manual** |
 
@@ -229,11 +229,10 @@ Do not describe L2, L3 or L4 as operational until the corresponding integrations
 - Prepared this initial Organizer charter. It does not modify application source code.
 
 **Still pending**
-- Publish this charter to the new branch and record the resulting commit SHA.
-- Add a dedicated machine-readable WRK registry and reusable task/evidence templates.
+- Review draft PR #1 and confirm the long-term home for cross-repository coordination documentation.
 - Confirm practical access/quota for Codex and Antigravity in the user's working setup before assigning implementation tasks.
 - Continue WRK-04 baseline and Core/Bridge verification.
 - Define WRK-05 and WRK-06 only after inspecting authoritative project state.
 
 **Next action**
-Publish the Organizer charter on the isolated coordination branch, then create the WRK registry as the next WRK-00 deliverable.
+Review draft PR #1. Then use the shared registry and task/evidence templates to coordinate WRK-04 and assess safe automation options.
