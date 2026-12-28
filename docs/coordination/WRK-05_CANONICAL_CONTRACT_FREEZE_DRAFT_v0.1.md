@@ -100,7 +100,7 @@ Logical scopes:
 | WRK-05B — mode isolation | Antigravity design/audit report on `docs/wrk-05b-05f-final-reports` @ `aefe850f47d67e2b823e52cbdebbacf554847e21`. | Accepted in principle with corrections: do not elevate Core restart reset to locked rule; resolve missing memory_items migration scope; reconcile Intimacy physical storage with WRK-05C/WRK-06; clarify per-request mode hint versus sticky override. |
 | WRK-05C — unified memory | Gemini updated final design-only specification reviewed in conversation. | Design accepted in principle. Current Core source/schema, encryption/key availability, mode enum and conversation_id support remain unverified blockers. |
 | WRK-05D — tasks/schedules/approvals | Codex docs-only specification in the WRK-05A branch. | Documentation review accepted. Exact Core APIs, approval proof/expiry/replay, adapter protocol and Bridge delegation remain unresolved. |
-| WRK-05E — reliability | Final Copilot suggestions + Codex reconciliation not yet supplied in the reviewed evidence set. | OPEN BLOCKER. No exact timeout/retry/idempotency/error contract may be frozen yet. |
+| WRK-05E — reliability | Initial read-only audit comment received on issue #9 (2026-12-28); findings cover status mapping, request-ID propagation, legacy validation, missing deduplication/retry policy, per-hop timeout semantics and mode-switch partial effects. No source changes/tests/services. | Preliminary audit accepted as evidence only. Codex independent review and final reliability matrix are still required; no exact timeout/retry/idempotency/error contract may be frozen yet. |
 | WRK-05F — integration verification | Antigravity strategy on `docs/wrk-05b-05f-final-reports` @ `aefe850f47d67e2b823e52cbdebbacf554847e21`. | Accepted in principle with corrections: Core restart reset is not locked; verify the proposed 30s Android read timeout against actual client config; mode-token tests depend on WRK-05A freeze. |
 
 ## 5. Cross-workstream conflicts and unresolved decisions
@@ -110,7 +110,7 @@ Logical scopes:
 3. **Intimacy storage boundary:** WRK-05C proposes a separate encrypted database; WRK-05B migration leaves legacy `nira.db` untouched. Need one migration/physical-boundary plan coordinated with WRK-06.
 4. **Memory schema completeness:** WRK-05B migration describes conversation scoping for `conversation_messages` but does not fully specify corresponding `memory_items` scope migration. Reconcile with WRK-05C schema.
 5. **Canonical mode tokens and legacy aliases:** current Gateway accepts ten legacy tokens and rejects Normal/Intimacy. Freeze exact lowercase wire tokens and migration behavior; do not silently infer alias mappings.
-6. **Reliability:** WRK-05E missing. Exact timeouts, retry classes, duplicate replay/conflict behavior and error codes remain open.
+6. **Reliability:** WRK-05E has supplied a preliminary read-only audit, not a final contract. Exact error-code/status mapping, request-ID propagation, total deadline versus per-hop timeouts, retry classes/backoff, idempotency key ownership/retention, duplicate replay/conflict behaviour and legacy-route validation remain open. Codex independent review is still required.
 7. **Current source evidence:** hash-verified Core v3 route/persistence source and Bridge task/scheduler/approval source snapshot are incomplete. Repository documents must distinguish audit-recorded findings from verified current source.
 8. **Android integration:** current app client path, Gateway base URL and actual timeout configuration need source evidence before live integration.
 9. **Security:** authentication/authorization, CSRF/Origin/Host, approval actor identity, replay/expiry, SQLCipher/Keystore and key lifecycle belong to WRK-06. No live pilot before those gates.
@@ -132,7 +132,7 @@ This draft authorizes no runtime source changes, database migrations, deletion, 
 
 ## 8. Next required inputs
 
-- WRK-05E final reliability reconciliation and reviewer evidence.
+- WRK-05E Codex independent review and final reliability reconciliation, including a request/error/retry/idempotency matrix.
 - Corrected WRK-05B and WRK-05F reports addressing the review findings above.
 - WRK-05A final API matrix update incorporating approved WRK-05B/C/D/E wire decisions.
 - Hash-verified current Core v3 and Bridge v02 source-contract capture, without secrets or database/private memory inspection.
