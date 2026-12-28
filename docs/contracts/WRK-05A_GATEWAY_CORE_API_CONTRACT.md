@@ -162,4 +162,4 @@ No SHA-256 is claimed for those external runtime files because their exact sourc
 
 ## 8. Review gate
 
-This is a contract reconciliation draft, not implementation approval. ChatGPT/Aadhini Organizer must resolve or explicitly accept the open questions, this contract is consistent with the already locked and binding WRK-03 D-01–D-04 decisions., and approve the canonical contract before runtime changes begin. No live Core/Bridge integration is claimed.
+This is a contract reconciliation draft, not implementation approval. The open questions must be resolved or explicitly accepted by the ChatGPT/Aadhini Organizer. This contract is consistent with the already locked and binding WRK-03 D-01–D-04 decisions. The canonical contract must be approved before runtime changes begin. No live Core/Bridge integration is claimed.
