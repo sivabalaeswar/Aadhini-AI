@@ -10,8 +10,8 @@
 [PR #1 — WRK-00: Establish Aadhini Multi-AI Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1)
 
 - State: open, draft, unmerged.
-- Base: main; head: coordination/wrk-00-organizer.\n- Latest verified head commit: fe1b8cc9b8c84ffa034a1a47c9f50f024b69d6ca.
-- Last verified comparison: 13 commits ahead, 0 behind; 7 added files, no deletions.
+- Base: main; head: coordination/wrk-00-organizer.\n- Check the PR head commit before every delegated task; do not rely on a copied SHA from an older checkpoint.
+- The PR contains coordination documentation and a read-only diagnostic helper only; verify the live compare view before merging.
 - Do not merge until owner review.
 
 ## Work package status
