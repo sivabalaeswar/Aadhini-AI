@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "project": "Aadhini OS",
   "updated_on": "2026-12-28",
   "registry_owner": "Aadhini Organizer (ChatGPT)",
@@ -40,7 +40,7 @@
       "id": "WRK-00",
       "name": "Aadhini Multi-AI Organizer & Orchestration Framework",
       "status": "IN_PROGRESS",
-      "status_note": "Organizer charter, registry, task/evidence templates, current status checkpoint, WRK-04 reconciliation and a read-only Termux G2 diagnostic helper committed on the isolated coordination branch. PR #1 remains draft. Cross-AI automatic dispatch is not active.",
+      "status_note": "Organizer charter, registry, task/evidence templates, current status checkpoint, WRK-04 reconciliation and G2 diagnostic helper are committed on coordination branches. PR #1 remains draft. Cross-AI automatic dispatch is not active.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch": "coordination/wrk-00-organizer",
@@ -74,39 +74,39 @@
           "id": "WRK-00.5",
           "name": "Verification and acceptance gates",
           "status": "READY",
-          "evidence": "G0-G6 verification gates defined in Organizer Charter; detailed evidence reconciliation added for WRK-04."
+          "evidence": "G0-G6 verification gates defined in Organizer Charter."
         },
         {
           "id": "WRK-00.6",
           "name": "GitHub coordination workflow",
           "status": "IN_PROGRESS",
-          "evidence": "GitHub branch coordination/wrk-00-organizer; draft PR #1; issue #2 tracks WRK-04 G2; CURRENT_STATUS.md records latest checkpoint."
+          "evidence": "Draft PR #1 and coordination branches; WRK-04 issue #2 and WRK-05 issue are tracked."
         },
         {
           "id": "WRK-00.7",
           "name": "Multi-WRK integration gate",
           "status": "IN_PROGRESS",
-          "evidence": "Parallel ownership rules, G0-G6 gates and WRK-04 GO/NO-GO reconciliation documented; automation remains not implemented."
+          "evidence": "Parallel ownership rules, G0-G6 gates and NO-GO pilot rule are documented; automation remains unimplemented."
         },
         {
           "id": "WRK-00.8",
           "name": "New-chat recovery and checkpoints",
           "status": "READY",
-          "evidence": "CURRENT_STATUS.md provides new-chat recovery checkpoint; periodic updates remain manual."
+          "evidence": "CURRENT_STATUS.md; checkpoint updates remain manual."
         }
       ],
-      "next_action": "Complete owner review of draft PR #1; collect G2 device output; confirm external AI access before any multi-agent implementation assignment."
+      "next_action": "Continue owner review of draft PR #1; maintain evidence-backed WRK registry/checkpoints and do not claim automated multi-agent dispatch."
     },
     {
       "id": "WRK-03",
       "name": "Architecture Decision Register",
       "status": "DONE",
-      "status_note": "Decision phase complete. This does not mean all architecture implementation work is complete.",
+      "status_note": "Decision phase complete. Implementation of all decisions is not implied.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "evidence": "WRK-03_Architecture_Decision_Register_v1.0.md",
       "decisions": [
-        "D-01 conversation mode: global default plus conversation override",
+        "D-01 conversation mode: global default plus isolated conversation override",
         "D-02 unified Gateway Memory API; Core owns memory",
         "D-03 Core owns tasks, schedules and approval policy",
         "D-04 runtime Android permissions, Core approval authority, encrypted storage and metadata-only audit"
@@ -116,51 +116,90 @@
       "id": "WRK-04",
       "name": "Gateway G1 Evidence Reconciliation and G2 Device/Runtime Verification",
       "status": "IN_PROGRESS",
-      "status_note": "G1 implementation and mocked CI verified complete from branch source, archived reports and successful Actions run 51651595490. G2 fresh Termux process/listener/startup audit is pending device output.",
+      "status_note": "G1 implementation and mocked CI are complete. Fresh G2 Termux runtime inventory completed 2026-12-28: no services/listeners were running (expected by owner workflow); source defaults show NiRa Core and Bridge v02 both use 8765; Aadhini Core v3 defaults to 8766. Live pilot is NO-GO. Full hash-verified Core/Bridge source-contract audit remains partial.",
       "owner": "Aadhini Organizer (ChatGPT)",
-      "implementation_tool_preference": [
-        "Codex when repository workspace access is confirmed",
-        "GitHub-connected implementation workflow where available"
-      ],
-      "review_tools": [
-        "Gemini Pro",
-        "ChatGPT"
-      ],
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch_under_audit": "engineering/aadhini-gateway-v1",
-      "local_path": "~/Aadhini-AI",
+      "current_engineering_head": "c8180219c06ac41158e17f4b9d681e45fd4ec25d",
       "evidence": [
         "archive/P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md",
         "archive/P2_GATEWAY_G1_IMPLEMENTATION_REPORT_2026-12-25.md",
         "archive/P2_GATEWAY_G1_MOCKED_CONTRACT_TEST_REPORT_2026-12-25.md",
         "GitHub Actions run 51651595490 (success)",
         "docs/coordination/WRK-04_G1_G2_RECONCILIATION_v0.2.md",
-        "tools/diagnostics/wrk04_g2_readonly_audit.sh",
+        "docs/coordination/WRK-04_G2_DEVICE_AUDIT_RESULT_2026-12-28.md",
+        "archive/WRK-04_CORE_V3_BRIDGE_V02_CONTRACT_AUDIT_2026-12-28.md on audit/wrk-04-core-v3-bridge-v02-contracts (partial, unmerged)",
         "GitHub issue #2"
       ],
-      "next_action": "Run the reviewed read-only helper on Termux once; compare current ports/runtime folders/checkout state with the archived 2026-12-24 inventory; issue a G2 GO/NO-GO before any live pilot.",
-      "current_engineering_branch": "engineering/aadhini-gateway-v1",
-      "current_engineering_head": "c8180219c06ac41158e17f4b9d681e45fd4ec25d",
-      "github_issue": "https://github.com/sivabalaeswar/Aadhini-AI/issues/2",
-      "github_actions_run": "https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/51651595490",
+      "next_action": "Capture and hash-verify current Core v3 route/handler/persistence source plus Bridge task/scheduler/approval modules; reconcile exact contracts against WRK-03 before live integration.",
       "blockers": [
-        "Fresh Termux runtime/listener/port ownership has not yet been verified on the device.",
-        "Historical audit reported 8765 shared by NiRa Core and Bridge; 8768 Gateway availability is unknown. Do not start services until ownership is freshly verified."
+        "No active listeners/processes were present at G2 audit time; this is expected and does not establish live port availability.",
+        "NiRa Core and Bridge v02 both default to 127.0.0.1:8765; no reconfiguration approved.",
+        "Gateway candidate port 8768 remains unallocated and unverified.",
+        "Exact current Core v3 conversation/mode and memory schemas are not yet source-verified with hashes.",
+        "Bridge task/schedule/approval compatibility behavior conflicts with Core-authoritative D-03."
       ]
     },
     {
       "id": "WRK-05",
-      "name": null,
-      "status": "PROPOSED",
-      "status_note": "Not formally scoped. Earlier Core/Memory theme was only a proposal.",
-      "next_action": "Inspect authoritative project state and dependencies before naming or assigning."
+      "name": "Gateway/Core Contract Remediation",
+      "status": "SCOPING",
+      "status_note": "Scope opened on 2026-12-28. Work begins with hash-verified Core/Bridge route-contract capture and D-01/D-02/D-03 API reconciliation. No application source code changed.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "coordination_branch": "coordination/wrk-05-contract-remediation",
+      "engineering_baseline_branch": "engineering/aadhini-gateway-v1",
+      "engineering_baseline_commit": "c8180219c06ac41158e17f4b9d681e45fd4ec25d",
+      "priority": "P0",
+      "related_decisions": [
+        "D-01 conversation mode isolation",
+        "D-02 unified Gateway Memory API with Core-owned memory",
+        "D-03 Core-owned tasks, schedules and approval policy"
+      ],
+      "sub_work": [
+        {
+          "id": "WRK-05.1",
+          "name": "Current Core/Bridge source-contract capture and endpoint matrix",
+          "status": "IN_PROGRESS",
+          "evidence": "Bridge v02 route/startup snippets inspected from Termux; exact Core route/persistence source and SHA-256 manifest still required."
+        },
+        {
+          "id": "WRK-05.2",
+          "name": "Conversation context and mode isolation contract",
+          "status": "SCOPING",
+          "evidence": "Gateway G1 source confirms global mode switch followed by message-only Core forwarding."
+        },
+        {
+          "id": "WRK-05.3",
+          "name": "Unified Core-owned Memory API",
+          "status": "PROPOSED",
+          "evidence": "G0/WRK-03 require Core ownership; exact current Core route schemas remain unverified."
+        },
+        {
+          "id": "WRK-05.4",
+          "name": "Core-owned task/schedule/approval contract",
+          "status": "SCOPING",
+          "evidence": "Bridge v02 currently has its own /schedule and /approve workflow; D-03 assigns authority to Core."
+        },
+        {
+          "id": "WRK-05.5",
+          "name": "Gateway response/error contract reliability",
+          "status": "PROPOSED",
+          "evidence": "G1 source review identifies safe error/status mapping defects."
+        }
+      ],
+      "next_action": "Collect current Core v3 route and persistence source read-only, with path and SHA-256 manifest; then freeze the Core adapter contract before source edits.",
+      "scope_document": "docs/coordination/WRK-05_GATEWAY_CORE_CONTRACT_REMEDIATION_v0.1.md",
+      "g2_evidence": "docs/coordination/WRK-04_G2_DEVICE_AUDIT_RESULT_2026-12-28.md"
     },
     {
       "id": "WRK-06",
-      "name": null,
+      "name": "Gateway Security and Android Transport Hardening",
       "status": "PROPOSED",
-      "status_note": "Not formally scoped. Earlier Android integration/security theme was only a proposal.",
-      "next_action": "Inspect authoritative project state and dependencies before naming or assigning."
+      "status_note": "Proposed follow-on only; not yet formally scoped or started. Includes authentication/authorization, origin/CSRF/Host policy, approval replay/expiry protections, encrypted storage validation and Android WebView transport compatibility.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "next_action": "Scope after WRK-05 API contracts are stable; preserve D-04 and the frozen Android UI."
     }
   ],
   "rules": {
