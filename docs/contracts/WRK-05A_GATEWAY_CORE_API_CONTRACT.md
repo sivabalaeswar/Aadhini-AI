@@ -1,0 +1,158 @@
+# WRK-05A — Gateway ↔ Core API Contract Reconciliation
+
+**Status:** Draft for ChatGPT/Aadhini Organizer review; documentation only  
+**Evidence baseline:** Aadhini-AI commit `c8180219c06ac41158e17f4b9d681e45fd4ec25d`, branch `engineering/aadhini-gateway-v1`  
+**Review branch:** `wrk-05a-contract-reconciliation`  
+**Scope:** Reconcile observable Gateway behavior and audit-recorded Core v3 / Bridge behavior. This document does not change runtime code, database state, ports, clients, or UI. It does not assert live integration.
+
+## 1. Authority and decisions
+
+The Gateway is a translation and compatibility adapter. Aadhini Core owns business logic, policy, and authoritative state. The Gateway must not access SQLite directly or make Bridge state authoritative. The AI Bridge is advisory/collaboration functionality; task, schedule, and approval authority belongs to Core. Android may provide notification, wake-up, and execution adapters under Core policy.
+
+The following locked WRK-05 decisions constrain this contract:
+
+1. **Gateway/Core boundary:** preserve Core as authority; Gateway translates requests and responses.
+2. **Modes:** Normal, Work, Task, Emotional, Guardian, and Intimacy. There is a global default plus a per-conversation override; an unset conversation inherits the current default. A change to one conversation does not change another. App close/reopen resets active mode to Normal/General Chat and does not resume Intimacy.
+3. **Memory:** Core owns memory. The request path is UI → Gateway → Core → Storage. Define logical memory scopes and promotion; preserve the locked retention, isolation, and user-controlled cleanup rules in WRK-05C. Do not assume one physical database per mode.
+4. **Tasks, schedules, approvals:** Core is the single authority for records, lifecycle, and approval policy/verification. Gateway routes. Bridge is advisory only and is neither authoritative task storage nor execution authority.
+5. **Reliability:** validate requests, track request IDs, use controlled timeout/retry, return a standard response/error format, protect against duplicates, and report Core unavailability honestly. Never blindly retry non-idempotent task/approval writes.
+6. **Integration:** eventual end-to-end path is Android frontend → Gateway → Core → provider → Core → Gateway → frontend. Mocked tests are distinct from live/device verification; live pilot and deployment are out of scope here.
+
+The exact text of WRK-03 D-01 through D-04 was not present in the inspected repository or linked issue records. Those decisions remain an explicit review blocker: this draft cannot certify reconciliation against them and does not infer their content.
+
+## 2. Existing contract matrix
+
+“Observed” means present in the Gateway source. “Audit-recorded” means stated in the existing source/runtime audits; the Termux runtime source itself is not part of this repository checkout. A question mark marks behavior not established by available source.
+
+| Owner / route | Method and path | Request | Response and status behavior | Evidence / gap |
+|---|---|---|---|---|
+| Gateway → Core health | GET /health → GET Core /health | No body | For a 2xx Core response containing a JSON object, returns that status and body with a Gateway identity field added. Non-2xx or non-object JSON becomes Gateway 503. Transport failure becomes 504. | Gateway source. Exact Core health schema/readiness semantics are not established. |
+| Gateway → Core legacy chat | POST /chat → POST Core /chat | Raw request body forwarded unchanged | Core status and body are passed through; only Content-Type is forwarded. | Gateway source and G0 compatibility baseline. No exact current caller fixture is included in this checkout. |
+| Gateway → Core versioned chat | POST /v1/chat | JSON object: required non-empty message; optional request_id, conversation_id, mode, client, locale. Body max 65,536 bytes; message max 12,000 characters. | On valid Core response returns Gateway 200 JSON with request_id, conversation_id, status, reply and optional mode/provider/model/memory/action. | Gateway and contract helper. G1 accepts ten legacy mode tokens listed below, not the six locked WRK-05 modes. |
+| Gateway → Core mode | POST Core /mode/switch, only when /v1/chat includes mode | JSON body containing mode | A non-2xx mode response becomes Gateway 422. A 2xx body must parse as JSON; its shape is not otherwise validated. Then Gateway sends chat. | Gateway source. This mutates Core’s session-level mode; it is not conversation-isolated. |
+| Gateway → Bridge legacy routes | POST /discuss, POST /schedule, POST /approve | Raw body forwarded unchanged | Upstream status/body passed through; only Content-Type is forwarded. Transport failure maps to Gateway 504 envelope. | Gateway source. Audited Bridge paths exist; exact request/response schemas and status sets are not captured in the repository. |
+| Gateway → Bridge scheduled list | GET /scheduled | No body | Upstream status/body passed through; only Content-Type is forwarded. | Gateway source; Bridge response schema is not specified here. |
+| Core v3 (audit-recorded) | GET /health; POST /chat; POST /mode/switch | Chat accepts message according to Gateway/G0 path. Exact full Core schemas are not in this repository. | Audit records chat, mode, health and SQLite-backed memory behavior. Exact per-route status codes are unavailable here. | Runtime path recorded as `aadhini_core/app/aadhini_engine_v3.py`; source not checked into this repository branch. |
+| Core v3 memory (audit-recorded) | Memory list/add/forget/pin endpoints; exact methods and paths not captured here | Exact fields unavailable | SQLite-backed memory and direct forget/pin mutations were observed in the audit; exact response and status contracts are unavailable. | Gateway exposes no memory routes. Do not infer an API path or expose these endpoints through Gateway based on the audit summary alone. |
+| Bridge v02 (audit-recorded) | GET /health, GET /scheduled, POST /discuss, POST /chat, POST /approve, POST /schedule | Exact schemas unavailable | Planning, permission, approval, and scheduler state are documented. An approved/approval-ready state is not evidence of execution. No post-approval scheduler executor was found in the cited audit. | Historical Termux Bridge v02 package; source is not in this repository branch. Its default 8765 port conflicts with audited NiRa Core 8765. |
+
+### Current G1 validation and error behavior
+
+| Condition | Current Gateway result |
+|---|---|
+| Malformed JSON or non-object / missing / empty message | 400; safe error body |
+| Request over 65,536 bytes or message over 12,000 characters | 413; safe error body |
+| Unsupported mode token | 422; safe error body |
+| Core mode switch non-2xx | 422; safe error body |
+| Core chat non-2xx, 4xx | 502; safe error body |
+| Core chat non-2xx, 5xx | 503; safe error body |
+| Upstream transport failure/timeout | 504; safe error body |
+| Invalid or oversized versioned Core response | 502; safe error body |
+| Unexpected Gateway exception | 500; safe error body |
+| Legacy /chat and Bridge pass-through upstream response | Upstream status/body preserved for a response within the Gateway size limit |
+| Health upstream non-2xx or invalid JSON shape | 503; safe error body |
+
+Current versioned safe error envelope is:
+
+    {
+      "request_id": "string or null",
+      "status": "failed",
+      "error": {
+        "code": "status-derived code",
+        "message": "user-safe message"
+      }
+    }
+
+The implementation selects error code/message primarily by HTTP status; its supplied code argument does not select the emitted code. The current map uses invalid_request/400, request_too_large/413, unsupported_mode/422, upstream_error/502, upstream_unavailable/503, upstream_timeout/504, and internal_error/500. Legacy routes do not normalize errors and retain upstream response behavior.
+
+## 3. Canonical contract boundary for review
+
+This section records semantics supported by locked decisions and the existing G1 contract. It does not fabricate missing Core or Bridge endpoints.
+
+### Versioned chat
+
+- **Request identity:** request_id is an optional caller correlation/idempotency identifier; Gateway generates one when absent. conversation_id is an optional conversation correlation/context identifier; Gateway generates one when absent. G1 currently returns both but does not send either to Core.
+- **Input:** message is required and non-empty. Keep the current G1 request key `mode` as the requested conversation override for compatibility. client and locale remain optional metadata. G1 currently validates and retains client/locale in its local request object but does not forward them to Core.
+- **Mode resolution:** Core owns global default and conversation override state. A conversation without an override inherits the current global default. The effective mode must come from Core resolution; the Gateway must not infer it from its config or a requested value. G1 currently serializes a Core-reported `mode` field; a distinct wire key named `effective_mode` has not been implemented or frozen. Whether to rename/add that key is unresolved.
+- **Modes:** the canonical set is exactly Normal, Work, Task, Emotional, Guardian, Intimacy. G1’s current tokens are companion, task, work, emotional, guardian, bike, tv_kids, tv_entertainment, tv_work, avita_work. Its validation currently rejects Normal and Intimacy and accepts additional tokens. Mapping/case/legacy alias behavior is not evidenced and remains unresolved.
+- **Response:** preserve request_id and conversation_id. Keep status semantics response_only, awaiting_approval, executing, succeeded, failed. Include provider/model only when Core reports the provider/model actually used. Memory metadata must remain non-sensitive; do not return private memory content by default. A succeeded status requires authoritative Core executor confirmation; planning or approval-ready state is never success.
+
+### Ownership and route compatibility
+
+- Keep legacy POST /chat routed to Core and preserve upstream body/status compatibility.
+- Keep the legacy Bridge endpoints distinct at the Gateway boundary. Their eventual task/schedule/approval effects must be Core-authoritative under WRK-05D; this contract does not invent new Core paths or claim current Bridge routes already delegate.
+- Memory is Core-owned. G1 currently has no Gateway memory API. WRK-05C owns the unified memory API design; its method/path/schema must be incorporated after that contract is available. Do not add direct Gateway SQLite access or treat Bridge memory as authoritative.
+- request_id duplicate handling, replay window, conflict response and persistence are not implemented by G1. The canonical behavior is subject to WRK-05E’s reliability decision and must be explicitly resolved before non-idempotent route retries are enabled.
+
+## 4. Incompatibilities and compatibility notes
+
+1. **Mode set/state:** G1’s accepted mode set differs from the six locked modes, and its mode switch is session-level. The module-level lock serializes only this Gateway process; it cannot isolate direct Core clients or another Gateway process.
+2. **Conversation context:** G1 accepts and echoes conversation_id but does not pass it to Core. It is correlation metadata today, not proof of Core conversation isolation.
+3. **Metadata:** client and locale are accepted by G1 but dropped before the Core chat call.
+4. **Memory:** audited Core has memory operations, but G1 does not route them. Exact methods, paths, schemas, and status codes are not in this checkout. WRK-05C supplies the future Core-owned contract.
+5. **Task/schedule/approval authority:** G1 currently forwards /schedule, /scheduled, and /approve to Bridge. WRK-05D makes Core authoritative, so current routing is incompatible with the target ownership rule unless Bridge delegates to Core or these routes are explicitly retained as non-authoritative compatibility behavior. The choice is not established here.
+6. **Approval/execution:** G1 has no approval verification or replay-protection layer. Bridge audit found approval state handling but no scheduler executor after approved_ready. Do not treat approval as execution or claim action completion without Core-authoritative confirmation.
+7. **Errors:** /v1/chat uses a normalized Gateway error envelope; legacy /chat and Bridge routes pass through upstream error bodies/statuses. This difference is intentional compatibility behavior in G1, not a uniform envelope across every route.
+8. **Android/live integration:** current G1 report says no Android base URL was changed and no live service was started. The historical Android source path instantiates an in-process Kotlin AadhiniCore; repository evidence does not establish an Android client using this Gateway. Loopback defaults and the 8765 collision require a separately approved integration/port check.
+9. **Security:** Gateway binds loopback and uses localhost HTTP upstreams, but no Gateway authentication/authorization is implemented. The prior Bridge audit found no distinct authentication check on /approve. This contract does not define a security retrofit; WRK-06 is the security workstream. No live exposure is asserted.
+
+Legacy compatibility means retaining existing response fields and semantics for existing /chat and /health callers and retaining Bridge route identities during transition. It does not grant Bridge authority over Core-owned state.
+
+## 5. Acceptance-test requirements
+
+These are required tests for a later implementation/contract conformance stage; they were not run to produce this document.
+
+| Area | Required acceptance cases |
+|---|---|
+| Request validation | Valid/minimal requests; missing, empty, non-string, oversized messages; malformed JSON; body size limit; wrong types for IDs and metadata; request ID generated when absent and preserved when supplied. |
+| Mode contract | All six canonical mode values; unsupported values rejected; global-default inheritance; changing one conversation override leaves another unchanged; effective mode returned from Core; app restart resets to Normal and does not resume Intimacy. Include concurrent requests and direct Core mode changes where supported by the Core API. |
+| Correlation and idempotency | Same request_id duplicate produces the documented same outcome without duplicate effect; same ID with different payload follows an explicit conflict rule; retry after timeout is safe; Core receives conversation/request identity as contracted. |
+| Metadata | client and locale are either forwarded unchanged under the canonical contract or explicitly documented as Gateway-only; response does not echo untrusted metadata as authoritative state. |
+| Response translation | Provider/model included only when actually reported; memory metadata is non-sensitive; action/status mapping does not report planning, approval-ready, pending, or queued as succeeded; succeeded requires Core confirmation. |
+| Error contract | Assert exact status and envelope for each documented validation, timeout, unavailable, invalid-upstream, oversized-upstream, and internal-error case; assert request_id propagation; no secrets, stack traces, raw provider diagnostics. |
+| Legacy compatibility | Fixture-based byte/status compatibility for Core /chat and health fields; Bridge compatibility endpoint shapes/statuses; Mobile Agent /brain passthrough if present in the selected integration path. |
+| Ownership boundaries | Core is authoritative for memory/task/schedule/approval; Gateway does not access SQLite; Bridge-only planning/approval state cannot mutate or claim Core state; task/approval writes are not retried absent idempotency protection. |
+| Transport/integration | Dispatcher mocks remain unit/contract evidence only. Separately approved integration gate should verify exact selected Core/Bridge endpoints, listener ownership, Android client path, timeout/error behavior, and end-to-end response compatibility. Do not start services or perform device/live checks as part of this document task. |
+
+The current G1 suites use an injected mock transport and dispatch calls directly; they do not start an HTTP listener or contact Core/Bridge. Existing suite evidence is not live integration evidence.
+
+## 6. Exact unresolved questions
+
+1. What are the exact WRK-03 D-01 to D-04 decisions, and which contract statements must be checked against them?
+2. What exact Core v3 source revision is authoritative for this rollout, and can its sanitized route definitions be supplied without secrets or database contents?
+3. Does Core accept request_id and conversation_id today? If not, what Core-side request contract will own conversation persistence and identity?
+4. Is the request field `mode` retained, or is a new request key required? Is the response field `mode` retained or renamed to `effective_mode`? What exact case/alias mapping applies to the six locked modes, especially Normal versus legacy companion and Intimacy?
+5. Where is the global default stored, how are per-conversation overrides stored, and what event constitutes app close/reopen for Normal reset? WRK-05B must provide the owning state contract.
+6. What are the exact Core memory methods, paths, fields, response shapes, and status codes? WRK-05C must provide these; no memory route is proposed here.
+7. What are the exact Core-owned task/schedule/approval endpoints and payloads? Do legacy Bridge routes delegate to Core or remain read-only/advisory? What behavior preserves existing callers? WRK-05D must resolve this.
+8. What duplicate request semantics, idempotency retention window, payload-conflict rule, and retry boundaries are required? WRK-05E must resolve this.
+9. What are the exact Core and Bridge error/status contracts, including upstream error bodies and health readiness semantics?
+10. Which Android frontend/client is the rollout target, and what existing response fields does it consume? Repository source alone does not establish a live/current Gateway caller.
+11. Which authentication/authorization guarantees are required before any use beyond the loopback-only pilot? Security details are deferred to WRK-06; no auth behavior is inferred here.
+12. What single component owns the 8765 listener during a future pilot, given the audited NiRa Core/Bridge port collision? This is a deployment gate, not a port decision made by this contract.
+
+## 7. Source evidence and hashes
+
+Hashes below are SHA-256 of the exact files at the stated baseline. The four Gateway/test files and listed repository audit documents were checked against the c818021 commit tree before hashing. Git blob IDs are not SHA-256; these values are file-content SHA-256.
+
+| Repository path at c818021 | Evidence role | SHA-256 |
+|---|---|---|
+| gateway_server.py | Gateway routes, translation, status handling, transport/listener defaults | 5806B3038F76734091309133DB537336665F952C710CCDC9281914A9F8AE27C6 |
+| gateway_contract.py | G1 validation, response mapping, status and error helpers | C1AA504660AA91F180DB7398BE762BBC4863F2676125C1C88A4C7334820EC5C6 |
+| tests/test_gateway_server.py | Mocked dispatcher tests | CECC4F84BB083666D0548E710BB308DEFAC46AD5ECE7B966727078D7C53753E0 |
+| tests/test_gateway_contract.py | Contract helper tests | 3A410A87485ED64941151C94E94F54CACCF306DEA605D6C62FD8BFBCB0664DA5 |
+| archive/P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md | G0 decision and frozen G1 contract | 6EB4D4EE83B608A07273ADB47959C8DDE507C1DCBEEC1E53CBABD0FF30884D89 |
+| archive/PHASE1_RUNTIME_INTEGRATION_AUDIT_2026-12-24.md | Audit-recorded Core v3/Bridge route and authority observations | 7839E1ADD84C2D5F2CC0F6397F85737041943FE437E8F9D572C63618FBF443EF |
+| archive/PHASE2_P1.2_MEMORY_PROVIDER_AUDIT_2026-12-24.md | Memory ownership, Bridge approval/scheduler and missing-executor observations | C16C3BF52C8C1DC440184847DA16B78332FD04BAD2FB397C22FC3F22DD4C42B3 |
+| engineering/DECISIONS.md | Frozen model/engine/adapter/Core principles | 43995A87389D63856F082192B76401FD75572421E96BEE8B5E989A40E56C1920 |
+| archive/DECISION_REGISTER.md | Recorded architecture and continuation decisions; no WRK-03 D-01–D-04 text found | D98D6A171A4E8D879600AE3A2097481776568BEC |
+
+External audit-recorded source paths (not source files in this repository checkout):
+- Core v3: `aadhini_core/app/aadhini_engine_v3.py`
+- Bridge v02: historical package `~/downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02`, including `server.py`, `integration_engine.py`, `tasks/scheduler.py`, and approval modules.
+
+No SHA-256 is claimed for those external runtime files because their exact source bytes/revision were not present in the repository baseline. No secrets, .env values, database contents, or private memory were inspected.
+
+## 8. Review gate
+
+This is a contract reconciliation draft, not implementation approval. ChatGPT/Aadhini Organizer must resolve or explicitly accept the open questions, supply/reconcile WRK-03 D-01–D-04, and approve the canonical contract before runtime changes begin. No live Core/Bridge integration is claimed.
