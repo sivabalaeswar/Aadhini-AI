@@ -15,13 +15,13 @@ The retained Termux G2 inventory records:
 - No listeners were present on ports 8765–8768 during that inventory. This is expected under the user's manual Termux service workflow; it is not a service failure.
 - No Git commit SHA is recorded for these external Termux source files.
 
-The per-file hashes below were recorded during the same WRK-04/WRK-05 Termux source inspection sequence. Exact per-file mtimes and byte sizes were not retained.
+The user supplied fresh output below. All six required paths exist and have matching previously recorded SHA-256 values. Exact sizes and modification timestamps are now recorded.
 
 ## 2. Core v3 source identity
 
 | Source path | Lines | SHA-256 | Evidence state |
 |---|---:|---|---|
-| `~/aadhini_core/app/aadhini_engine_v3.py` | 392 | `a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608` | Hash recorded; fresh re-hash still recommended before implementation |
+| `/data/data/com.termux/files/home/aadhini_core/app/aadhini_engine_v3.py` | 17,752 | 2026-11-22 11:11:58.702329260 +0530 | `a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608` | Fresh hash verified; matches prior evidence |
 
 Known audit-recorded characteristics (not a substitute for re-reading source):
 - Default bind: `127.0.0.1:8766`.
@@ -35,11 +35,11 @@ Package root:
 
 | Source path | Lines | SHA-256 | Evidence state |
 |---|---:|---|---|
-| `server.py` | 281 | `731db5c20d702946f89e41c07320dcee8199f0e858ac0aeab7867230cac01700` | Hash recorded |
-| `integration_engine.py` | 46 | `0b75980936b188ed4e8aa496532598ca82b05eb618dd16965e0d1df5cf5e498a` | Hash recorded |
-| `tasks/scheduler.py` | 115 | `c408f11543d2ed7e3ef5d76ec762b5723b4491fb2d9bd87ed060148cebd0ed80` | Hash recorded |
-| `security/approval_workflow.py` | 67 | `ab75a84a02e3214e5f6feec1f1e7514268f2d73eef032441b710051233f1c818` | Hash recorded |
-| `tasks/task_engine.py` | Not retained | Not retained | Path referenced by audit; hash not captured in retained evidence |
+| `server.py` | 10,235 | 2026-12-17 16:59:27.568289945 +0530 | `731db5c20d702946f89e41c07320dcee8199f0e858ac0aeab7867230cac01700` | Fresh hash verified; matches prior evidence |
+| `integration_engine.py` | 1,391 | 2026-12-17 16:32:31.210904312 +0530 | `0b75980936b188ed4e8aa496532598ca82b05eb618dd16965e0d1df5cf5e498a` | Fresh hash verified; matches prior evidence |
+| `tasks/scheduler.py` | 3,420 | 2026-12-17 16:36:34.482904327 +0530 | `c408f11543d2ed7e3ef5d76ec762b5723b4491fb2d9bd87ed060148cebd0ed80` | Fresh hash verified; matches prior evidence |
+| `security/approval_workflow.py` | 2,044 | 2026-12-17 16:36:34.482904327 +0530 | `ab75a84a02e3214e5f6feec1f1e7514268f2d73eef032441b710051233f1c818` | Fresh hash verified; matches prior evidence |
+| `tasks/task_engine.py` | 4,620 | 2026-12-17 15:43:55.823888202 +0530 | `3383abf095c4c2b27c3954f55415d9d7ff47678b52b4ff362e3c45cc3643dfe9` | Fresh hash captured; new evidence |
 
 Known audit-recorded characteristics (not a substitute for re-reading source):
 - Bridge v02 default bind: `127.0.0.1:8765`.
@@ -75,4 +75,4 @@ Before runtime implementation:
 4. Compare new hashes with this initial manifest and flag any changes.
 5. Only after that, prepare sanitized source-contract excerpts and route/schema verification. Do not dump secrets or private data.
 
-**Disposition:** Initial Core v3 and four Bridge source hashes are preserved. The source-identity gate is partially satisfied; fresh per-file metadata/hash verification remains before implementation.
+**Disposition:** Source identity capture is complete for all six required files. All previously known hashes match the fresh capture; `tasks/task_engine.py` now has its first recorded hash. File metadata and hashes are verified from user-supplied Termux output. Git branch/commit identity for these files was not established and is not inferred. This closes the WRK-05.1 source identity capture task; it does not by itself complete source-contract review, schema/security audit or authorize runtime implementation.
