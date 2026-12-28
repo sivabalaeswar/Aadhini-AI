@@ -40,7 +40,7 @@
       "id": "WRK-00",
       "name": "Aadhini Multi-AI Organizer & Orchestration Framework",
       "status": "IN_PROGRESS",
-      "status_note": "Charter, registry and task/evidence templates committed; PR #1 remains draft. Multi-agent routing is not automated. WRK-04 historical evidence reconciled and a read-only Termux G2 diagnostic helper has been committed.",
+      "status_note": "Organizer charter, registry, task/evidence templates, current status checkpoint, WRK-04 reconciliation and a read-only Termux G2 diagnostic helper committed on the isolated coordination branch. PR #1 remains draft. Cross-AI automatic dispatch is not active.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch": "coordination/wrk-00-organizer",
@@ -80,22 +80,22 @@
           "id": "WRK-00.6",
           "name": "GitHub coordination workflow",
           "status": "IN_PROGRESS",
-          "evidence": "GitHub access verified; coordination branch created; draft PR #1 open; WRK-04 issue #2 tracks G2 device audit."
+          "evidence": "GitHub branch coordination/wrk-00-organizer; draft PR #1; issue #2 tracks WRK-04 G2; CURRENT_STATUS.md records latest checkpoint."
         },
         {
           "id": "WRK-00.7",
           "name": "Multi-WRK integration gate",
           "status": "IN_PROGRESS",
-          "evidence": "Conflict control and integration gates defined; WRK-04 reconciliation and G2 GO/NO-GO criteria added."
+          "evidence": "Parallel ownership rules, G0-G6 gates and WRK-04 GO/NO-GO reconciliation documented; automation remains not implemented."
         },
         {
           "id": "WRK-00.8",
           "name": "New-chat recovery and checkpoints",
           "status": "READY",
-          "evidence": "Recovery protocol defined; periodic handoff update remains manual"
+          "evidence": "CURRENT_STATUS.md provides new-chat recovery checkpoint; periodic updates remain manual."
         }
       ],
-      "next_action": "Review draft PR #1 and obtain the single device-side G2 diagnostic output; then close the WRK-00 operational handoff and assess the next automation increment."
+      "next_action": "Complete owner review of draft PR #1; collect G2 device output; confirm external AI access before any multi-agent implementation assignment."
     },
     {
       "id": "WRK-03",
@@ -116,7 +116,7 @@
       "id": "WRK-04",
       "name": "Gateway G1 Evidence Reconciliation and G2 Device/Runtime Verification",
       "status": "IN_PROGRESS",
-      "status_note": "G1 source implementation and mocked CI verified complete. G2 fresh Termux listener/startup audit is pending device-side output; no live service integration or port change has occurred.",
+      "status_note": "G1 implementation and mocked CI verified complete from branch source, archived reports and successful Actions run 51651595490. G2 fresh Termux process/listener/startup audit is pending device output.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "implementation_tool_preference": [
         "Codex when repository workspace access is confirmed",
@@ -135,16 +135,17 @@
         "archive/P2_GATEWAY_G1_MOCKED_CONTRACT_TEST_REPORT_2026-12-25.md",
         "GitHub Actions run 51651595490 (success)",
         "docs/coordination/WRK-04_G1_G2_RECONCILIATION_v0.2.md",
-        "tools/diagnostics/wrk04_g2_readonly_audit.sh"
+        "tools/diagnostics/wrk04_g2_readonly_audit.sh",
+        "GitHub issue #2"
       ],
-      "next_action": "Run the reviewed read-only G2 helper on the user's Termux device; compare fresh listeners, runtime folders and checkout state with the archived 2026-12-24 inventory. Do not start/stop services or change ports.",
+      "next_action": "Run the reviewed read-only helper on Termux once; compare current ports/runtime folders/checkout state with the archived 2026-12-24 inventory; issue a G2 GO/NO-GO before any live pilot.",
       "current_engineering_branch": "engineering/aadhini-gateway-v1",
       "current_engineering_head": "c8180219c06ac41158e17f4b9d681e45fd4ec25d",
       "github_issue": "https://github.com/sivabalaeswar/Aadhini-AI/issues/2",
       "github_actions_run": "https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/51651595490",
       "blockers": [
-        "Current Termux runtime/listener state has not been freshly verified on the device.",
-        "Gateway port 8768 and historical 8765/8766/8767 ownership must be checked before any live pilot."
+        "Fresh Termux runtime/listener/port ownership has not yet been verified on the device.",
+        "Historical audit reported 8765 shared by NiRa Core and Bridge; 8768 Gateway availability is unknown. Do not start services until ownership is freshly verified."
       ]
     },
     {
@@ -170,5 +171,7 @@
     "no_merge_without_integration_and_regression_checks": true,
     "no_unconnected_ai_session_is_assumed_accessible": true,
     "no_secrets_in_registry_or_reports": true
-  }
+  },
+  "coordination_checkpoint": "docs/coordination/CURRENT_STATUS.md",
+  "coordination_pr": "https://github.com/sivabalaeswar/Aadhini-AI/pull/1"
 }
