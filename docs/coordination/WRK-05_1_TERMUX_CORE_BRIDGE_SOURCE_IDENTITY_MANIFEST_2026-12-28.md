@@ -1,9 +1,9 @@
 # WRK-05.1 — Termux Core v3 & Bridge v02 Source Identity Manifest (Initial)
 
 **Date:** 28 December 2026  
-**Evidence type:** Previously captured read-only Termux G2 inventory and source-file SHA-256 observations  
-**Purpose:** Preserve known source identities for WRK-05 contract/evidence reconciliation.  
-**Important:** This is an initial identity manifest, not a fresh recapture performed in this turn. Per-file modification timestamps and byte sizes were not present in the retained audit summary and are not invented.
+**Evidence type:** Fresh read-only file metadata and SHA-256 capture supplied by the user from Termux on 28 December 2026.  
+**Purpose:** Verify exact source identities for WRK-05 contract/evidence reconciliation.  
+**Capture method:** `stat -c` and `sha256sum`; no source content was printed or modified.
 
 ## 1. Capture context
 
