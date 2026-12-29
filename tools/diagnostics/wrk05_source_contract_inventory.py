@@ -21,7 +21,7 @@ MODES = {"normal", "work", "task", "emotional", "guardian", "intimacy", "compani
 SAFE_FIELDS = {"message", "request_id", "conversation_id", "mode", "client", "locale", "task_id", "schedule_id", "approval_id", "execution_id", "operation", "status", "state", "action", "approval", "parameters", "timezone", "expires_at", "created_at", "updated_at", "memory_id", "scope", "vault_scope", "conversation_messages", "memory_items"}
 FOCUS = re.compile(r"(chat|mode|memory|approval|approve|schedule|task|health|auth|key|database|schema|execute|dispatch|scheduler|route|handler|main|server)", re.I)
 IDENTIFIERS = {"conversation_id", "request_id", "current_mode", "session_state", "mode_override", "default_mode", "vault_scope", "intimacy", "approval_id", "expires_at", "consumed_at", "parameter_hash", "requester", "actor", "task_id", "schedule_id", "execution_id", "idempotency", "nonce", "timestamp", "signature", "auth"}
-TABLE_RE = re.compile(r'(?i)\b(?:CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|INSERT\s+INTO|UPDATE|DELETE\s+FROM|FROM|JOIN)\s+["]?([A-Za-z_][A-Za-z0-9_]*)')
+TABLE_RE = re.compile(r'(?i)\b(?:CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+["]?([A-Za-z_][A-Za-z0-9_]*)')
 
 def digest(path):
     h = hashlib.sha256()
@@ -119,8 +119,8 @@ def main():
         # Query table names are extracted only from string literals containing SELECT,
         # avoiding false positives from Python's "from module import ..." statements.
         for item in ast.walk(tree):
-            if isinstance(item, ast.Constant) and isinstance(item.value, str) and re.search(r"(?i)\\bSELECT\\b", item.value):
-                for match in re.finditer(r'(?i)\\b(?:FROM|JOIN)\\s+["]?([A-Za-z_][A-Za-z0-9_]*)', item.value):
+            if isinstance(item, ast.Constant) and isinstance(item.value, str) and re.search(r"(?i)\bSELECT\b", item.value):
+                for match in re.finditer(r'(?i)\b(?:FROM|JOIN)\s+["]?([A-Za-z_][A-Za-z0-9_]*)', item.value):
                     tables.add(match.group(1))
 
         print("FUNCTIONS:")
