@@ -9,12 +9,12 @@ from datetime import datetime
 
 HOME = Path.home().resolve()
 FILES = [
-    ("CORE_V3", "aadhini_core/app/aadhini_engine_v3.py"),
-    ("BRIDGE_SERVER", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/server.py"),
-    ("BRIDGE_INTEGRATION", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/integration_engine.py"),
-    ("BRIDGE_SCHEDULER", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/tasks/scheduler.py"),
-    ("BRIDGE_APPROVAL", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/security/approval_workflow.py"),
-    ("BRIDGE_TASK_ENGINE", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/tasks/task_engine.py"),
+    ("CORE_V3", "aadhini_core/app/aadhini_engine_v3.py", "a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608"),
+    ("BRIDGE_SERVER", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/server.py", "731db5c20d702946f89e41c07320dcee8199f0e858ac0aeab7867230cac01700"),
+    ("BRIDGE_INTEGRATION", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/integration_engine.py", "0b75980936b188ed4e8aa496532598ca82b05eb618dd16965e0d1df5cf5e498a"),
+    ("BRIDGE_SCHEDULER", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/tasks/scheduler.py", "c408f11543d2ed7e3ef5d76ec762b5723b4491fb2d9bd87ed060148cebd0ed80"),
+    ("BRIDGE_APPROVAL", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/security/approval_workflow.py", "ab75a84a02e3214e5f6feec1f1e7514268f2d73eef032441b710051233f1c818"),
+    ("BRIDGE_TASK_ENGINE", "downloads/Aadhini_AI_Bridge_Termux_v02/Aadhini_AI_Bridge_Termux_v02/tasks/task_engine.py", "3383abf095c4c2b27c3954f55415d9d7ff47678b52b4ff362e3c45cc3643dfe9"),
 ]
 HTTP = {"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"}
 MODES = {"normal", "work", "task", "emotional", "guardian", "intimacy", "companion", "bike", "tv_kids", "tv_entertainment", "tv_work", "avita_work"}
@@ -42,7 +42,7 @@ def main():
     print("Home:", HOME)
     print("MODE=READ_ONLY; PROJECT_CODE_EXECUTED=NO; DATABASES_OPENED=NO")
     print("ENV_FILES_READ=NO; SECRETS_PRINTED=NO; SOURCE_LINES_PRINTED=NO")
-    for label, rel in FILES:
+    for label, rel, expected_hash in FILES:
         path = (HOME / rel).resolve()
         print("\n" + "=" * 68)
         print(label)
@@ -73,6 +73,8 @@ def main():
         print("MTIME_EPOCH:", int(before.st_mtime))
         print("SHA256_BEFORE:", hash_before)
         print("SHA256_AFTER:", hash_after)
+        print("MATCHES_2026_12_28_MANIFEST:", "YES" if hash_before == expected_hash else "NO")
+        print("EXPECTED_MANIFEST_SHA256:", expected_hash)
         print("SOURCE_UNCHANGED_DURING_READ:", "YES" if hash_before == hash_after else "NO")
         print("AST:", parse_status)
         if tree is None: continue
