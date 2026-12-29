@@ -1,3 +1,23 @@
+# Latest status addendum — 29 December 2026
+
+This addendum supersedes the WRK-05 status rows and immediate-next-step wording in the historical 28 December snapshot below. It does not rewrite the prior audit history.
+
+## WRK-05 current position
+
+- Canonical policy/design baseline and WRK-05A–05F contract reconciliations: **complete at design level**.
+- WRK-05.1 source identity capture (#11): **closed / complete**.
+- WRK-05.2 source-contract inventory (#15): **closed / complete** — six files present, hashes matched, AST parsing passed.
+- WRK-05.3 semantic source review (#16): **closed / complete for the allowlisted source functions reviewed** — 559 lines extracted and reviewed.
+- WRK-05 parent (#3): **open**.
+- WRK-05A–05F child issues (#5–#10): **open** for implementation and evidence.
+- WRK-06 security/transport (#12) and WRK-06B Android Keystore/SQLCipher proof (#14): **open**.
+
+Final conformance report: [WRK-05 Source Conformance Review & Final Gate](WRK-05_SOURCE_CONFORMANCE_AND_FINAL_GATE_2026-12-29.md).
+
+**Gate:** design and read-only source review complete; engineering implementation, database/schema audit, Android security proof and Tier 1–3 test execution remain incomplete. **NO-GO** for live pilot, APK rollout, production integration or deployment. No runtime code, database, APK, UI, service, port or migration was changed in the source-review stages.
+
+---
+
 # Aadhini Organizer — Current Status
 
 **Snapshot:** 28 December 2026  
