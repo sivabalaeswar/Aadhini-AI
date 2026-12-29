@@ -116,6 +116,12 @@ def main():
                 val = node.slice.value
                 if isinstance(val, str) and val in SAFE_FIELDS: fields.add(val)
         for match in TABLE_RE.finditer(source): tables.add(match.group(1))
+        # Query table names are extracted only from string literals containing SELECT,
+        # avoiding false positives from Python's "from module import ..." statements.
+        for item in ast.walk(tree):
+            if isinstance(item, ast.Constant) and isinstance(item.value, str) and re.search(r"(?i)\\bSELECT\\b", item.value):
+                for match in re.finditer(r'(?i)\\b(?:FROM|JOIN)\\s+["]?([A-Za-z_][A-Za-z0-9_]*)', item.value):
+                    tables.add(match.group(1))
 
         print("FUNCTIONS:")
         for line, name, args in sorted(functions):
