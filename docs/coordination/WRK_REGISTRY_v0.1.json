@@ -59,8 +59,10 @@
       "poc_head": "89f0d232b42efc5149d7049443b174987be72324",
       "poc_pr": "https://github.com/sivabalaeswar/Aadhini-OS/pull/3",
       "poc_build_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094",
-      "poc_build_status": "QUEUED_AFTER_COMPILE_FIX",
-      "poc_device_validation": "NOT_RUN"
+      "poc_build_status": "SUCCESS_ARTIFACT_UPLOADED",
+      "poc_device_validation": "NOT_RUN",
+      "poc_artifact_name": "wrk06-keystore-poc-debug",
+      "poc_artifact_expires": "2027-01-13"
     },
     {
       "name": "Newavatar",
@@ -326,18 +328,19 @@
       "id": "WRK-06",
       "name": "Security, authentication and Android transport hardening",
       "status": "IN_PROGRESS",
-      "status_note": "Security/transport design and WRK-06A source audit are complete. Parent #12 and WRK-06B #14 remain open. Termux native SQLCipher/ctypes disposable DB POC is limited evidence only. A separate Android Keystore POC app has been implemented on Aadhini-OS branch security/wrk-06-android-keystore-poc (PR #3, package ai.aadhini.wrk06poc). It tests ECDSA P-256 sign/verify, non-exportability, KeyInfo level, AES-GCM dummy-key wrapping and missing-key fail-closed. CI setup problems were fixed; current run 52663134094 is queued after a compile fix. No APK artifact or Motorola device evidence exists yet. No production security sign-off.",
-      "next_action": "Get run 52663134094 to a successful APK build. Then test the separate artifact on Motorola Edge 60 Pro and review the full report (actual KeyInfo level, sign/verify, wrap/unwrap, missing-key fail-closed). Only then decide Android SQLCipher and cross-runtime/IPC test sequence. Never open or migrate live DBs.",
+      "status_note": "Security/transport design and WRK-06A source audit are complete. Parent #12 and WRK-06B #14 remain open. Termux native SQLCipher/ctypes disposable DB POC is limited evidence only. Separate Android Keystore POC app built successfully: Aadhini-OS PR #3, branch security/wrk-06-android-keystore-poc, package ai.aadhini.wrk06poc. GitHub Actions run 52663134094 completed successfully and uploaded artifact wrk06-keystore-poc-debug (ZIP contains app-debug.apk, 860,276 bytes). The artifact was downloaded and ZIP contents verified. It has NOT yet been installed/run on Motorola Edge 60 Pro. No production security sign-off.",
+      "next_action": "Run the separate disposable POC APK on Motorola Edge 60 Pro and return the full on-screen report. Review actual KeyInfo level, ECDSA sign/verify, AES wrap/unwrap, missing-key fail-closed and alias cleanup. Then separately test key invalidation/lifecycle and select Android SQLCipher/cross-runtime/IPC plan. Never open or migrate live DBs.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch": "main (design); coordination/wrk-06b-feasibility-results (feasibility evidence)",
       "evidence": [
         "docs/coordination/WRK-06_SECURITY_TRANSPORT_DESIGN_v0.1.md",
         "docs/coordination/WRK-06B_KEYSTORE_SQLCIPHER_POC_STATUS_2026-12-28.md",
-        "Issue #12 open; Issue #13 closed; Issue #14 open",
+        "Issues #12 open; #13 closed; #14 open",
         "Aadhini-OS PR #3 https://github.com/sivabalaeswar/Aadhini-OS/pull/3",
         "Aadhini-OS branch security/wrk-06-android-keystore-poc @ 89f0d232b42efc5149d7049443b174987be72324",
-        "CI run 52663134094 queued; prior runs 52662792317 compile failure and 52662633850/52662639929 SDK setup failures"
+        "CI run 52663134094 success: https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094",
+        "Artifact wrk06-keystore-poc-debug, app-debug.apk size 860276 bytes; retention expires 2027-01-13"
       ]
     }
   ],
