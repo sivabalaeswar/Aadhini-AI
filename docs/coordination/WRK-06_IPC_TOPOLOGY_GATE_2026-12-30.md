@@ -1,12 +1,12 @@
 # WRK-06 — Authenticated IPC Topology Gate
 
 **Date:** 30 December 2026  
-**Result:** BLOCKED — topology and live device ownership are not sufficiently verified to select or implement an IPC transport.  
+**Result:** SAME-DEVICE TOPOLOGY CONFIRMED BY OWNER; implementation remains BLOCKED pending fresh runtime/source identity evidence.  
 **Scope:** Read-only GitHub/source and retained device-evidence review. No service, port, APK, production app, database, or device configuration was changed.
 
 ## 1. Executive result
 
-Authenticated IPC implementation was **not started** because the evidence does not establish whether the Android client and the actual Termux Core/Gateway runtime are on the same physical device or on separate devices, nor does it establish current live listener ownership and reachable transport.
+Authenticated IPC implementation was **not started**. The owner has now explicitly confirmed that Termux is installed only on the Motorola Edge 60 Pro phone currently being used for this conversation. This resolves the earlier same-device vs separate-device ambiguity for the Termux host and intended phone client. Current live listener ownership, fresh source identity and deployed Gateway availability are still unverified.
 
 This is an intentional security stop, not a failed cryptographic test. The SQLCipher and Keystore POC gates remain PASS within their recorded disposable scopes. They do not establish a deployed IPC endpoint.
 
@@ -34,7 +34,7 @@ This is an intentional security stop, not a failed cryptographic test. The SQLCi
 - The retained WRK-05.1 source identity manifest records a Termux runtime on Android 14 / ARM64 / Python 3.13.13, with Core v3 at `~/aadhini_core/app/aadhini_engine_v3.py`, default bind `127.0.0.1:8766`, and Bridge v02 default bind `127.0.0.1:8765`.
 - The retained WRK-04 G2 audit dated 28 December 2026 found no listeners on ports 8765–8768 at that audit time. It explicitly did not start or stop services.
 - Those Termux source hashes, device details and listener findings are historical snapshots. A fresh on-device capture after 28 December was not available in this review.
-- The retained inventory does not identify the exact Motorola model for that Android 14 Termux host.
+- **Owner clarification received 30 December 2026:** Termux is installed only on the owner's Motorola Edge 60 Pro phone, the same physical phone being used for this conversation. The owner's current device context identifies Android 17 / API 37. This supersedes the stale 28-Dec inventory's Android 14 / ARM64 runtime description for current device identity; the old inventory remains historical source/runtime evidence and must not be treated as current.
 
 ### POC boundary
 
@@ -43,19 +43,20 @@ This is an intentional security stop, not a failed cryptographic test. The SQLCi
 
 ## 3. Why transport selection is blocked
 
-The security design requires inspecting actual Core/Gateway device topology before choosing same-device loopback or cross-device transport. Current evidence cannot answer:
+The owner has confirmed the physical topology: Termux is only on the Motorola Edge 60 Pro phone currently used for this conversation. A same-device loopback design is therefore the appropriate topology candidate; cross-device LAN transport is not required for this confirmed setup. The remaining evidence gaps are:
 
-1. Is the Termux Core v3 host physically the same Android device running the intended Aadhini-OS client, or a separate device?
-2. Which exact current device hosts Termux Core v3, and which device hosts the intended client?
-3. What are the current Core/Gateway source hashes and Git worktree branch/HEAD on the Termux host?
-4. Which services are currently listening, on which interfaces and ports, and who owns each listener?
-5. If cross-device, what owner-controlled network path and TLS/certificate-pinning arrangement is available? No LAN listener or cleartext network fallback is approved.
+1. Current Core/Gateway source absolute paths, sizes, mtimes, SHA-256 hashes and Git worktree branch/HEAD on the phone.
+2. Current listeners, interfaces/ports and process ownership on that phone.
+3. Whether a Gateway runtime is present and how it is actually launched; the GitHub G1 source configuration alone does not prove deployment.
+4. Fresh Android version/build evidence from the Termux host to reconcile the older 28-Dec Android 14 inventory with the owner's current Android 17 device context.
+
+No LAN listener or cleartext network fallback is approved.
 
 Do not infer answers from historical directory names, device family, old default ports, or the SQLCipher file round-trip.
 
 ## 4. Security decision
 
-**NO-GO for authenticated IPC implementation or live transport testing at this checkpoint.**
+**NO-GO for authenticated IPC implementation or live transport testing until fresh on-device runtime/source evidence is captured.** The same-device topology is now confirmed; the transport candidate is loopback-only, subject to the existing authentication and TLS/pinning requirements.
 
 - Do not bind Core or Gateway to a LAN interface.
 - Do not allocate or change ports.
@@ -69,7 +70,7 @@ Do not infer answers from historical directory names, device family, old default
 
 Run the existing reviewed read-only helper `tools/diagnostics/wrk04_g2_readonly_audit.sh` on the actual Termux/Core host and capture its complete sanitized output. In addition, capture read-only metadata for the exact Core and Gateway source paths: absolute path, file size, mtime, SHA-256, and (if each path is a Git worktree) branch and HEAD. Do not print command-line arguments, environment variables, `.env`, secrets, database contents, or memory rows.
 
-Record the physical device model/Android version for the Termux host and identify whether the intended Android client is on that same device or a separate device. Then compare fresh source/runtime evidence against the existing manifest and G2 report.
+The owner has confirmed the model and same-device relationship: Motorola Edge 60 Pro, Termux and intended phone client on the same physical phone. Still run the reviewed read-only helper on that phone and capture current Android build/version, exact Core/Gateway paths, size, mtime, SHA-256, worktree branch/HEAD and listener ownership. Compare fresh source/runtime evidence against the existing manifest and G2 report.
 
 Only after this gate is cleared should a disposable IPC POC be implemented using the existing design: Keystore-backed ECDSA P-256 signing, one-time owner-controlled pairing, canonical request envelope (client_id, timestamp, nonce, request_id, method, canonical path/query, exact body SHA-256), Core-side signature/freshness/replay verification, and negative tests. For a cross-device topology, require an explicitly approved secure network/TLS plan before any listener is exposed.
 
@@ -80,9 +81,9 @@ Only after this gate is cleared should a disposable IPC POC be implemented using
 | Android Keystore signing feasibility | PASS (previous device evidence) |
 | SQLCipher Android-native disposable checks | PASS (previous device evidence) |
 | Android ↔ Termux disposable SQLCipher file round-trip | PASS (previous device evidence) |
-| Current physical Core/Gateway topology | BLOCKED / stale evidence |
+| Same-device physical topology | CONFIRMED by owner: Motorola Edge 60 Pro |
 | Authenticated IPC implementation | NOT STARTED |
 | IPC positive and negative runtime tests | NOT RUN |
 | Production security sign-off | NOT GRANTED |
 
-**Final disposition:** topology review complete; IPC work is safely blocked pending fresh device evidence. No runtime or production state was changed.
+**Final disposition:** same-device topology confirmed; loopback-only is the candidate transport. IPC work remains blocked pending fresh Termux source/runtime identity and listener evidence. No runtime or production state was changed.
