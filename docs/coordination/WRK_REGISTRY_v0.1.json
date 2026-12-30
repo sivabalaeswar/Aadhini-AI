@@ -19,13 +19,19 @@
       "role": "Master Android application and modular Agents",
       "default_branch": "main",
       "active_branch": "develop",
-      "current_head": "eb1209bf3a620d07d74eb929eb3cc9eca0af2b66",
+      "current_head": "c67c1e4bad7ab4983d170c826421a74e9f650cf8",
       "classification": "active master app",
       "notes": "Actual inspected MainActivity still hosts a WebView/HTML app. Latest CI run 52574782757 succeeded; this does not prove a physical install of that artifact. User-reported last installed checkpoint remains Run #40 at d6e7912.",
-      "last_doc_reconciliation": "README.md, docs/ARCHITECTURE.md and docs/STATUS.md updated on develop; documentation-triggered CI runs are pending final state refresh.",
+      "last_doc_reconciliation": "README.md, docs/ARCHITECTURE.md and docs/STATUS.md reconciled on develop. Latest CI run 52657768203 was queued at the last refresh; previous documentation-only run 52657394573 succeeded, runs 52657416103 and 52657443946 remained in progress.",
       "latest_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946",
       "latest_successful_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757",
       "latest_ci_runs_in_progress": [
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946",
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657416103",
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657394573"
+      ],
+      "latest_ci_runs": [
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657768203",
         "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946",
         "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657416103",
         "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657394573"
