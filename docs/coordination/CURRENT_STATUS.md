@@ -55,15 +55,15 @@ Do not merge repos merely because names overlap. Preserve each repository's hist
 
 ### WRK-00 — Organizer / continuity
 - Existing branch: `coordination/wrk-00-organizer` in Aadhini-AI.
-- Existing PR: [PR #1 — WRK-00 Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1). Refresh its live status before proceeding.
-- Its existing seven-file diff is coordination documentation plus a read-only Termux diagnostic helper. Do not create another set of organizer files.
+- Existing PR: [PR #1 — WRK-00 Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1) was merged on 2026-12-30. Merge commit: `77e49027b3881de70f474a501ff1a709462f2178`. The coordination branch is preserved as the historical work branch; `main` now contains the canonical handoff and registry.
+- The merged seven-file diff is coordination documentation plus a read-only Termux diagnostic helper. The registry and handoff were refreshed in place; do not create another set of organizer files.
 - The helper has been source-reviewed, but this session did not execute it on the phone.
 - Direct Gemini Pro, Antigravity, Copilot, Microsoft Copilot and Meta AI sessions are not connected in this environment; no automatic cross-chat AI dispatch or reviews can be claimed.
 
 ### WRK-02 — Aadhini-OS mapping
 - Mapping deliverable is complete on Aadhini-OS `develop`, commit `7082305735cc64c8500b46df2ae5bca70f1f6295`.
 - Report: [WRK-02 UI / Native / Gateway / Core map](https://github.com/sivabalaeswar/Aadhini-OS/blob/develop/docs/coordination/WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md).
-- Latest CI run for the mapping-report commit: [Run 52574782757](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757) succeeded. A subsequent documentation reconciliation changed `README.md`, `docs/ARCHITECTURE.md` and `docs/STATUS.md`, advancing `develop` to `eb1209bf3a620d07d74eb929eb3cc9eca0af2b66`; its CI runs 52657443946 / 52657416103 / 52657394573 were in progress at the time of this update. Refresh their final state before claiming success.
+- Latest successful CI for the mapping-report commit: [Run 52574782757](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757). Documentation reconciliation updated `README.md`, `docs/ARCHITECTURE.md` and `docs/STATUS.md`, advancing `develop` to `eb1209bf3a620d07d74eb929eb3cc9eca0af2b66`. Its documentation-triggered CI runs 52657443946 / 52657416103 / 52657394573 were still in progress at the last refresh; recheck before claiming their result.
 - This does **not** mean live Core integration is complete. Inspected `MainActivity.kt` still hosts WebView/HTML and exposes a narrow local native bridge; most feature screens remain demo/in-memory and there is no verified native GatewayClient.
 - Since owner-reported installed APK Run #40 (`d6e7912...`), `develop` gained the mapping report and a documentation-only status/architecture/README reconciliation. There is no evidence here that any later artifact was installed on the phone.
 - Aadhini-OS Issue #1 was updated and closed on 2026-12-30 as complete for the WRK-02 mapping deliverable only: https://github.com/sivabalaeswar/Aadhini-OS/issues/1. Runtime integration remains open under WRK-05/WRK-06.
