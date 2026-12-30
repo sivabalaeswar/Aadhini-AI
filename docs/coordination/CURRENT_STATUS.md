@@ -163,3 +163,12 @@ Owner-reported physical Motorola Edge 60 Pro / Termux run of `verify_android_ipc
 - `OVERALL=PASS`
 
 Accept this as physical-device verification of Android Keystore P-256 canonical-envelope signing interoperability with the isolated Python verifier, including body-tamper rejection, for this exact device/runtime and disposable vector. It does not establish live HTTP IPC, pairing, Origin, TLS/certificate pinning, response protection, Core/Gateway integration, or production readiness. Keep PRs OPEN/DRAFT and production security sign-off NOT GRANTED.
+
+
+## 30-Dec-2026 — Android WebView request-path source audit
+
+Read-only Aadhini-OS `develop` source review at `c67c1e4bad7ab4983d170c826421a74e9f650cf8` identifies the current UI path as `file:///android_asset/aadhini_os.html` → existing `AadhiniNative` JavaScript interface → Kotlin `MainActivity.AndroidBridge`. The bridge currently exposes device/cellular telemetry, permission request and Android settings intents; no Gateway HTTP client is present. The HTML contains no `fetch(`, XMLHttpRequest, WebSocket, localhost, port 8768 or Origin handling; it references external Tailwind, Google Fonts and Lucide resources. The manifest has INTERNET permission and `usesCleartextTraffic=false`.
+
+**Disposition:** source mapping is complete, but no actual Gateway request exists from which to verify runtime Origin/Host. Do not assume the Python POC's appassets Origin is the current app Origin. Do not add privileged IPC to the current file-origin WebView or enable global cleartext. Next gate is an isolated WebViewAssetLoader/appassets-origin hardening prototype, with strict navigation/bridge/resource allowlists and a disposable endpoint to measure actual Origin/Host and negative cases; only then decide loopback TLS/pinning and implement the authenticated native client. Full evidence: `docs/coordination/WRK-06_ANDROID_WEBVIEW_REQUEST_PATH_AUDIT_2026-12-30.md`.
+
+No device, Termux process, live service, port, production DB, key, secret or APK was touched. Production security sign-off remains NOT GRANTED.
