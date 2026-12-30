@@ -219,3 +219,18 @@ A separate disposable extension in Aadhini-OS PR #3 now creates a dedicated Andr
 - Physical Motorola export + Termux verification of the Android-generated canonical vector remains pending.
 
 **Scope boundary:** this is an offline signature interoperability POC, not an HTTP client or pairing UI. It does not select the real Origin, implement TLS/certificate pinning, protect responses, register a production client, wire Gateway/Core routes, or authorize production use. Keep both PRs OPEN/DRAFT until their scoped reviews and physical evidence are complete. Production security sign-off remains NOT GRANTED.
+
+
+## 30-Dec-2026 — Android canonical IPC vector physical verification PASS
+
+Owner-reported physical Motorola Edge 60 Pro / Termux run of `verify_android_ipc_vector.py` against `wrk06_canonical_ipc_vector.json` returned:
+
+- `ANDROID_CANONICAL_REQUEST_SIGNATURE_VERIFY=PASS`
+- `TAMPERED_BODY_REJECTED=PASS`
+- `PUBLIC_KEY_CURVE=P-256`
+- `SIGNATURE_ENCODING=DER`
+- `PRIVATE_KEY_EXPORTED=NO`
+- `PRODUCTION_DATA_TOUCHED=NO`
+- `OVERALL=PASS`
+
+Accept this as physical-device verification of Android Keystore P-256 canonical-envelope signing interoperability with the isolated Python verifier, including body-tamper rejection, for this exact device/runtime and disposable vector. It does not establish live HTTP IPC, pairing, Origin, TLS/certificate pinning, response protection, Core/Gateway integration, or production readiness. Keep PRs OPEN/DRAFT and production security sign-off NOT GRANTED.
