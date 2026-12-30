@@ -207,3 +207,15 @@ Existing UI stays frozen. Termux services are never 24/7; start only for a named
 - Neither PR is merged. Parent WRK-06 #12 and child WRK-06B #14 remain OPEN. Production security sign-off remains NOT GRANTED.
 - Next gate: implement Android Keystore signing of the canonical IPC request envelope and native client on an isolated disposable branch. Resolve exact Origin and loopback TLS/certificate pinning before protected-route integration. Then implement Core verification + Gateway forwarding and integrated negative tests in isolation.
 - Owner standing authorization: routine, low-risk, reversible project work, isolated implementation/testing, documentation and GitHub checkpointing may proceed without repeated approval. This does not override platform/tool restrictions or explicit confirmation gates for materially consequential/irreversible actions.
+
+
+## 3.3 Android canonical request signing POC — 30 December 2026
+
+A separate disposable extension in Aadhini-OS PR #3 now creates a dedicated Android Keystore ECDSA P-256 signing alias and signs the v0.1 canonical envelope bytes in this exact order: protocol prefix, client_id, Unix timestamp, base64url nonce, request_id, uppercase HTTP method, exact origin-form path/query and lowercase SHA-256 of the exact raw body, each LF-terminated. It uses Android `SHA256withECDSA`, producing DER signature bytes. The vector is exported through Android's Storage Access Framework and includes the public X.509 DER key, body bytes, metadata and signature only; private key export is not implemented. A dedicated key-deletion control is provided.
+
+- Android POC code commit: `8124dd120c99a39acb41cb558c1361c985efa56e`.
+- Android build run: [52758339720](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52758339720), pending at the time of this checkpoint; refresh before claiming build success.
+- Aadhini-AI PR #18 adds `verify_android_ipc_vector.py` and four tests that validate canonical bytes, P-256 public key, DER signature and body-tamper rejection. [Actions run 52758377245](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/52758377245) succeeded with 27 tests, OK.
+- Physical Motorola export + Termux verification of the Android-generated canonical vector remains pending.
+
+**Scope boundary:** this is an offline signature interoperability POC, not an HTTP client or pairing UI. It does not select the real Origin, implement TLS/certificate pinning, protect responses, register a production client, wire Gateway/Core routes, or authorize production use. Keep both PRs OPEN/DRAFT until their scoped reviews and physical evidence are complete. Production security sign-off remains NOT GRANTED.
