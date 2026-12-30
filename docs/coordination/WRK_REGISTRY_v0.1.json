@@ -328,19 +328,20 @@
       "id": "WRK-06",
       "name": "Security, authentication and Android transport hardening",
       "status": "IN_PROGRESS",
-      "status_note": "Keystore + biometric enrollment invalidation device gates PASS on Motorola Edge 60 Pro Android 17/API 37 (TEE-backed, not StrongBox). Disposable Android SQLCipher POC implementation added to Aadhini-OS PR #3: pinned SQLCipher Android 4.22.0 + AndroidX SQLite 2.7.0, app-private dummy DB, random DB key wrapped by POC-only Android Keystore AES-GCM, fail-closed on missing wrapped key, encrypted header check, wrong-key rejection, correct-key reopen and integrity check. Baseline SQLCipher source commit 2fea4d5 built successfully (Actions 52682697041). Later SAF export/import + Termux ctypes round-trip probe source added; latest source CI 52682965191 was still in progress at last refresh. Physical Android SQLCipher run and Android↔Termux round-trip not yet verified. Authenticated IPC remains unimplemented/unverified. Parent WRK-06 remains IN_PROGRESS; production security sign-off NOT GRANTED.",
-      "next_action": "Refresh Actions run 52682965191. If source build passes, download/inspect APK and owner performs disposable Android SQLCipher checks. Then export the named disposable interop DB, run the Termux probe on that exact file, return it via Android SAF import, and verify Android reads TERMUX_WRITE_PASS. Fix any runtime/API/ABI issues. Next implement and test authenticated IPC in a separate disposable Android↔Termux POC using Keystore signing, timestamp/nonce/request_id/body hash and Core verification; do not integrate into production until all tests and WRK-05 contracts pass. Never access live DBs.",
+      "status_note": "Keystore + biometric enrollment invalidation device gates PASS on Motorola Edge 60 Pro Android 17/API 37 (TEE-backed, not StrongBox). Disposable Android SQLCipher POC added to Aadhini-OS PR #3: SQLCipher Android 4.22.0 + AndroidX SQLite 2.7.0, app-private dummy DB, random DB key wrapped by POC-only Android Keystore AES-GCM, fail-closed on missing wrapped key, encrypted-header check, wrong-key rejection, correct-key reopen and integrity check. SAF export/import and Termux ctypes cross-runtime probe are included. Latest code build SUCCESS: Actions run 52683021348, commit 5ed4cef94da762a1e6441e037e2ca8ee04c7e2b5; artifact 18212522193 contains app-debug.apk (8,812,409 bytes). Physical Android SQLCipher run and Android↔Termux round-trip remain pending. Authenticated IPC remains unimplemented/unverified. Parent WRK-06 remains IN_PROGRESS; production security sign-off NOT GRANTED.",
+      "next_action": "Owner installs the latest disposable POC APK (uninstall only the old WRK-06 POC app first if debug signature mismatch occurs). Run disposable SQLCipher checks and capture output. Export wrk06_interop_disposable.db through SAF; run the Termux ctypes probe on that exact file; import the modified file through SAF and verify Android reads TERMUX_WRITE_PASS. Then inspect current actual Core/Gateway device topology and implement a separate authenticated IPC POC with Keystore signing and Core-side verification; do not assume loopback if Android and Termux are on separate devices. No live DB access.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch": "main (design); coordination/wrk-06b-feasibility-results (feasibility evidence)",
       "evidence": [
         "Canonical security design: docs/coordination/WRK-06_SECURITY_TRANSPORT_DESIGN_v0.1.md",
-        "Aadhini-OS PR #3 branch security/wrk-06-android-keystore-poc; Keystore/biometric source and CI evidence",
-        "Owner screenshots on Motorola Edge 60 Pro Android 17/API 37: ECDSA P-256 non-exportable TEE-backed signing PASS; biometric enrollment change KEY_PERMANENTLY_INVALIDATED=DETECTED; FAIL_CLOSED=PASS",
-        "Android SQLCipher dependency pinned: net.zetetic:sqlcipher-android:4.22.0@aar; androidx.sqlite:sqlite:2.7.0",
-        "Android SQLCipher baseline source commit 2fea4d5dc8fcf5acc0232e1c0c9ae01f2cd462d2; Actions run 52682697041 SUCCESS",
-        "Later Android SAF interop export/import and Termux ctypes probe source: tools/wrk06-keystore-poc/termux_sqlcipher_interop_probe.py; physical round-trip pending",
-        "Latest source build Actions run 52682965191 was IN_PROGRESS at checkpoint; refresh before claiming result"
+        "Owner screenshots: Motorola Edge 60 Pro Android 17/API 37, ECDSA P-256 non-exportable TEE-backed signing PASS; biometric enrollment change KEY_PERMANENTLY_INVALIDATED=DETECTED; FAIL_CLOSED=PASS",
+        "Aadhini-OS PR #3 branch security/wrk-06-android-keystore-poc; Keystore/biometric POC",
+        "SQLCipher Android pinned: net.zetetic:sqlcipher-android:4.22.0@aar; androidx.sqlite:sqlite:2.7.0",
+        "Android SQLCipher base integration commit 2fea4d5dc8fcf5acc0232e1c0c9ae01f2cd462d2; Actions 52682697041 SUCCESS",
+        "Latest POC source build commit 5ed4cef94da762a1e6441e037e2ca8ee04c7e2b5; Actions 52683021348 SUCCESS",
+        "Artifact 18212522193 wrk06-keystore-poc-debug; ZIP inspected; app-debug.apk 8,812,409 bytes",
+        "Android SAF interop export/import and Termux ctypes probe added; physical round-trip not yet executed"
       ]
     }
   ],
