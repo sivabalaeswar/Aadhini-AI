@@ -19,9 +19,11 @@
       "role": "Master Android application and modular Agents",
       "default_branch": "main",
       "active_branch": "develop",
-      "current_head": "7082305735cc64c8500b46df2ae5bca70f1f6295",
+      "current_head": "eb1209bf3a620d07d74eb929eb3cc9eca0af2b66",
       "classification": "active master app",
-      "notes": "Actual inspected MainActivity still hosts a WebView/HTML app. Latest CI run 52574782757 succeeded; this does not prove a physical install of that artifact. User-reported last installed checkpoint remains Run #40 at d6e7912."
+      "notes": "Actual inspected MainActivity still hosts a WebView/HTML app. Latest CI run 52574782757 succeeded; this does not prove a physical install of that artifact. User-reported last installed checkpoint remains Run #40 at d6e7912.",
+      "last_doc_reconciliation": "README.md, docs/ARCHITECTURE.md and docs/STATUS.md updated on develop; CI runs triggered and pending at snapshot.",
+      "latest_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946"
     },
     {
       "name": "Newavatar",
@@ -88,12 +90,13 @@
       "id": "WRK-02",
       "name": "Aadhini-OS UI to Native to Gateway/Core integration mapping",
       "status": "DONE",
-      "status_note": "Mapping/report deliverable complete on Aadhini-OS develop at 7082305735cc64c8500b46df2ae5bca70f1f6295. This is NOT completion of live app-to-Gateway/Core integration; the app still lacks a verified native GatewayClient and has demo/in-memory feature paths.",
+      "status_note": "Mapping report complete; Aadhini-OS Issue #1 updated and closed on 2026-12-30 as completed for mapping/documentation only. Live authenticated app-to-Core integration remains pending.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-OS",
       "branch": "develop",
       "evidence": "docs/coordination/WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md; Actions run 52574782757 succeeded; original owner-installed APK checkpoint Run #40 / d6e7912660285d445d820faddcbcf67b9710e22a.",
-      "next_action": "Mapping closed. Runtime integration must follow WRK-05 contract closure and WRK-06 authenticated native transport/security gates."
+      "next_action": "Proceed only through WRK-05 contract and WRK-06 security gates for runtime integration.",
+      "issue": "https://github.com/sivabalaeswar/Aadhini-OS/issues/1"
     },
     {
       "id": "WRK-00",
