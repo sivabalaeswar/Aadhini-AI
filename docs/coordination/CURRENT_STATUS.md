@@ -89,7 +89,11 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 - Initial CI SDK setup failures were fixed. A subsequent Kotlin compile failed on a `ByteArray` helper expression, corrected in commit `89f0d232b42efc5149d7049443b174987be72324`.
 - **Build PASS:** [Actions run 52663134094](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094) completed successfully for that commit.
 - Uploaded artifact: `wrk06-keystore-poc-debug` contains `app-debug.apk` (860,276 bytes; retention through 13 January 2027). The ZIP was downloaded and its contents verified; a convenience APK copy is available in this conversation.
-- Aadhini-OS PR #3 remains draft/open. Physical Motorola Edge 60 Pro execution has not yet run; no KeyInfo/hardware level or real signing result is claimed until that report is returned.
+- Aadhini-OS PR #3 remains draft/open. Owner supplied the full on-device report from Motorola Edge 60 Pro, Android 17/API 37.
+- **Device POC PASS:** ECDSA P-256 generation/sign/verify PASS; private key non-exportable PASS; public key exportable PASS; AES-256-GCM dummy-key wrap/unwrap PASS; missing-key fail-closed PASS; aliases cleaned; no production data touched.
+- **Hardware finding:** `KEY_SECURITY_LEVEL_RAW=1` = Android `TRUSTED_ENVIRONMENT` (TEE); `KEY_INSIDE_SECURE_HARDWARE=true`. This is hardware-backed TEE, not StrongBox.
+- **Still not tested:** actual permanent key invalidation, reinstall/lock-screen/biometric lifecycle, Android SQLCipher, cross-runtime SQLCipher compatibility and authenticated IPC. `PRODUCTION_SECURITY_SIGNOFF=NOT_GRANTED_BY_POC` remains in force.
+- WRK-06B first Keystore feasibility/device gate is accepted as PASS for this device and exact test scope; parent WRK-06 and Issue #12/#14 remain open.
 - The first POC does not force a permanent key-invalidation event; that remains a separate device lifecycle test.
 - Updated WRK-06B Issue #14 with the implementation/CI progress. Physical Motorola Edge 60 Pro execution remains the next acceptance gate.
 
