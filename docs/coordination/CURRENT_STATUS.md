@@ -101,11 +101,13 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 
 ## 6. Next execution order
 
-1. **WRK-06 P0:** build a disposable Android Keystore POC APK and obtain real Motorola Edge 60 Pro evidence.
-2. **WRK-05 implementation:** after the key/authentication boundary is proven, implement Core authority (conversation/mode isolation and memory scopes first; tasks/approvals and durable idempotency next) in an isolated source branch with tests.
-3. **Gateway adapter:** keep it stateless; forward identity/IDs; enforce schemas, error/deadline rules; remove Bridge authority only when Core endpoints exist.
-4. **WRK-05F:** run Tier 1 mocked, Tier 2 local HTTP/concurrency, Tier 3 disposable-copy migration/integrity tests. Tier 4 physical-device pilot has its own separate GO/NO-GO.
-5. After these gates, integrate a single chat vertical slice into Aadhini-OS and standalone NiRa; never duplicate canonical memory.
+1. **WRK-06 SQLCipher POC:** finish final-source CI; run Android-native encryption/wrong-key/reopen/integrity checks on Motorola; perform the SAF-export → Termux ctypes read/write → SAF-import round-trip on the exact disposable DB.
+2. **WRK-06 authenticated IPC:** inspect the current Core/Gateway deployment topology and device ownership first; then build a disposable authenticated request POC with Keystore-backed signing, one-time pairing, timestamp/nonce/request_id/body hash and Core-side verification. Do not assume loopback when Android and Termux are on separate devices.
+3. **WRK-06 lifecycle/security reconciliation:** verify reinstall/lock-screen and key-loss policy where supported; record device/runtime limitations. Keep production security sign-off withheld until all gates are independently evidenced.
+4. **WRK-05 implementation:** after the security boundary is proven, implement Core authority (conversation/mode isolation and memory scopes first; tasks/approvals and durable idempotency next) in an isolated source branch with tests.
+5. **Gateway adapter:** keep it stateless; forward identity/IDs; enforce schemas, error/deadline rules; remove Bridge authority only when Core endpoints exist.
+6. **WRK-05F:** run Tier 1 mocked, Tier 2 local HTTP/concurrency, Tier 3 disposable-copy migration/integrity tests. Tier 4 physical-device pilot has its own separate GO/NO-GO.
+7. After these gates, integrate a single chat vertical slice into Aadhini-OS and standalone NiRa; never duplicate canonical memory.
 
 ## 7. Non-negotiable operating rules
 
