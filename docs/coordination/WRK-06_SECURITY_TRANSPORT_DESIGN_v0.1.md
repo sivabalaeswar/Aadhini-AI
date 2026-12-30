@@ -1,6 +1,6 @@
 # WRK-06 — Security, Authentication & Android Transport Design v0.1
 
-**Status:** Organizer design baseline; implementation and target-runtime verification pending.  
+**Status:** Organizer security design baseline; selected Keystore and disposable SQLCipher feasibility gates have owner-reported physical-device PASS evidence on Motorola Edge 60 Pro / Android 17 / API 37. Authenticated IPC, remaining lifecycle cases, integrated negative tests and production security sign-off remain pending.  
 **Parent contract:** WRK-05 final reconciliation pack.  
 **Tracking issue:** [WRK-06 #12](https://github.com/sivabalaeswar/Aadhini-AI/issues/12).  
 **Source evidence prerequisite:** [WRK-05.1 #11](https://github.com/sivabalaeswar/Aadhini-AI/issues/11).
@@ -126,7 +126,7 @@ A repeated same-ID approval decision returns the stored result without repeating
 - Main DB and Intimacy vault use separate keys; Intimacy key is released only after explicit authenticated Intimacy unlock.
 - Key rotation is versioned and tested with encrypted backups before migration.
 - No keys in source code, APK assets, Git, logs, shared preferences, WebView localStorage or plain `.env` committed files.
-- Termux Python Core's ability to use Android Keystore and the correct SQLCipher binding is **not assumed**. A proof-of-compatibility must establish whether secure key operations can be brokered safely to Termux or whether sensitive DB ownership must move behind a native Android storage component.
+- Termux Python Core's ability to use Android Keystore remains **unproven**. A disposable Android ↔ Termux SQLCipher file-format/read-write round-trip has passed for the exact tested public POC passphrase/configuration, but this does not prove production key custody or that Termux can directly use the Android app's Keystore key. A proof must establish whether secure key operations can be brokered safely to Termux or whether sensitive DB ownership must move behind a native Android storage component.
 - If Python/Termux cannot satisfy the key custody requirement, do not weaken the policy; change the storage integration design before production use.
 
 The current SQLCipher Android library documentation states support for Android API 23+ and arm64-v8a, among other ABIs. This is evidence for Android-native compatibility only, not proof that the existing Python/Termux Core runtime has a working SQLCipher binding. See [SQLCipher for Android](https://github.com/sqlcipher/sqlcipher-android). Android Keystore key material management remains an application integration responsibility; see [Android Keystore](https://developer.android.com/privacy-and-security/keystore).
