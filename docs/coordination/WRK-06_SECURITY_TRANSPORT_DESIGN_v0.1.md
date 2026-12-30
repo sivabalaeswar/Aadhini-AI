@@ -46,7 +46,9 @@ Threat model assumes an unrooted supported Android device and a locally running,
 
 Android's official `KeyGenParameterSpec` reference provides a NIST P-256 ECDSA signing example and supports restricting key purposes/digests. See [Android KeyGenParameterSpec](https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec) and [Android Keystore system](https://developer.android.com/privacy-and-security/keystore).
 
-### 3.2 Signed request envelope
+#**Device-scoped signature-format evidence (30-Dec-2026):** On the owner's Motorola Edge 60 Pro / Android 17, the disposable POC generated an Android Keystore ECDSA P-256 / SHA256withECDSA DER signature and exported only the public key, fixed message and signature. The owner-reported Termux Python verifier returned `ANDROID_DER_SIGNATURE_VERIFY=PASS` and `TAMPERED_MESSAGE_REJECTED=PASS`; private key was not exported and production data was not touched. This establishes DER/P-256 signature interoperability for the exact POC vector and tested device/runtime only. It does not verify signing of the canonical IPC request envelope, pairing, request freshness/replay, actual Origin, TLS/pinning or live Gateway/Core integration. See [Aadhini-OS PR #3](https://github.com/sivabalaeswar/Aadhini-OS/pull/3), head `3f0fb5b8b33c495b436bd4b051a74ac8e533aad2`, [Actions run 52696416671](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52696416671).
+
+## 3.2 Signed request envelope
 
 Each protected request carries:
 - `client_id`
