@@ -1,0 +1,37 @@
+# WRK-06 — WebViewAssetLoader hardening prototype checkpoint
+
+**Date:** 30 December 2026  
+**Aadhini-OS PR:** [#4](https://github.com/sivabalaeswar/Aadhini-OS/pull/4)  
+**Branch:** `security/wrk06-webview-assetloader-hardening`  
+**Base:** `develop` at `c67c1e4bad7ab4983d170c826421a74e9f650cf8`  
+**Head:** `21dc6079e3185f3e3dc4b84aa3991835f3cb6084`
+
+## Implemented in the isolated branch
+- Added `androidx.webkit:webkit:1.14.0`.
+- Replaced `file:///android_asset/aadhini_os.html` loading with `https://appassets.androidplatform.net/assets/aadhini_os.html` served through `WebViewAssetLoader`.
+- Disabled WebView file and content access.
+- Added exact appassets host/scheme/port/user-info validation for in-WebView navigation.
+- External HTTPS top-level navigation requires a user gesture and is handed to an external activity.
+- Kept the existing `AadhiniNative` JavaScript interface for current UI compatibility.
+
+## Security limitations — not accepted as complete
+- The HTML still loads remote Tailwind, Google Fonts and Lucide CDN resources. They execute in the app document context; therefore the legacy `addJavascriptInterface` is not approved for privileged IPC.
+- Resource interception currently serves packaged app assets through the loader but does not yet enforce a complete local-only resource policy.
+- No runtime instrumentation captured actual Origin/Host. No disposable HTTP endpoint or negative-origin/navigation test matrix exists yet.
+- No TLS/certificate pinning, pairing, authenticated Gateway client, Core verifier integration or Gateway route integration was added.
+- `usesCleartextTraffic=false` remains unchanged.
+- No physical-device build/install test was performed in this work item.
+
+## Verification status
+- Source changes committed on isolated branch; PR #4 opened as DRAFT.
+- CI run lookup immediately after PR creation returned no workflow runs. Build status is **PENDING / NOT VERIFIED**, not PASS.
+- No live Core/Gateway process, port, database, key, secret or production APK was accessed or changed.
+
+## Next required work
+1. Vendor the required CSS/JS/font assets or remove external runtime dependencies; define a strict resource allowlist and content security policy.
+2. Replace the legacy JavaScript interface with an origin-scoped message bridge (or otherwise prove a safe, narrowly scoped bridge design) before privileged operations.
+3. Add instrumentation tests for appassets origin, same-origin requests, hostile top-level navigation, hostile subresources, iframes and bridge exposure.
+4. Add a disposable endpoint to capture actual request Origin/Host and exercise negative cases; keep it isolated from live Gateway/Core.
+5. Only after those checks, decide loopback HTTPS and certificate pinning. No production IPC integration before approval gates pass.
+
+**Disposition:** WebViewAssetLoader migration prototype is implemented in source, but the security work package remains IN_PROGRESS. PR #4 stays OPEN/DRAFT. No production security sign-off.
