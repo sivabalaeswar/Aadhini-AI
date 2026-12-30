@@ -424,5 +424,8 @@
     "state": "CLOSED_NOT_MERGED",
     "reason": "Superseded by PR #17; old base pointed at historical coordination branch and contained stale handoff/registry snapshots."
   },
-  "owner_authorization_2026_12_30": "Standing permission for routine, low-risk, reversible Aadhini OS / NiRa project work through completion, including isolated implementation, testing, documentation and GitHub checkpointing. Does not override platform/tool restrictions, project guardrails, or explicit confirmation gates for materially consequential/irreversible operations."
+  "owner_authorization_2026_12_30": "Standing permission for routine, low-risk, reversible Aadhini OS / NiRa project work through completion, including isolated implementation, testing, documentation and GitHub checkpointing. Does not override platform/tool restrictions, project guardrails, or explicit confirmation gates for materially consequential/irreversible operations.",
+  "evidence": [
+    "Owner-reported physical Motorola Edge 60 Pro / Termux canonical IPC vector verification 30-Dec-2026: ANDROID_CANONICAL_REQUEST_SIGNATURE_VERIFY=PASS; TAMPERED_BODY_REJECTED=PASS; PUBLIC_KEY_CURVE=P-256; SIGNATURE_ENCODING=DER; PRIVATE_KEY_EXPORTED=NO; PRODUCTION_DATA_TOUCHED=NO; OVERALL=PASS. Exact disposable-vector interoperability only; no live IPC or production sign-off."
+  ]
 }
