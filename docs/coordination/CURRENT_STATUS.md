@@ -3,116 +3,116 @@
 **Snapshot:** 30 December 2026 (Asia/Kolkata)
 **Coordinator:** Aadhini Organizer (ChatGPT)
 **Canonical index:** `docs/coordination/WRK_REGISTRY_v0.1.json`
-**Rule:** Read this file first in every new Aadhini / NiRa chat. Then read the registry and refresh live GitHub state before acting.
+**Strict rule:** After every completed job/WRK, reread this file, the registry and applicable design/security rules; compare acceptance criteria; update the checkpoint before moving on. Do this even when the owner does not remind you.
 
-## 1. Continuity rule — do not restart
+## 1. Continuity and authority
 
-This file is the single first-read cross-project handoff. It consolidates existing checkpoints; it does not replace scoped technical reports or create a second architecture register.
-
-- `CURRENT_STATUS.md` is the first-read handoff.
-- `WRK_REGISTRY_v0.1.json` is the canonical repository and work-package index.
-- Existing architecture decisions remain in their original verified project documents. Do not create another competing decision register.
-- `AADHINI_CHECKPOINT_2026-12-28.md` remains the detailed WRK-05 / WRK-06 security checkpoint.
-- `WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md` remains the detailed Aadhini-OS integration mapping report.
-- Refresh branch heads, commits, PRs, issues and CI runs at the start of each session. Snapshot SHAs below are evidence, not permanent live state.
-- Do not create another Aadhini/NiRa repository, organizer system, master handoff or overlapping checkpoint.
-- Chat history and ChatGPT Memory help with context, but GitHub is the durable source of truth.
+- This is the only first-read cross-project handoff. `WRK_REGISTRY_v0.1.json` is the only canonical repository/WRK index.
+- Read scoped reports/design docs after these two files. Do not create duplicate master handoffs, repositories or decision registers.
+- Refresh current branches, commit SHAs, PRs, issues and CI before every new chat/task.
+- GitHub is the durable project source of truth. ChatGPT Memory is a supporting context, not a complete source archive.
+- After every job: inspect the applicable rules and acceptance criteria, verify actual evidence, record completed/pending/blocked state, update the existing registry and handoff, then proceed.
 
 ## 2. Accepted product architecture
 
 ```text
-Aadhini OS App  ─────┐
+Aadhini OS App ──────┐
 (master Android app) │
-                     ├── authenticated, versioned API ── Aadhini Gateway ── Aadhini Core
-NiRa Companion App ──┘                                             │
-(standalone app, own 3D avatar)                                      ├── one canonical Universal Memory
-                                                                     ├── identity / permissions / policy
-                                                                     └── model providers / tasks / audit
+                    ├── authenticated/versioned API ── Aadhini Gateway ── Aadhini Core
+NiRa Companion App ──┘                                             ├── canonical Universal Memory
+(standalone 3D app)                                                  ├── identity / permission / policy
+                                                                     └── providers / tasks / approvals / audit
 ```
 
-- **Aadhini OS** is the master Android application with modular Agents: Automations, Tools, Devices, Family, Reports and Security.
-- **NiRa** is a separate standalone Android companion app. It owns its own realtime 3D avatar, voice, chat and companion experience; it is not merely an avatar embedded inside Aadhini OS.
-- Both apps use the same authorised Aadhini Gateway/Core identity, permissions, policy and canonical Universal Memory. Do not create two competing brains or canonical memory databases.
-- Continue the existing Aadhini Core + Termux + SQLite direction. Inspect actual source/runtime contracts before changing it; never assume an old port is live.
-- Avatar acceptance targets include model loading, idle/blink, eye/head movement, listening/thinking expressions, TTS-synchronised lip movement, visemes, gestures, floating mode, fullscreen companion mode and lifecycle/performance. These are targets, not completed features.
+- Aadhini OS is the master Android app with modular Agents.
+- NiRa is a separate standalone Android companion app with its own realtime 3D avatar, voice and chat.
+- Both apps share one authenticated Gateway/Core, identity/permissions and one canonical Universal Memory. They are not separate AI brains or separate canonical memory stores.
+- Preserve the existing Aadhini Core + Termux + SQLite system. Do not assume ports or runtime state without current evidence.
+- The avatar acceptance list (GLB load, idle/blink, eye/head, expressions, lip sync/visemes, gestures, floating/fullscreen and lifecycle/performance) remains a target, not a completed feature.
 
-## 3. Repository map
+## 3. Repository roles
 
-| Repository | Canonical purpose | Classification |
+| Repository | Role | Current classification |
 |---|---|---|
-| [Aadhini-AI](https://github.com/sivabalaeswar/Aadhini-AI) | Platform architecture, Gateway/Core engineering, contracts, security and coordination | Active engineering + coordination |
-| [Aadhini-OS](https://github.com/sivabalaeswar/Aadhini-OS) | Master Android app and modular Agents; active branch `develop` | Active master app |
-| [Newavatar](https://github.com/sivabalaeswar/Newavatar) | Separate NiRa companion / 3D avatar prototype | Active prototype; security blockers remain |
-| [NiRa-Android](https://github.com/sivabalaeswar/NiRa-Android) | Earlier Freya + voice Android prototype | Legacy/reference; preserve |
-| [AaNira](https://github.com/sivabalaeswar/AaNira) | Private AmitAI-derived client and bridge/feature reference | Private prototype/reference; preserve |
-| [NiRa-2.0](https://github.com/sivabalaeswar/NiRa-2.0) | Modular NiRa architecture and migration planning | Planning/foundation; not current canonical client |
-| [Backup](https://github.com/sivabalaeswar/Backup) | Submodule index for selected legacy repositories | Pointers only; not a self-contained backup |
-| [Niraworld](https://github.com/sivabalaeswar/Niraworld) | Separate Unity interactive NiRa world concept | Planning-only separate subsystem |
+| [Aadhini-AI](https://github.com/sivabalaeswar/Aadhini-AI) | Gateway/Core platform, contracts, security, coordination | Active engineering and source-of-truth docs |
+| [Aadhini-OS](https://github.com/sivabalaeswar/Aadhini-OS) | Master Android app and Agents; active branch `develop` | Active, integrations pending |
+| [Newavatar](https://github.com/sivabalaeswar/Newavatar) | Separate NiRa 3D companion prototype | Active prototype; security blockers |
+| [NiRa-Android](https://github.com/sivabalaeswar/NiRa-Android) | Earlier Freya/voice prototype | Legacy/reference; preserve |
+| [AaNira](https://github.com/sivabalaeswar/AaNira) | Private AmitAI-derived client/feature reference | Legacy/private reference; preserve |
+| [NiRa-2.0](https://github.com/sivabalaeswar/NiRa-2.0) | Modular NiRa planning and migration design | Planning/foundation |
+| [Backup](https://github.com/sivabalaeswar/Backup) | Submodule pointers to selected legacy repos | Not a self-contained backup |
+| [Niraworld](https://github.com/sivabalaeswar/Niraworld) | Separate Unity world concept | Planning only |
 
-Do not merge repos merely because names overlap. Preserve each repository's history. Any future canonical-ownership change requires a recorded decision.
+Preserve histories. Never merge or delete projects merely because names overlap.
 
-## 4. Verified project state
+## 4. Verified work status
 
 ### WRK-00 — Organizer / continuity
-- Existing branch: `coordination/wrk-00-organizer` in Aadhini-AI.
-- Existing PR: [PR #1 — WRK-00 Organizer](https://github.com/sivabalaeswar/Aadhini-AI/pull/1) was merged on 2026-12-30. Merge commit: `77e49027b3881de70f474a501ff1a709462f2178`. The coordination branch is preserved as the historical work branch; `main` now contains the canonical handoff and registry.
-- The merged seven-file diff is coordination documentation plus a read-only Termux diagnostic helper. The registry and handoff were refreshed in place; do not create another set of organizer files.
-- The helper has been source-reviewed, but this session did not execute it on the phone.
-- Direct Gemini Pro, Antigravity, Copilot, Microsoft Copilot and Meta AI sessions are not connected in this environment; no automatic cross-chat AI dispatch or reviews can be claimed.
+- Existing framework, registry, templates and first-read handoff were merged to Aadhini-AI `main` via [PR #1](https://github.com/sivabalaeswar/Aadhini-AI/pull/1), merge commit `77e49027b3881de70f474a501ff1a709462f2178`.
+- External AI cross-chat dispatch is not connected. Do not claim that Gemini/Antigravity/Copilot have been automatically assigned or reviewed work.
+- Chat continuity/checkpointing remains manual at GitHub level and is enforced as a mandatory post-job gate.
 
 ### WRK-02 — Aadhini-OS mapping
-- Mapping deliverable is complete on Aadhini-OS `develop`, commit `7082305735cc64c8500b46df2ae5bca70f1f6295`.
-- Report: [WRK-02 UI / Native / Gateway / Core map](https://github.com/sivabalaeswar/Aadhini-OS/blob/develop/docs/coordination/WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md).
-- Latest successful CI for the mapping-report commit: [Run 52574782757](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757). Documentation reconciliation updated `README.md`, `docs/ARCHITECTURE.md` and `docs/STATUS.md`, advancing `develop` to `eb1209bf3a620d07d74eb929eb3cc9eca0af2b66`. Its documentation-triggered CI runs 52657443946 / 52657416103 / 52657394573 were still in progress at the last refresh; recheck before claiming their result.
-- This does **not** mean live Core integration is complete. Inspected `MainActivity.kt` still hosts WebView/HTML and exposes a narrow local native bridge; most feature screens remain demo/in-memory and there is no verified native GatewayClient.
-- Since owner-reported installed APK Run #40 (`d6e7912...`), `develop` gained the mapping report and a documentation-only status/architecture/README reconciliation. There is no evidence here that any later artifact was installed on the phone.
-- Aadhini-OS Issue #1 was updated and closed on 2026-12-30 as complete for the WRK-02 mapping deliverable only: https://github.com/sivabalaeswar/Aadhini-OS/issues/1. Runtime integration remains open under WRK-05/WRK-06.
+- Mapping report: [WRK-02 UI / Native / Gateway / Core map](https://github.com/sivabalaeswar/Aadhini-OS/blob/develop/docs/coordination/WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md), report commit `7082305735cc64c8500b46df2ae5bca70f1f6295`.
+- [Aadhini-OS Issue #1](https://github.com/sivabalaeswar/Aadhini-OS/issues/1) closed on 30 December for mapping/documentation only.
+- This does not mean app-to-Core runtime integration is complete. The inspected app still uses a WebView/HTML shell, limited native bridge and demo/in-memory feature states; no authenticated native GatewayClient is verified.
 
-### WRK-03 — Architecture decision references
-- Earlier registry notes marked the decision phase DONE and referenced `WRK-03_Architecture_Decision_Register_v1.0.md`; that exact path was not found in the organizer branch tree.
-- A broader archive exists at [archive/DECISION_REGISTER.md](https://github.com/sivabalaeswar/Aadhini-AI/blob/wrk-05a-contract-reconciliation/archive/DECISION_REGISTER.md) on branch `wrk-05a-contract-reconciliation`.
-- Aadhini-OS has product ADRs in `docs/DECISIONS.md`. Keep the accepted decisions; reconcile the missing WRK-03 file reference before relying on its exact D-01..D-04 wording.
+### WRK-03 — Architecture decisions
+- <badge color="success">DONE</badge> Canonical D-01 through D-04 anchors are now recorded in the existing `engineering/DECISIONS.md` on `main`. No duplicate WRK-03 register was created.
+- D-01: global default plus independent conversation overrides; ordinary chat mode is a one-turn hint; explicit mode-switch changes the persistent override.
+- D-02: one Core-owned unified Memory API; UI/Gateway do not access canonical SQLite; Core owns scopes, expiry, promotion and deletion.
+- D-03: Core owns tasks, schedules, approvals and authoritative outcomes; Bridge is advisory/compatibility only.
+- D-04: Android owns OS runtime permissions; Core owns app-level approval validation/consumption/replay; protected encrypted storage and metadata-only audit logs.
+- Detailed policy is preserved in `WRK-05_CANONICAL_CONTRACT_BASELINE_v1.0.md` and WRK-05A–F documents. These files are being promoted from the evidence branch to main in the current docs-only PR.
 
-### WRK-04 — Gateway
-- G1 compile + mocked tests succeeded on branch `engineering/aadhini-gateway-v1`, head `c8180219c06ac41158e17f4b9d681e45fd4ec25d`; [Actions run 51651595490](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/51651595490) succeeded.
-- G2 fresh Termux checkout/process/listener audit is still pending phone output.
-- Existing helper: [wrk04_g2_readonly_audit.sh](https://github.com/sivabalaeswar/Aadhini-AI/blob/coordination/wrk-00-organizer/tools/diagnostics/wrk04_g2_readonly_audit.sh). It reports paths, versions, listener process names/PIDs and checkout state only; it does not start/stop services, change ports, open DBs or read secrets.
+### WRK-04 — Gateway G1 / G2 evidence
+- <badge color="success">DONE</badge> G1 compile + mocked tests succeeded on `engineering/aadhini-gateway-v1` at `c8180219c06ac41158e17f4b9d681e45fd4ec25d`; [Actions run 51651595490](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/51651595490) succeeded.
+- Fresh G2 read-only Termux audit completed 28 December at `2026-12-28T17:37:43+0530`; [Issue #2](https://github.com/sivabalaeswar/Aadhini-AI/issues/2) closed.
+- G2 found no listeners (expected under the manual-service workflow), source defaults with NiRa Core and Bridge both on 8765, Core v3 on 8766 and Gateway 8768 not allocated/verified.
+- G2 disposition: GO for read-only contract remediation planning; NO-GO for live integration pilot. Do not change ports or start services based on that audit.
+- Report: `WRK-04_G2_DEVICE_AUDIT_RESULT_2026-12-28.md`.
 
-### WRK-05 — Gateway/Core contracts
-- Parent issue #3 and child issues #5–#10 (WRK-05A–F) are open.
-- Final contract/reconciliation reports exist on `coordination/wrk-05-contract-remediation` and related branches. These are not yet proof of integrated runtime behavior.
-- Core remains the authority; Gateway is an adapter. Do not invent routes or duplicate Core-owned memory/task/approval state.
+### WRK-05 — Gateway/Core contract and source conformance
+- **Policy/design complete:** 13/13 Product Owner decisions recorded; WRK-05A–F final design documents and canonical baseline v1.0 are complete.
+- **Read-only evidence complete:** WRK-05.1 issue #11, WRK-05.2 issue #15 and WRK-05.3 issue #16 are closed. Six Termux source files were hash-identified; AST inventory and allowlisted semantic review completed.
+- **Engineering not complete:** parent [Issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3) and children #5–#10 remain open. The 29-Dec source gap/conformance review verified significant G1/Core v3/Bridge v02 mismatches in the inspected paths.
+- **Final gate:** NO-GO for live integration, APK rollout or production deployment. No runtime source, DB, APK, UI, service or port was changed by the read-only source review.
+- Key evidence: `WRK-05_CANONICAL_CONTRACT_BASELINE_v1.0.md`, `WRK-05A_FINAL_API_CONTRACT_RECONCILIATION_v1.0.md` through `WRK-05F_FINAL_INTEGRATION_VERIFICATION_PLAN_v1.0.md`, `WRK-05_SOURCE_VS_CONTRACT_GAP_AUDIT_2026-12-29.md`, `WRK-05_SOURCE_CONFORMANCE_AND_FINAL_GATE_2026-12-29.md`.
 
-### WRK-06 — Security / Android transport
-- Parent issue #12 is open. WRK-06A issue #13 is closed as a source-only audit; WRK-06B issue #14 remains open.
-- The 28 December security checkpoint says WRK-06 is **not complete** and there is no production security sign-off.
-- Resume at P0: prove Android Keystore key creation/sign/verify/fail-closed behaviour inside a disposable Kotlin test APK on the actual Motorola Edge 60 Pro. A Termux shell test does not prove Android-app UID Keystore access.
-- Continue Android SQLCipher, cross-runtime format, secure IPC/client-auth, replay/failure handling tests using disposable data only.
+### WRK-06 — Security and Android transport
+- [Parent Issue #12](https://github.com/sivabalaeswar/Aadhini-AI/issues/12) and [WRK-06B #14](https://github.com/sivabalaeswar/Aadhini-AI/issues/14) remain open. WRK-06A #13 is closed as a source-only audit.
+- Security design is documented; real Android Keystore signing/key lifecycle, Android SQLCipher, cross-runtime DB compatibility and authenticated IPC proof are NOT RUN.
+- Termux native SQLCipher/ctypes disposable DB POC is limited evidence only; it is not Android Keystore proof or production sign-off.
+- Resume P0 with a disposable Android test APK: ECDSA P-256 sign/verify, KeyInfo security level, AES key wrap/unwrap and fail-closed key-loss checks on Motorola Edge 60 Pro.
 
-## 5. NiRa app and avatar audit
+## 5. Source-conformance findings that govern implementation
 
-- `Newavatar` is the current standalone NiRa 3D companion prototype; it includes a Three.js/WebView stage and bundled `avatar.glb`. Its current manifest/WebView and prior localStorage/direct-provider-key pattern are not production-safe. Fix security before live Core or real secrets.
-- `NiRa-Android` is an earlier WebView client with `Freya.glb` and native speech/TTS; preserve as a legacy asset/voice reference.
-- `AaNira` is a private AmitAI-derived client. Its integration audit says Core routes/device validation remain pending and upstream licensing must be checked before code reuse.
-- `NiRa-2.0` has planning/architecture docs and legacy inventory; README says no legacy source copied yet. Its proposed Your Friend candidate-shell direction is not proof of the current installed app and does not silently replace Newavatar.
-- `Backup` contains Git submodule pointers for selected repos. It is not a self-contained mirror of their Git object databases.
-- `Niraworld` is a separate Unity world plan; its only master checklist says no Unity project or playable prototype exists yet.
-- Aadhini-AI Filament avatar prototypes do not yet prove state-to-animation, viseme, lip-sync, expressions or gesture mapping.
-- Business Girl Blender audit says `business girl Final.blend` is the master candidate over OBJ; exact production-ready shape-key names/counts and final mobile GLB still need Blender-side verification. Texture archive was incomplete/corrupt in the audit. Do not silently choose Freya, Business Girl, Riya or `avatar.glb` as the final avatar.
+- Inspected G1 Gateway: canonical modes mismatch; ordinary chat can trigger persistent mode switch; conversation ID and request ID are not forwarded correctly; mode-switch/chat is not atomic; memory endpoints missing; legacy schedule/approval routes proxy Bridge; error/correlation/retry/deadline mapping differs from contract; no caller authentication/Host/Origin/CSRF baseline in that Gateway source.
+- Inspected Termux Core v3: one global mode row; history not filtered by conversation or mode; memory schema lacks conversation/vault/expiry scope in the reviewed declarations; selected handlers did not evidence request id, mode isolation, approval policy, or target memory scopes.
+- Inspected Bridge v02: own task/schedule/approval records and scheduler pathway remain, which conflicts with Core sole authority.
+- These findings are scoped to the hash-identified functions/files in the 29-Dec report. They do not prove uninspected middleware, database encryption state or every runtime path.
 
-## 6. Non-negotiable operating rules
+## 6. Next execution order
 
-1. Read this file, then `WRK_REGISTRY_v0.1.json`, then the scoped technical checkpoint/report.
-2. Refresh live branches, commits, PRs, Issues and CI runs before work. Old handoffs are snapshots, not current truth.
-3. Preserve existing repositories and accepted architecture. No duplicate repo, master handoff, decision register or checkpoint.
-4. One active writer per file. Use isolated work branches and review the diff before integration.
-5. Never claim a feature/build/device test/runtime/security property without matching evidence.
-6. Never inspect secrets, `.env` values, live DB/WAL/SHM, chat contents or private memory rows during continuity work.
-7. Do not start/stop services, change ports, migrate/delete data, install/roll out APKs or alter production state without a separately scoped approval.
-8. UI changes are permitted by the owner where needed, but must improve working behaviour and never disguise demo state as live.
-9. Only connected tools may be operated directly. Do not claim automatic cross-AI dispatch if external AI sessions are not connected.
+1. **WRK-06 P0:** create/build a disposable Android Keystore POC APK and obtain real Motorola device evidence. No production app or live DB changes.
+2. **WRK-05 implementation:** after the security/key boundary is proven, implement Core authority (conversation/mode isolation and memory scope first; then task/approval lifecycle and idempotency), with a dedicated source checkout/branch and automated tests.
+3. **Gateway adapter:** make it stateless, forward caller identity/IDs, enforce the canonical schemas/errors/deadline and remove Bridge authority. Do not claim support until Core API exists.
+4. **WRK-05F:** execute Tier 1 mocked, Tier 2 local HTTP/concurrency, Tier 3 disposable-copy migration/integrity tests. Tier 4 physical-device pilot requires its own GO/NO-GO.
+5. Only after these gates: integrate a single chat vertical slice into Aadhini-OS and standalone NiRa; never duplicate canonical memory.
+
+## 7. Non-negotiable operating rules
+
+1. Read this file, then `WRK_REGISTRY_v0.1.json`, then all applicable architecture/design/security/WRK rules before work.
+2. After **every** completed job or WRK, compare work against its acceptance criteria and evidence rules; update this exact handoff and the registry before moving on.
+3. Refresh live branches, commits, PRs, Issues and CI. Old snapshots are not current state.
+4. Preserve existing repositories and architecture. No duplicate brain, memory database, repo or master checkpoint.
+5. One active writer per file; use isolated branches and review diffs.
+6. Never claim designed/implemented/build-verified/device-tested/production-ready as interchangeable.
+7. Never inspect secrets, `.env`, DB/WAL/SHM, personal chat or private memory rows during audits.
+8. Do not start/stop services, change ports, migrate/delete data, install/roll out APKs or deploy production without a scoped approval and evidence gate.
+9. Connected GitHub tools do not provide direct Gemini/Antigravity/Copilot sessions; no automatic external AI orchestration claim.
 10. Keep secrets and personal/private data out of GitHub.
 
-## 7. New-chat instruction
+## 8. New-chat instruction
 
-> Continue the existing Aadhini OS / NiRa project. First read `docs/coordination/CURRENT_STATUS.md` and `docs/coordination/WRK_REGISTRY_v0.1.json` from `sivabalaeswar/Aadhini-AI` on the current main branch. Refresh live branches, commits, PRs, issues and CI runs before acting. Read the scoped checkpoint relevant to the task. Preserve the accepted architecture: separate Aadhini-OS master app + standalone NiRa companion app, both using the same authenticated Aadhini Gateway/Core and one canonical Universal Memory. Do not create duplicate repositories, brains, memory stores, master handoffs or checkpoints. Do not restart the project or ask the owner to repeat confirmed decisions. Resume the highest-priority open workstream using verified evidence only; report completed, pending and blocked items truthfully.
+> Continue the existing Aadhini OS / NiRa project. Read `docs/coordination/CURRENT_STATUS.md`, then `docs/coordination/WRK_REGISTRY_v0.1.json`, then the relevant scoped reports and design/security rules. Refresh live GitHub branches, commits, PRs, issues and CI. Preserve the accepted architecture: separate Aadhini-OS master app + standalone NiRa companion app sharing one authenticated Aadhini Gateway/Core and one canonical Universal Memory. Do not restart, redesign or create duplicate repos/handoffs/registers. After every completed job/WRK, reread the rules, verify acceptance/evidence, update the existing handoff+registry and checkpoint before proceeding. Resume the highest-priority open implementation gate using evidence only.
