@@ -243,3 +243,10 @@ Read-only Aadhini-OS `develop` source review at `c67c1e4bad7ab4983d170c826421a74
 **Disposition:** source mapping is complete, but no actual Gateway request exists from which to verify runtime Origin/Host. Do not assume the Python POC's appassets Origin is the current app Origin. Do not add privileged IPC to the current file-origin WebView or enable global cleartext. Next gate is an isolated WebViewAssetLoader/appassets-origin hardening prototype, with strict navigation/bridge/resource allowlists and a disposable endpoint to measure actual Origin/Host and negative cases; only then decide loopback TLS/pinning and implement the authenticated native client. Full evidence: `docs/coordination/WRK-06_ANDROID_WEBVIEW_REQUEST_PATH_AUDIT_2026-12-30.md`.
 
 No device, Termux process, live service, port, production DB, key, secret or APK was touched. Production security sign-off remains NOT GRANTED.
+
+
+## 30-Dec-2026 — WebViewAssetLoader prototype checkpoint
+
+Aadhini-OS isolated branch `security/wrk06-webview-assetloader-hardening` @ `21dc6079e3185f3e3dc4b84aa3991835f3cb6084`, draft [PR #4](https://github.com/sivabalaeswar/Aadhini-OS/pull/4): AndroidX WebKit 1.14.0; local asset served from `https://appassets.androidplatform.net/assets/aadhini_os.html`; file/content access disabled; exact appassets top-level navigation allowlist; external HTTPS top-level navigation requires a user gesture and opens outside the WebView. Global cleartext remains disabled.
+
+This is a prototype only. Remote CDN scripts/styles remain and the legacy `addJavascriptInterface` is not approved for privileged IPC. No strict resource allowlist/CSP, origin-scoped bridge, runtime Origin/Host measurement, disposable endpoint, negative instrumentation matrix, TLS/pinning, authenticated client or Core/Gateway integration is complete. CI was not yet visible at the first lookup; physical-device validation was not performed. See `WRK-06_WEBVIEW_ASSETLOADER_HARDENING_CHECKPOINT_2026-12-30.md`. Keep PR #4 OPEN/DRAFT and production security sign-off NOT GRANTED.
