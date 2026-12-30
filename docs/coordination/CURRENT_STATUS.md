@@ -84,7 +84,10 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 - Parent [Issue #12](https://github.com/sivabalaeswar/Aadhini-AI/issues/12) and WRK-06B [Issue #14](https://github.com/sivabalaeswar/Aadhini-AI/issues/14) remain open. WRK-06A #13 is closed as a source-only audit.
 - Security/transport design is documented. Android-app Keystore signing/key lifecycle, Android SQLCipher, cross-runtime DB compatibility and authenticated IPC proof have NOT been run.
 - Termux native SQLCipher/ctypes disposable DB POC is limited evidence only, not Android Keystore proof or production sign-off.
-- Resume P0 with a disposable Android test APK: ECDSA P-256 sign/verify, KeyInfo security level, AES key wrapping/unwrapping, and missing/invalidated-key fail-closed checks on Motorola Edge 60 Pro.
+- P0 implementation started: separate disposable Keystore POC app in Aadhini-OS PR #3 (`https://github.com/sivabalaeswar/Aadhini-OS/pull/3`), branch `security/wrk-06-android-keystore-poc`, package `ai.aadhini.wrk06poc`.
+- It contains ECDSA P-256 sign/verify, private-key non-exportability/public-key export checks, KeyInfo security-level reporting, AES-256-GCM in-memory dummy DB-key wrap/unwrap, missing-key fail-closed and test-alias cleanup. No network permission, production app or DB access.
+- Initial CI SDK setup failures were fixed. A subsequent Kotlin compile failed on a `ByteArray` helper expression, which was corrected in commit `89f0d232b42efc5149d7049443b174987be72324`. Latest build run [52663134094](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094) was queued at the last check. No APK artifact or device execution is verified yet.
+- Updated WRK-06B Issue #14 with the implementation/CI progress. Physical Motorola Edge 60 Pro execution remains the next acceptance gate.
 
 ## 5. Source-conformance findings governing implementation
 
