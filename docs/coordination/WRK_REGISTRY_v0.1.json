@@ -328,8 +328,8 @@
       "id": "WRK-06",
       "name": "Security, authentication and Android transport hardening",
       "status": "IN_PROGRESS",
-      "status_note": "WRK-06B first Android Keystore feasibility/device proof is PASS on Motorola Edge 60 Pro (Android 17/API 37). Observed ECDSA P-256 generation/sign/verify PASS; private key non-exportable PASS; public key exportable PASS; KeyInfo securityLevel=1 (TRUSTED_ENVIRONMENT/TEE, not StrongBox) and isInsideSecureHardware=true; AES-256-GCM dummy-key wrap/unwrap PASS; missing-key fail-closed PASS; aliases cleaned; no production data touched. Actual key invalidation/reinstall/lock-screen/biometric lifecycle was NOT triggered. Android SQLCipher, cross-runtime compatibility and authenticated IPC remain unproven. Issues #12/#14 remain open; no production security sign-off.",
-      "next_action": "Extend the disposable POC with a separate biometric/device-credential-bound key invalidation and lifecycle test, using only POC aliases and explicit user-visible device authentication; then verify Android SQLCipher support in a disposable app and prove the chosen SQLCipher DB can be opened cross-runtime by Termux/Core without touching live DBs. Keep WRK-06 open until authenticated IPC and all security acceptance criteria are evidenced.",
+      "status_note": "First Android Keystore feasibility/device proof PASS on Motorola Edge 60 Pro Android 17/API 37: ECDSA P-256/sign-verify, non-exportable private key, AES-GCM wrap/unwrap, missing-key fail-closed; KeyInfo securityLevel=1 (TEE), hardware-backed true. Next lifecycle POC code has been added to Aadhini-OS PR #3: creates an authentication-required ECDSA key with invalidation-on-biometric-enrollment, prompts for biometric use, reports KeyPermanentlyInvalidatedException fail-closed, and offers POC alias deletion. Build runs 52666811892 and 52666828064 are in progress; no lifecycle APK artifact/device evidence yet. WRK-06 remains open; Android SQLCipher, cross-runtime and authenticated IPC remain outstanding.",
+      "next_action": "Complete the updated POC build and download the latest artifact. On Motorola Edge 60 Pro, create the biometric-bound test key and authenticate to verify normal use. Then add a new fingerprint in Android Settings (without clearing app data) and rerun key check; record whether Android invalidates the key and whether app fails closed. Delete the POC biometric alias after the test. Next proceed to disposable Android SQLCipher and Termux cross-runtime compatibility proof; never touch live DB.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch": "main (design); coordination/wrk-06b-feasibility-results (feasibility evidence)",
@@ -339,7 +339,10 @@
         "Aadhini-OS PR #3 https://github.com/sivabalaeswar/Aadhini-OS/pull/3",
         "CI run 52663134094 PASS; artifact wrk06-keystore-poc-debug",
         "Owner-supplied Motorola Edge 60 Pro Android 17/API 37 report: ECDSA P-256 PASS; private non-exportable PASS; KeyInfo securityLevel=1 (TEE); secure hardware=true; AES-GCM wrap/unwrap PASS; missing-key fail-closed PASS; aliases cleaned; no production data touched",
-        "Issues #12 and #14 updated with device evidence; both remain open"
+        "Issues #12 and #14 updated with device evidence; both remain open",
+        "Aadhini-OS PR #3 latest head 7c42a767349b7655123b78fed25f8bff0deded46",
+        "Biometric lifecycle POC added: auth-bound ECDSA P-256 alias, invalidatedByBiometricEnrollment, BiometricPrompt use, invalidation exception reporting and delete control",
+        "CI runs 52666811892 (manifest/source head) and 52666828064 (README head) in progress"
       ]
     }
   ],
