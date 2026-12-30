@@ -203,3 +203,12 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 31-Dec-2026 — WRK-05C memory/storage evidence reconciliation
+
+Read the canonical mainline handoff, registry, WRK-05C/05A contracts, canonical WRK-05 baseline, WRK-06 security design and prior hash-bound source-conformance reports. Issue #7 remains OPEN. Gemini Pro's report is classified as BLOCKED by its own repository/filesystem access limitation; no Gemini implementation, branch, commit or tests are claimed.
+
+A GitHub-connected read-only reconciliation is recorded in `docs/coordination/WRK-05C_MEMORY_STORAGE_EVIDENCE_RECONCILIATION_2026-12-31.md`. The existing hash-identified Core v3 excerpt evidence shows basic shared memory CRUD but does not evidence conversation/vault scoping, mode partitions, 7-day expiry, promotion approval, cleanup preview/token/atomic confirmation or separate Intimacy vault. Encryption state remains UNKNOWN; prior DB/connection audit did not open the DB or establish encryption. Android/Termux disposable SQLCipher feasibility is not production Core/key-custody proof.
+
+**Disposition:** WRK-05C evidence reconciliation COMPLETE for currently available evidence; implementation remains OPEN. No DB/WAL/SHM, row, private memory, secret, key, service, port, device, APK or production source was accessed/changed; no tests or migration run. WRK-06 production security sign-off remains NOT GRANTED. Live integration/migration remains NO-GO. See the evidence report for the exact matrix and remaining gates.

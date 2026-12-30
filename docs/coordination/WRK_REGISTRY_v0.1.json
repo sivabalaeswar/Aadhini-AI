@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "project": "Aadhini OS",
-  "updated_on": "2026-12-30",
+  "updated_on": "2026-12-31",
   "registry_owner": "Aadhini Organizer (ChatGPT)",
   "source_of_truth": "GitHub main contains the master handoff, canonical repository/WRK registry, decision anchors and verified WRK evidence. Refresh live branches, commits, PRs, issues and CI before every task.",
   "repositories": [
@@ -302,7 +302,12 @@
           "id": "WRK-05C",
           "name": "Core-owned unified memory",
           "status": "DESIGN_DONE_IMPLEMENTATION_OPEN",
-          "issue": 7
+          "issue": 7,
+          "status_note": "Policy/target API design complete. 31-Dec evidence reconciliation complete for currently available hash-bound source excerpts; inspected Core path shows basic shared memory CRUD but not approved scopes/expiry/promotion/Intimacy isolation/cleanup. Encryption and production Core key custody remain unverified. Implementation, WRK-06 gates and tests remain open; live integration NO-GO.",
+          "evidence": [
+            "docs/coordination/WRK-05C_MEMORY_STORAGE_EVIDENCE_RECONCILIATION_2026-12-31.md",
+            "Issue #7 remains OPEN; Gemini Pro report blocked by environment access limitation, no implementation/test evidence claimed."
+          ]
         },
         {
           "id": "WRK-05D",
