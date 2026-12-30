@@ -63,10 +63,10 @@ Do not merge repos merely because names overlap. Preserve each repository's hist
 ### WRK-02 — Aadhini-OS mapping
 - Mapping deliverable is complete on Aadhini-OS `develop`, commit `7082305735cc64c8500b46df2ae5bca70f1f6295`.
 - Report: [WRK-02 UI / Native / Gateway / Core map](https://github.com/sivabalaeswar/Aadhini-OS/blob/develop/docs/coordination/WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md).
-- Latest CI run for that commit: [Run 52574782757](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757) succeeded.
+- Latest CI run for the mapping-report commit: [Run 52574782757](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757) succeeded. A subsequent documentation reconciliation changed `README.md`, `docs/ARCHITECTURE.md` and `docs/STATUS.md`, advancing `develop` to `eb1209bf3a620d07d74eb929eb3cc9eca0af2b66`; its CI runs 52657443946 / 52657416103 / 52657394573 were in progress at the time of this update. Refresh their final state before claiming success.
 - This does **not** mean live Core integration is complete. Inspected `MainActivity.kt` still hosts WebView/HTML and exposes a narrow local native bridge; most feature screens remain demo/in-memory and there is no verified native GatewayClient.
-- The one commit after the owner-reported installed APK Run #40 (`d6e7912...`) only added the mapping report. There is no evidence here that the later artifact was installed on the phone.
-- Aadhini-OS Issue #1 was open and its description still stated the earlier mapping/approval gate. It must be updated to match the completed mapping report, then closed as mapping-only complete.
+- Since owner-reported installed APK Run #40 (`d6e7912...`), `develop` gained the mapping report and a documentation-only status/architecture/README reconciliation. There is no evidence here that any later artifact was installed on the phone.
+- Aadhini-OS Issue #1 was updated and closed on 2026-12-30 as complete for the WRK-02 mapping deliverable only: https://github.com/sivabalaeswar/Aadhini-OS/issues/1. Runtime integration remains open under WRK-05/WRK-06.
 
 ### WRK-03 — Architecture decision references
 - Earlier registry notes marked the decision phase DONE and referenced `WRK-03_Architecture_Decision_Register_v1.0.md`; that exact path was not found in the organizer branch tree.
