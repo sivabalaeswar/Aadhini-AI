@@ -3,7 +3,7 @@
 **Document:** Organizer Charter and Operating Protocol  
 **Version:** 0.1 (continuity refresh)  
 **Snapshot date:** 30 December 2026  
-**Status:** Existing coordination baseline; consult CURRENT_STATUS.md and WRK_REGISTRY_v0.1.json for live state  
+**Status:** Coordination baseline merged to main via PR #1 on 30 December 2026; consult CURRENT_STATUS.md and WRK_REGISTRY_v0.1.json for live state  
 **Repository:** `sivabalaeswar/Aadhini-AI`  
 **Branch:** `coordination/wrk-00-organizer`  
 **Base:** `main`
@@ -75,7 +75,7 @@ The live status is maintained in `docs/coordination/WRK_REGISTRY_v0.1.json` and 
 
 | WRK | Current scope/status | Evidence / next gate |
 |---|---|---|
-| **WRK-00** | IN_PROGRESS — Organizer and continuity | Existing charter, registry, task/evidence templates and handoff live on `coordination/wrk-00-organizer`; PR #1 is the existing coordination PR. External AI dispatch is not connected. |
+| **WRK-00** | IN_PROGRESS — Organizer and continuity | Existing charter, registry, task/evidence templates and handoff were developed on `coordination/wrk-00-organizer` and merged to `main` via PR #1 (merge `77e49027b3881de70f474a501ff1a709462f2178`). External AI dispatch is not connected. |
 | **WRK-02** | DONE — Aadhini-OS mapping deliverable | Report committed on Aadhini-OS `develop` at `7082305735cc64c8500b46df2ae5bca70f1f6295`. Live app-to-Core integration remains pending. |
 | **WRK-03** | REVIEW — Decision source reconciliation | Broad decision archive exists on `wrk-05a-contract-reconciliation`; the previously referenced WRK-03 register filename was not found in the organizer branch tree. |
 | **WRK-04** | IN_PROGRESS — Gateway G1 complete; G2 pending | Actions run 51651595490 succeeded for G1 mocked tests. Fresh read-only Termux runtime evidence is still required. |
