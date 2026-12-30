@@ -60,7 +60,7 @@ Tests use generated ephemeral test-only P-256 key pairs and a temporary disposab
 - No production key custody. SQLite is deliberately disposable plaintext here; client public-key registry, pairing state and replay ledger must be placed behind the approved encrypted storage/key-custody design.
 - No exact-once side-effect guarantee. The unique request claim ensures one accepted claim per request ID in this ledger. Exactly-once behaviour across a capability side effect and a process crash requires idempotency and the business mutation to share a durable transaction/outbox boundary in Core.
 - Origin is not yet selected. The real WebView/native request path must be inspected and the exact allowed Origin(s) pinned before enabling browser/WebView access. Tests use a placeholder origin only.
-- Python dependency not device-verified. cryptography==46.0.4 is pinned for reproducible CI; installation/operation under the actual Termux Python build has not been validated.
+- Python dependency verification: the Termux ARM64 device (Python 3.13.13 / OpenSSL 3.6.3) ran the full POC unittest suite using the installed native `python-cryptography` 48.0.1 package: 23/23 tests PASS (owner-reported physical-device run, 30-Dec-2026). CI remains pinned to `cryptography==46.0.4` for reproducibility. This confirms the suite's tested compatibility with the Termux 48.0.1 runtime; it does not change the CI pin or prove live IPC integration.
 - No concurrency, lock-screen, reinstall or key-loss physical-device test. Those remain distinct gates.
 
 No live service was started; no port, Core/Gateway source, APK, key, database or personal memory was changed.
