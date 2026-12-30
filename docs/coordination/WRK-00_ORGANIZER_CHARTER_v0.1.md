@@ -1,9 +1,9 @@
 # WRK-00 — Aadhini Multi-AI Organizer & Orchestration Framework
 
 **Document:** Organizer Charter and Operating Protocol  
-**Version:** 0.1  
-**Snapshot date:** 28 December 2026  
-**Status:** Initial coordination baseline committed; draft PR #1 open  
+**Version:** 0.1 (continuity refresh)  
+**Snapshot date:** 30 December 2026  
+**Status:** Existing coordination baseline; consult CURRENT_STATUS.md and WRK_REGISTRY_v0.1.json for live state  
 **Repository:** `sivabalaeswar/Aadhini-AI`  
 **Branch:** `coordination/wrk-00-organizer`  
 **Base:** `main`
@@ -29,14 +29,22 @@ No specialist AI may silently override a confirmed architecture decision. Disagr
 
 ## 3. Repository boundaries
 
+The machine-readable inventory and current WRK status are maintained in `docs/coordination/WRK_REGISTRY_v0.1.json`. This table records boundaries; it does not authorise code copying, merging or deletion.
+
 | Repository | Responsibility | Coordination rule |
 |---|---|---|
-| `Aadhini-OS` | Android master application and UI/Agents | Preserve frozen UI and existing product boundaries. Do not use it as a substitute for Core. |
-| `Aadhini-AI` | Aadhini AI platform, Gateway/Core engineering and technical documentation | Current WRK-00 coordination documents are staged here under `docs/coordination/`. |
-| `Newavatar` | Separate NiRa companion application repository | Treat as a separate client consuming shared Core services; do not merge it into Aadhini-OS. |
-| Other adapters/subsystems | For example BIK-E | Keep behind documented contracts and separate ownership. |
+| `Aadhini-AI` | Platform architecture, Gateway/Core engineering, contracts, security and WRK coordination | Central home for the registry and first-read handoff. Not every prototype branch is production. |
+| `Aadhini-OS` | Master Android app and modular Agents | Active branch is currently `develop`; inspect actual source rather than assuming architecture docs describe current runtime. |
+| `Newavatar` | Separate NiRa companion / 3D avatar Android prototype | Separate app, not a module to merge into Aadhini-OS. Resolve WebView/cleartext/secret-handling blockers before live integration. |
+| `NiRa-Android` | Earlier Freya/voice Android prototype | Preserve as legacy/reference; do not silently replace Newavatar or merge code. |
+| `AaNira` | Private AmitAI-derived client and feature/bridge reference | Preserve; check upstream licensing and actual Core contract before code reuse. |
+| `NiRa-2.0` | Modular NiRa architecture and migration planning | Planning/foundation only; its candidate-shell proposal does not silently supersede the current separate companion decision. |
+| `Backup` | Git submodule index for selected legacy repositories | Submodule pointers are not a self-contained backup. |
+| `Niraworld` | Separate Unity interactive NiRa world concept | Planning-only subsystem; not the Android companion app. |
 
-Preserve the existing dependency direction: `aadhini-android → aadhini-platform → aadhini-core`. Inspect the latest repository state before relying on any older branch or handoff description.
+**Accepted product boundary:** Aadhini-OS and NiRa are separate Android apps sharing one authenticated Aadhini Gateway/Core, identity, permission policy and canonical Universal Memory. Do not create competing brains or per-app canonical memory databases.
+
+Preserve existing Core/platform/adapter boundaries. Before any change, refresh the active branch and commit and inspect actual code. A stale README, checkpoint or prototype does not override verified source state.
 
 ## 4. AI/tool capability and assignment matrix
 
@@ -61,28 +69,20 @@ Gemini Pro and Google AI Studio may use related Google model technology; their a
 
 The Organizer may directly operate only tools and accounts actually connected in the current environment. For unconnected services, the user may bring the output into the Organizer, or the team may use a shared GitHub artifact/PR. Never claim automatic cross-chat orchestration unless a real integration has been configured and tested.
 
-## 5. Initial WRK allocation
+## 5. Current WRK allocation
 
-| WRK | Current scope/status | Primary implementation | Independent review | Coordinator |
-|---|---|---|---|---|
-| **WRK-00** | Multi-AI Organizer and orchestration framework; active | ChatGPT Organizer; GitHub documentation workflow | Gemini Pro reviews the framework; Copilot may assist with small templates | ChatGPT |
-| **WRK-03** | Architecture decision register; decision phase complete | No implementation assigned by this record | Existing decisions remain the governing contract | ChatGPT |
-| **WRK-04** | Gateway G1 audit; initial read-only audit complete. Baseline tests and current Core/Bridge contract verification remain pending | Codex when repository workspace is available; otherwise assign implementation only after inspecting the real local baseline | Gemini Pro; Copilot only for small test suggestions | ChatGPT |
-| **WRK-05** | Not formally scoped | Not assigned | Not assigned | ChatGPT |
-| **WRK-06** | Not formally scoped | Not assigned | Not assigned | ChatGPT |
+The live status is maintained in `docs/coordination/WRK_REGISTRY_v0.1.json` and the first-read `CURRENT_STATUS.md`. This section is a concise coordination snapshot dated 30 December 2026.
 
-WRK-05 and WRK-06 must not be treated as confirmed names or scopes merely because earlier planning discussed possible Core/Memory and Android/Security themes. Inspect project state, dependencies and existing work before defining them.
+| WRK | Current scope/status | Evidence / next gate |
+|---|---|---|
+| **WRK-00** | IN_PROGRESS — Organizer and continuity | Existing charter, registry, task/evidence templates and handoff live on `coordination/wrk-00-organizer`; PR #1 is the existing coordination PR. External AI dispatch is not connected. |
+| **WRK-02** | DONE — Aadhini-OS mapping deliverable | Report committed on Aadhini-OS `develop` at `7082305735cc64c8500b46df2ae5bca70f1f6295`. Live app-to-Core integration remains pending. |
+| **WRK-03** | REVIEW — Decision source reconciliation | Broad decision archive exists on `wrk-05a-contract-reconciliation`; the previously referenced WRK-03 register filename was not found in the organizer branch tree. |
+| **WRK-04** | IN_PROGRESS — Gateway G1 complete; G2 pending | Actions run 51651595490 succeeded for G1 mocked tests. Fresh read-only Termux runtime evidence is still required. |
+| **WRK-05** | IN_PROGRESS — Gateway/Core contract remediation | Parent issue #3 and children #5–#10 are open. Final contract docs exist on remediation branches but need source/evidence review and acceptance. |
+| **WRK-06** | IN_PROGRESS — Security/authentication/Android transport | Parent #12 and child #14 remain open; #13 is a source-only audit. Android Keystore native POC remains required; no production security sign-off. |
 
-### WRK-04 immediate next action
-
-Collect the already-requested read-only Termux baseline from `~/Aadhini-AI`:
-- current branch;
-- current HEAD commit;
-- working-tree status;
-- Python version;
-- Gateway unit-test output.
-
-Then inspect the current checked-out Core and Bridge routes/contracts. Do not start source modifications until the actual baseline and contract mismatch are understood. Do not ask the user to repeat output already supplied.
+Do not mark work complete solely because a document or AI response says 'done'. Require the live issue/PR state, exact commit, validation output and device evidence applicable to the work package. Detailed dependencies and next actions belong in the registry and scoped reports rather than duplicate plans here.
 
 ## 6. Standard AI task-delegation packet
 
