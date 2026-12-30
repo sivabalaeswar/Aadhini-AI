@@ -1,0 +1,268 @@
+{
+  "schema_version": "0.1",
+  "project": "Aadhini OS",
+  "updated_on": "2026-12-30",
+  "registry_owner": "Aadhini Organizer (ChatGPT)",
+  "source_of_truth": "GitHub source branches, commits, pull requests, verified reports and test evidence. CURRENT_STATUS.md is the first-read handoff; this registry is the canonical repository and WRK index.",
+  "repositories": [
+    {
+      "name": "Aadhini-AI",
+      "full_name": "sivabalaeswar/Aadhini-AI",
+      "role": "Aadhini platform architecture, Gateway/Core engineering, contracts, security and central WRK coordination",
+      "default_branch": "main",
+      "coordination_branch": "coordination/wrk-00-organizer",
+      "classification": "active engineering and coordination"
+    },
+    {
+      "name": "Aadhini-OS",
+      "full_name": "sivabalaeswar/Aadhini-OS",
+      "role": "Master Android application and modular Agents",
+      "default_branch": "main",
+      "active_branch": "develop",
+      "current_head": "eb1209bf3a620d07d74eb929eb3cc9eca0af2b66",
+      "classification": "active master app",
+      "notes": "Actual inspected MainActivity still hosts a WebView/HTML app. Latest CI run 52574782757 succeeded; this does not prove a physical install of that artifact. User-reported last installed checkpoint remains Run #40 at d6e7912.",
+      "last_doc_reconciliation": "README.md, docs/ARCHITECTURE.md and docs/STATUS.md updated on develop; CI runs triggered and pending at snapshot.",
+      "latest_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946"
+    },
+    {
+      "name": "Newavatar",
+      "full_name": "sivabalaeswar/Newavatar",
+      "role": "Separate NiRa companion and 3D avatar Android prototype",
+      "default_branch": "main",
+      "classification": "active prototype; not production secure",
+      "notes": "Three.js/WebView avatar.glb prototype. Source audit found cleartext traffic, WebView debugging/mixed-content and localStorage/direct-provider-key risks. Remediate before live private Core integration or real secrets."
+    },
+    {
+      "name": "NiRa-Android",
+      "full_name": "sivabalaeswar/NiRa-Android",
+      "role": "Earlier NiRa Android prototype; Freya avatar and voice reference",
+      "default_branch": "main",
+      "classification": "legacy/reference; preserve",
+      "notes": "Contains Freya.glb and native speech/TTS bridge; not the chosen current companion source without a separate decision."
+    },
+    {
+      "name": "AaNira",
+      "full_name": "sivabalaeswar/AaNira",
+      "role": "Private AmitAI-derived Android client and feature/bridge reference",
+      "default_branch": "main",
+      "classification": "private prototype/reference; preserve",
+      "notes": "Core integration and physical Android validation remain pending. Verify upstream and third-party licensing before porting code."
+    },
+    {
+      "name": "NiRa-2.0",
+      "full_name": "sivabalaeswar/NiRa-2.0",
+      "role": "Modular NiRa architecture, migration plan and legacy inventory",
+      "default_branch": "main",
+      "classification": "planning/foundation; not current canonical Android client",
+      "notes": "README states no legacy source has been copied. Its Your Friend shell proposal is not a verified installed APK and does not silently supersede the current separate Newavatar companion decision."
+    },
+    {
+      "name": "Backup",
+      "full_name": "sivabalaeswar/Backup",
+      "role": "Git submodule index for selected legacy repositories",
+      "default_branch": "main",
+      "classification": "reference pointers only; not a self-contained backup",
+      "notes": "Verified .gitmodules contains submodule pointers for AaNira, Aadhini-AI and NiRa-Android. Not an independent full Git-object backup."
+    },
+    {
+      "name": "Niraworld",
+      "full_name": "sivabalaeswar/Niraworld",
+      "role": "Separate Unity-based interactive NiRa world concept",
+      "default_branch": "main",
+      "classification": "planning only; separate subsystem",
+      "notes": "PROJECT_MASTER_CHECKLIST says no Unity project or playable prototype exists yet. Do not confuse it with the Android companion app."
+    }
+  ],
+  "status_legend": [
+    "PROPOSED",
+    "SCOPING",
+    "READY",
+    "IN_PROGRESS",
+    "REVIEW",
+    "BLOCKED",
+    "INTEGRATION",
+    "DONE",
+    "DEFERRED"
+  ],
+  "work_packages": [
+    {
+      "id": "WRK-02",
+      "name": "Aadhini-OS UI to Native to Gateway/Core integration mapping",
+      "status": "DONE",
+      "status_note": "Mapping report complete; Aadhini-OS Issue #1 updated and closed on 2026-12-30 as completed for mapping/documentation only. Live authenticated app-to-Core integration remains pending.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-OS",
+      "branch": "develop",
+      "evidence": "docs/coordination/WRK-02_UI_NATIVE_GATEWAY_CORE_INTEGRATION_MAP.md; Actions run 52574782757 succeeded; original owner-installed APK checkpoint Run #40 / d6e7912660285d445d820faddcbcf67b9710e22a.",
+      "next_action": "Proceed only through WRK-05 contract and WRK-06 security gates for runtime integration.",
+      "issue": "https://github.com/sivabalaeswar/Aadhini-OS/issues/1"
+    },
+    {
+      "id": "WRK-00",
+      "name": "Aadhini Multi-AI Organizer & Orchestration Framework",
+      "status": "IN_PROGRESS",
+      "status_note": "Existing Organizer Charter, registry, task/evidence templates and read-only Termux diagnostic helper are the coordination baseline. PR #1 is the existing organizer PR. External AI automatic dispatch is not connected. The first-read handoff and registry are being reconciled in place; do not create duplicates.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "branch": "coordination/wrk-00-organizer",
+      "priority": "P0",
+      "sub_work": [
+        {
+          "id": "WRK-00.1",
+          "name": "AI capability matrix and tool allocation",
+          "status": "DONE",
+          "evidence": "WRK-00 Organizer Charter v0.1"
+        },
+        {
+          "id": "WRK-00.2",
+          "name": "Shared WRK registry and lifecycle",
+          "status": "DONE",
+          "evidence": "docs/coordination/WRK_REGISTRY_v0.1.json"
+        },
+        {
+          "id": "WRK-00.3",
+          "name": "AI task-delegation packet",
+          "status": "DONE",
+          "evidence": "docs/coordination/AI_TASK_PACKET_TEMPLATE_v0.1.md"
+        },
+        {
+          "id": "WRK-00.4",
+          "name": "Shared report and evidence format",
+          "status": "DONE",
+          "evidence": "docs/coordination/WORK_EVIDENCE_TEMPLATE_v0.1.md"
+        },
+        {
+          "id": "WRK-00.5",
+          "name": "Verification and acceptance gates",
+          "status": "READY",
+          "evidence": "G0-G6 verification gates defined in Organizer Charter; detailed evidence reconciliation added for WRK-04."
+        },
+        {
+          "id": "WRK-00.6",
+          "name": "GitHub coordination workflow",
+          "status": "IN_PROGRESS",
+          "evidence": "GitHub branch coordination/wrk-00-organizer; draft PR #1; issue #2 tracks WRK-04 G2; CURRENT_STATUS.md records latest checkpoint."
+        },
+        {
+          "id": "WRK-00.7",
+          "name": "Multi-WRK integration gate",
+          "status": "IN_PROGRESS",
+          "evidence": "Parallel ownership rules, G0-G6 gates and WRK-04 GO/NO-GO reconciliation documented; automation remains not implemented."
+        },
+        {
+          "id": "WRK-00.8",
+          "name": "New-chat recovery and checkpoints",
+          "status": "READY",
+          "evidence": "CURRENT_STATUS.md provides new-chat recovery checkpoint; periodic updates remain manual."
+        }
+      ],
+      "next_action": "Maintain CURRENT_STATUS.md and this registry after verified milestones; refresh live GitHub state before every new chat/task."
+    },
+    {
+      "id": "WRK-03",
+      "name": "Architecture Decision Register",
+      "status": "REVIEW",
+      "status_note": "Prior registry marked the decision phase DONE but referenced WRK-03_Architecture_Decision_Register_v1.0.md, which was not found in the organizer branch tree. A broader archive/DECISION_REGISTER.md exists on wrk-05a-contract-reconciliation; Aadhini-OS has its own ADRs. Reconcile exact D-01..D-04 references before architecture-changing work.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "evidence": "Aadhini-AI branch wrk-05a-contract-reconciliation: archive/DECISION_REGISTER.md; Aadhini-OS develop: docs/DECISIONS.md",
+      "decisions": [
+        "D-01 conversation mode: global default plus conversation override",
+        "D-02 unified Gateway Memory API; Core owns memory",
+        "D-03 Core owns tasks, schedules and approval policy",
+        "D-04 runtime Android permissions, Core approval authority, encrypted storage and metadata-only audit"
+      ],
+      "next_action": "Resolve the missing WRK-03 register link and record the verified decision source without rewriting approved decisions."
+    },
+    {
+      "id": "WRK-04",
+      "name": "Gateway G1 Evidence Reconciliation and G2 Device/Runtime Verification",
+      "status": "IN_PROGRESS",
+      "status_note": "G1 compile and mocked tests are verified on engineering/aadhini-gateway-v1 at c8180219c06ac41158e17f4b9d681e45fd4ec25d; Actions run 51651595490 succeeded. Fresh G2 Termux process/listener/checkout evidence is still missing. Read-only helper has been reviewed but not executed in this session.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "implementation_tool_preference": [
+        "Codex when repository workspace access is confirmed",
+        "GitHub-connected implementation workflow where available"
+      ],
+      "review_tools": [
+        "Gemini Pro",
+        "ChatGPT"
+      ],
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "branch_under_audit": "engineering/aadhini-gateway-v1",
+      "local_path": "~/Aadhini-AI",
+      "evidence": [
+        "archive/P2_GATEWAY_G0_BACKEND_DECISION_AND_CONTRACT_2026-12-24.md",
+        "archive/P2_GATEWAY_G1_IMPLEMENTATION_REPORT_2026-12-25.md",
+        "archive/P2_GATEWAY_G1_MOCKED_CONTRACT_TEST_REPORT_2026-12-25.md",
+        "GitHub Actions run 51651595490 (success)",
+        "docs/coordination/WRK-04_G1_G2_RECONCILIATION_v0.2.md",
+        "tools/diagnostics/wrk04_g2_readonly_audit.sh",
+        "GitHub issue #2"
+      ],
+      "next_action": "Run tools/diagnostics/wrk04_g2_readonly_audit.sh manually on Termux; review output and record G2 GO/NO-GO. Do not start/stop services or change ports.",
+      "current_engineering_branch": "engineering/aadhini-gateway-v1",
+      "current_engineering_head": "c8180219c06ac41158e17f4b9d681e45fd4ec25d",
+      "github_issue": "https://github.com/sivabalaeswar/Aadhini-AI/issues/2",
+      "github_actions_run": "https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/51651595490",
+      "blockers": [
+        "Fresh Termux runtime/listener/port ownership has not yet been verified on the device.",
+        "Historical audit reported 8765 shared by NiRa Core and Bridge; 8768 Gateway availability is unknown. Do not start services until ownership is freshly verified."
+      ]
+    },
+    {
+      "id": "WRK-05",
+      "name": "Gateway/Core contract remediation and reliability",
+      "status": "IN_PROGRESS",
+      "status_note": "Parent issue #3 and child workstreams #5–#10 (WRK-05A–F) are open. Contract/final reports exist on coordination/wrk-05-contract-remediation and related branches; they are not integrated runtime behavior until code, tests, review and issue state agree.",
+      "next_action": "Refresh child branch heads and review final contract freeze against current Gateway/Core source; integrate only after contract, issue and test evidence agree.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "branch": "coordination/wrk-05-contract-remediation"
+    },
+    {
+      "id": "WRK-06",
+      "name": "Security, authentication and Android transport hardening",
+      "status": "IN_PROGRESS",
+      "status_note": "Parent issue #12 is open. WRK-06A issue #13 is closed as a source-only audit; WRK-06B issue #14 remains open. The 2026-12-28 security checkpoint explicitly says security work is NOT complete and there is no production security sign-off.",
+      "next_action": "Resume at P0: Android Keystore native POC inside a disposable Kotlin test APK on Motorola Edge 60 Pro; then validate Android SQLCipher, cross-runtime format and secure IPC. Never open or migrate live DBs.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "branch": "coordination/wrk-06b-feasibility-results"
+    }
+  ],
+  "rules": {
+    "one_active_writer_per_file": true,
+    "each_implementation_agent_uses_isolated_branch_or_worktree": true,
+    "reviewers_do_not_edit_the_same_active_files": true,
+    "no_completion_without_test_evidence": true,
+    "no_merge_without_integration_and_regression_checks": true,
+    "no_unconnected_ai_session_is_assumed_accessible": true,
+    "no_secrets_in_registry_or_reports": true,
+    "no_new_repository_without_explicit_owner_decision": true,
+    "preserve_legacy_repository_history": true,
+    "no_duplicate_master_handoff_or_registry": true,
+    "refresh_live_github_state_before_work": true,
+    "distinguish_ci_success_from_physical_device_acceptance": true,
+    "distinguish_documentation_done_from_runtime_integration_done": true
+  },
+  "coordination_checkpoint": "docs/coordination/CURRENT_STATUS.md",
+  "coordination_pr": "https://github.com/sivabalaeswar/Aadhini-AI/pull/1",
+  "repository_policy": {
+    "no_new_repositories_without_owner_decision": true,
+    "preserve_existing_repositories_and_history": true,
+    "do_not_merge_legacy_projects_by_name_or_similarity": true,
+    "one_active_writer_per_file": true,
+    "refresh_branch_commit_issue_pr_and_ci_state_before_each_task": true,
+    "distinguish_documentation_completion_from_runtime_and_device_validation": true,
+    "never_commit_secrets_private_memory_or_database_contents": true
+  },
+  "product_architecture": {
+    "master_application": "Aadhini-OS Android master app with modular Agents",
+    "companion_application": "NiRa standalone Android companion app with its own realtime 3D avatar experience",
+    "shared_services": "Both apps use one authenticated Aadhini Gateway/Core, identity, permission/policy authority and canonical Universal Memory",
+    "architecture_constraint": "Separate apps; not separate competing AI brains or canonical memory databases. Continue existing Aadhini Core + Termux + SQLite direction; inspect actual implementation before changes.",
+    "avatar_boundary": "NiRa owns its standalone avatar experience. Aadhini-OS may offer a lightweight entry point/integration; it is not required to host the only avatar runtime."
+  }
+}
