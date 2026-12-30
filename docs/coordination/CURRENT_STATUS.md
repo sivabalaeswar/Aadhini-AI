@@ -86,7 +86,11 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 - Termux native SQLCipher/ctypes disposable DB POC is limited evidence only, not Android Keystore proof or production sign-off.
 - P0 implementation started: separate disposable Keystore POC app in Aadhini-OS PR #3 (`https://github.com/sivabalaeswar/Aadhini-OS/pull/3`), branch `security/wrk-06-android-keystore-poc`, package `ai.aadhini.wrk06poc`.
 - It contains ECDSA P-256 sign/verify, private-key non-exportability/public-key export checks, KeyInfo security-level reporting, AES-256-GCM in-memory dummy DB-key wrap/unwrap, missing-key fail-closed and test-alias cleanup. No network permission, production app or DB access.
-- Initial CI SDK setup failures were fixed. A subsequent Kotlin compile failed on a `ByteArray` helper expression, which was corrected in commit `89f0d232b42efc5149d7049443b174987be72324`. Latest build run [52663134094](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094) was queued at the last check. No APK artifact or device execution is verified yet.
+- Initial CI SDK setup failures were fixed. A subsequent Kotlin compile failed on a `ByteArray` helper expression, corrected in commit `89f0d232b42efc5149d7049443b174987be72324`.
+- **Build PASS:** [Actions run 52663134094](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094) completed successfully for that commit.
+- Uploaded artifact: `wrk06-keystore-poc-debug` contains `app-debug.apk` (860,276 bytes; retention through 13 January 2027). The ZIP was downloaded and its contents verified; a convenience APK copy is available in this conversation.
+- Aadhini-OS PR #3 remains draft/open. Physical Motorola Edge 60 Pro execution has not yet run; no KeyInfo/hardware level or real signing result is claimed until that report is returned.
+- The first POC does not force a permanent key-invalidation event; that remains a separate device lifecycle test.
 - Updated WRK-06B Issue #14 with the implementation/CI progress. Physical Motorola Edge 60 Pro execution remains the next acceptance gate.
 
 ## 5. Source-conformance findings governing implementation
