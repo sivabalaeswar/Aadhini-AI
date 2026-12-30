@@ -177,9 +177,9 @@ Use the canonical WRK-05 error envelope; all errors include a correlation ID. Re
 
 ## 11.1 Current authenticated IPC topology gate — 30 December 2026
 
-The latest read-only topology review is recorded in [WRK-06_IPC_TOPOLOGY_GATE_2026-12-30.md](WRK-06_IPC_TOPOLOGY_GATE_2026-12-30.md). The result is **BLOCKED**: the retained Termux Core/Bridge device and listener evidence is from 28 December; exact current Termux host identity and whether it is the same physical device as the intended Android client are not established. Aadhini-OS develop has no verified authenticated GatewayClient, and the inspected Gateway G1 source is localhost-only and not proven deployed.
+The owner has confirmed that Termux is installed only on the Motorola Edge 60 Pro phone currently used for this conversation. Same-device topology is therefore confirmed and loopback-only is the candidate transport; cross-device LAN is not required for this setup. The latest read-only review still found no verified authenticated GatewayClient in Aadhini-OS develop, and the inspected Gateway G1 source is localhost-only but not proven deployed.
 
-Do not select loopback or cross-device transport by assumption. Do not expose a LAN listener, change ports, start services, or implement IPC until fresh read-only source hashes, device identity, worktree branch/HEAD and listener ownership are captured on the actual Termux/Core host. This topology gate does not invalidate the separate disposable SQLCipher feasibility PASS results.
+Implementation remains **BLOCKED pending fresh on-device evidence**: capture current Core/Gateway source hashes, worktree branch/HEAD, Android build/version and listener ownership on the Edge 60 Pro. Do not expose a LAN listener, change ports or start services. This update does not invalidate the separate disposable SQLCipher feasibility PASS results.
 
 ## 11. Non-authorization and next gate
 
