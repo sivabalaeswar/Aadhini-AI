@@ -57,4 +57,9 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 ## Latest source/test checkpoint — 30-Dec-2026
 
-PR #4 head is now `6ece4167348a519022396e74682c9a88970fca6c`. The Android source registers the origin-scoped WebMessageListener before loading the first document. The instrumentation test checks the appassets origin, bridge object, local Lucide runtime/icons, generated CSS/JS assets, absence of external CDN URLs, CSP presence and rejection of a remote fetch. The workflow file on the PR branch now targets `develop` pull requests and includes an API 35 emulator test step, but the base `develop` workflow still has the old `main`-only PR trigger. Latest commit workflow lookup returned no runs and combined status returned no statuses. CI and physical device results are NOT VERIFIED.
+PR #4 head is now `80f01e3868f11a8fe0b18b915c732b0a4f391d68`. The Android source registers the origin-scoped WebMessageListener before loading the first document. The instrumentation test checks the appassets origin, bridge object, local Lucide runtime/icons, generated CSS/JS assets, absence of external CDN URLs, CSP presence and rejection of a remote fetch. The workflow file on the PR branch now targets `develop` pull requests and includes an API 35 emulator test step, but the base `develop` workflow still has the old `main`-only PR trigger. Latest commit workflow lookup returned no runs and combined status returned no statuses. CI and physical device results are NOT VERIFIED.
+
+
+## Final branch checkpoint refresh — 30-Dec-2026
+
+Aadhini-OS PR #4 latest head: `80f01e3868f11a8fe0b18b915c732b0a4f391d68`, OPEN/DRAFT, base `develop`. Added `THIRD_PARTY_NOTICES_WEBVIEW.md`. Current changed-file set includes local Tailwind/Lucide build tooling, CSP and request interception, instrumentation test source, and coordination documentation. Latest workflow run lookup and combined commit status both returned empty results. The base `develop` workflow still only triggers PRs targeting `main`, so the branch's revised workflow trigger cannot validate this PR before a base-workflow change. No CI or physical-device validation is claimed.
