@@ -175,6 +175,12 @@ Use the canonical WRK-05 error envelope; all errors include a correlation ID. Re
 - Android read timeout supports the 60-second Gateway deadline.
 - Mocked, local HTTP, fixture and physical-device evidence are reported as separate tiers.
 
+## 11.1 Current authenticated IPC topology gate — 30 December 2026
+
+The latest read-only topology review is recorded in [WRK-06_IPC_TOPOLOGY_GATE_2026-12-30.md](WRK-06_IPC_TOPOLOGY_GATE_2026-12-30.md). The result is **BLOCKED**: the retained Termux Core/Bridge device and listener evidence is from 28 December; exact current Termux host identity and whether it is the same physical device as the intended Android client are not established. Aadhini-OS develop has no verified authenticated GatewayClient, and the inspected Gateway G1 source is localhost-only and not proven deployed.
+
+Do not select loopback or cross-device transport by assumption. Do not expose a LAN listener, change ports, start services, or implement IPC until fresh read-only source hashes, device identity, worktree branch/HEAD and listener ownership are captured on the actual Termux/Core host. This topology gate does not invalidate the separate disposable SQLCipher feasibility PASS results.
+
 ## 11. Non-authorization and next gate
 
 This document is a security design baseline, not approval to change runtime code, databases, keys, ports, APK or production settings. WRK-05.1 source identity capture and read-only schema evidence come first. Then run an isolated feasibility proof for Android Keystore + SQLCipher with the actual selected Core runtime. Only after that should SEC-01–SEC-05 implementation branches be opened.
