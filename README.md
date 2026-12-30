@@ -1,37 +1,34 @@
 # Aadhini AI
 
-## Vision
+Aadhini AI is the shared intelligence platform behind the Aadhini OS ecosystem. This repository contains platform architecture, Gateway/Core engineering, API and memory contracts, security workstreams, and project coordination records.
 
-Aadhini is an AI Operating System designed to provide intelligent assistance through modular architecture, memory, reasoning, planning, automation, and enterprise-grade security.
+## Read this first
 
-## Mission
+- [Master Project State & New-Chat Handoff](docs/coordination/CURRENT_STATUS.md) — first-read recovery point for every new Aadhini / NiRa work session.
+- [Canonical Repository & WRK Registry](docs/coordination/WRK_REGISTRY_v0.1.json) — authoritative repo roles, workstream status, dependencies and next actions.
+- [Organizer Charter](docs/coordination/WRK-00_ORGANIZER_CHARTER_v0.1.md) — coordination authority, work ownership and verification rules.
 
-Build a scalable AI platform that combines intelligence, memory, decision-making, knowledge management, and automation into a single ecosystem.
+Do not create another master handoff, organizer repository or duplicate decision register. Refresh the live GitHub branches, commits, pull requests, issues and CI runs before continuing work.
 
-## Repository Structure
+## Product boundaries
 
-- docs/ - Project documentation
-- architecture/ - System architecture
-- database/ - Database design
-- api/ - API specifications
-- agents/ - AI agent definitions
-- backend/ - Backend services
-- frontend/ - Frontend applications
-- prompts/ - AI prompts
-- assets/ - Images and resources
-- examples/ - Sample implementations
+- **Aadhini-OS:** master Android app and modular Agents.
+- **NiRa:** independent Android companion app with its own 3D realtime avatar experience.
+- **Aadhini Core:** shared intelligence, canonical Universal Memory, identity, permission/policy authority, model routing, task/approval lifecycle and audit services.
+- **BIK-E:** separate subsystem/connector with bounded capabilities and safety contracts.
 
-## Development Principles
+Aadhini-OS and NiRa are separate clients of the same authenticated Gateway/Core. They must not become competing AI brains or own separate canonical memory stores.
 
-- Follow AMD documentation.
-- Maintain modular architecture.
-- Keep components loosely coupled.
-- Follow SOLID principles.
-- Write production-ready code.
-- Include documentation and tests.
+## Engineering principles
 
-## Current Status
+- Preserve existing architecture and repository history; recover before restart.
+- Models represent knowledge; engines transform knowledge; adapters translate.
+- Decision decides WHAT; execution decides HOW.
+- Core owns authoritative policy/data; Gateway adapts protocols and routes requests.
+- Human approval remains required for consequential actions.
+- Treat plans, source code, CI success, device tests and production readiness as separate evidence levels.
+- Never commit API keys, tokens, private memory, chat archives, database contents or other secrets.
 
-Phase 1 - AI Repository Foundation ✅
+## Current state
 
-Next Phase - Documentation Migration
+See [CURRENT_STATUS.md](docs/coordination/CURRENT_STATUS.md) and the [WRK registry](docs/coordination/WRK_REGISTRY_v0.1.json) for live status. The detailed WRK-05/WRK-06 security checkpoint remains in `docs/coordination/AADHINI_CHECKPOINT_2026-12-28.md` on its dedicated coordination branch. Do not assume a scoped checkpoint is the overall project handoff.
