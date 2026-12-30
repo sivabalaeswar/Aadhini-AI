@@ -359,6 +359,7 @@
         "local_tests": "23/23 PASS",
         "github_actions_run": "https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/52694995614",
         "github_actions_result": "SUCCESS",
+        "termux_dependency_device_check": "PASS — Termux ARM64 / Python 3.13.13 / OpenSSL 3.6.3; python-cryptography 48.0.1 imported and ec.SECP256R1 resolved on 2026-12-30; package/import check only, no live IPC integration",
         "scope": "isolated Python verifier + gateway-boundary helper; no live Core/Gateway or Android client integration"
       }
     }
