@@ -22,8 +22,14 @@
       "current_head": "eb1209bf3a620d07d74eb929eb3cc9eca0af2b66",
       "classification": "active master app",
       "notes": "Actual inspected MainActivity still hosts a WebView/HTML app. Latest CI run 52574782757 succeeded; this does not prove a physical install of that artifact. User-reported last installed checkpoint remains Run #40 at d6e7912.",
-      "last_doc_reconciliation": "README.md, docs/ARCHITECTURE.md and docs/STATUS.md updated on develop; CI runs triggered and pending at snapshot.",
-      "latest_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946"
+      "last_doc_reconciliation": "README.md, docs/ARCHITECTURE.md and docs/STATUS.md updated on develop; documentation-triggered CI runs are pending final state refresh.",
+      "latest_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946",
+      "latest_successful_ci_run": "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52574782757",
+      "latest_ci_runs_in_progress": [
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657443946",
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657416103",
+        "https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52657394573"
+      ]
     },
     {
       "name": "Newavatar",
@@ -248,7 +254,14 @@
     "distinguish_documentation_done_from_runtime_integration_done": true
   },
   "coordination_checkpoint": "docs/coordination/CURRENT_STATUS.md",
-  "coordination_pr": "https://github.com/sivabalaeswar/Aadhini-AI/pull/1",
+  "coordination_pr": {
+    "url": "https://github.com/sivabalaeswar/Aadhini-AI/pull/1",
+    "state": "MERGED",
+    "merged_on": "2026-12-30",
+    "merge_commit": "77e49027b3881de70f474a501ff1a709462f2178",
+    "historical_work_branch": "coordination/wrk-00-organizer",
+    "canonical_docs_branch": "main"
+  },
   "repository_policy": {
     "no_new_repositories_without_owner_decision": true,
     "preserve_existing_repositories_and_history": true,
@@ -264,5 +277,6 @@
     "shared_services": "Both apps use one authenticated Aadhini Gateway/Core, identity, permission/policy authority and canonical Universal Memory",
     "architecture_constraint": "Separate apps; not separate competing AI brains or canonical memory databases. Continue existing Aadhini Core + Termux + SQLite direction; inspect actual implementation before changes.",
     "avatar_boundary": "NiRa owns its standalone avatar experience. Aadhini-OS may offer a lightweight entry point/integration; it is not required to host the only avatar runtime."
-  }
+  },
+  "coordination_branch": "coordination/wrk-00-organizer"
 }
