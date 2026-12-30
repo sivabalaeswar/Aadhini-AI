@@ -328,19 +328,18 @@
       "id": "WRK-06",
       "name": "Security, authentication and Android transport hardening",
       "status": "IN_PROGRESS",
-      "status_note": "Security/transport design and WRK-06A source audit are complete. Parent #12 and WRK-06B #14 remain open. Termux native SQLCipher/ctypes disposable DB POC is limited evidence only. Separate Android Keystore POC app built successfully: Aadhini-OS PR #3, branch security/wrk-06-android-keystore-poc, package ai.aadhini.wrk06poc. GitHub Actions run 52663134094 completed successfully and uploaded artifact wrk06-keystore-poc-debug (ZIP contains app-debug.apk, 860,276 bytes). The artifact was downloaded and ZIP contents verified. It has NOT yet been installed/run on Motorola Edge 60 Pro. No production security sign-off.",
-      "next_action": "Run the separate disposable POC APK on Motorola Edge 60 Pro and return the full on-screen report. Review actual KeyInfo level, ECDSA sign/verify, AES wrap/unwrap, missing-key fail-closed and alias cleanup. Then separately test key invalidation/lifecycle and select Android SQLCipher/cross-runtime/IPC plan. Never open or migrate live DBs.",
+      "status_note": "WRK-06B first Android Keystore feasibility/device proof is PASS on Motorola Edge 60 Pro (Android 17/API 37). Observed ECDSA P-256 generation/sign/verify PASS; private key non-exportable PASS; public key exportable PASS; KeyInfo securityLevel=1 (TRUSTED_ENVIRONMENT/TEE, not StrongBox) and isInsideSecureHardware=true; AES-256-GCM dummy-key wrap/unwrap PASS; missing-key fail-closed PASS; aliases cleaned; no production data touched. Actual key invalidation/reinstall/lock-screen/biometric lifecycle was NOT triggered. Android SQLCipher, cross-runtime compatibility and authenticated IPC remain unproven. Issues #12/#14 remain open; no production security sign-off.",
+      "next_action": "Extend the disposable POC with a separate biometric/device-credential-bound key invalidation and lifecycle test, using only POC aliases and explicit user-visible device authentication; then verify Android SQLCipher support in a disposable app and prove the chosen SQLCipher DB can be opened cross-runtime by Termux/Core without touching live DBs. Keep WRK-06 open until authenticated IPC and all security acceptance criteria are evidenced.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
       "branch": "main (design); coordination/wrk-06b-feasibility-results (feasibility evidence)",
       "evidence": [
         "docs/coordination/WRK-06_SECURITY_TRANSPORT_DESIGN_v0.1.md",
         "docs/coordination/WRK-06B_KEYSTORE_SQLCIPHER_POC_STATUS_2026-12-28.md",
-        "Issues #12 open; #13 closed; #14 open",
         "Aadhini-OS PR #3 https://github.com/sivabalaeswar/Aadhini-OS/pull/3",
-        "Aadhini-OS branch security/wrk-06-android-keystore-poc @ 89f0d232b42efc5149d7049443b174987be72324",
-        "CI run 52663134094 success: https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52663134094",
-        "Artifact wrk06-keystore-poc-debug, app-debug.apk size 860276 bytes; retention expires 2027-01-13"
+        "CI run 52663134094 PASS; artifact wrk06-keystore-poc-debug",
+        "Owner-supplied Motorola Edge 60 Pro Android 17/API 37 report: ECDSA P-256 PASS; private non-exportable PASS; KeyInfo securityLevel=1 (TEE); secure hardware=true; AES-GCM wrap/unwrap PASS; missing-key fail-closed PASS; aliases cleaned; no production data touched",
+        "Issues #12 and #14 updated with device evidence; both remain open"
       ]
     }
   ],
