@@ -172,3 +172,10 @@ Read-only Aadhini-OS `develop` source review at `c67c1e4bad7ab4983d170c826421a74
 **Disposition:** source mapping is complete, but no actual Gateway request exists from which to verify runtime Origin/Host. Do not assume the Python POC's appassets Origin is the current app Origin. Do not add privileged IPC to the current file-origin WebView or enable global cleartext. Next gate is an isolated WebViewAssetLoader/appassets-origin hardening prototype, with strict navigation/bridge/resource allowlists and a disposable endpoint to measure actual Origin/Host and negative cases; only then decide loopback TLS/pinning and implement the authenticated native client. Full evidence: `docs/coordination/WRK-06_ANDROID_WEBVIEW_REQUEST_PATH_AUDIT_2026-12-30.md`.
 
 No device, Termux process, live service, port, production DB, key, secret or APK was touched. Production security sign-off remains NOT GRANTED.
+
+
+## 30-Dec-2026 — WebViewAssetLoader hardening prototype started
+
+An isolated Aadhini-OS branch `security/wrk06-webview-assetloader-hardening` and draft [PR #4](https://github.com/sivabalaeswar/Aadhini-OS/pull/4) add AndroidX WebKit 1.14.0, move local HTML loading to the `https://appassets.androidplatform.net/assets/` origin using `WebViewAssetLoader`, disable file/content access, and restrict top-level in-WebView navigation to the exact appassets host. External HTTPS top-level links require a user gesture and open outside the WebView. Global `usesCleartextTraffic=false` is unchanged.
+
+**Not a security sign-off:** remote Tailwind/Google Fonts/Lucide resources remain; the legacy `addJavascriptInterface` is therefore not approved for privileged IPC. No strict resource CSP, origin-scoped message bridge, actual runtime Origin/Host capture, disposable endpoint, negative test matrix, TLS/pinning, Gateway client or Core/Gateway integration is complete. CI lookup immediately after PR creation returned no runs; build status is pending/unverified. No physical-device validation was performed. Full evidence: `docs/coordination/WRK-06_WEBVIEW_ASSETLOADER_HARDENING_CHECKPOINT_2026-12-30.md`. WRK-06 remains IN_PROGRESS; production security sign-off NOT GRANTED.
