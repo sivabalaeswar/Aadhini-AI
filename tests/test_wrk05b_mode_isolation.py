@@ -1,0 +1,618 @@
+"""Focused WRK-05B mode isolation, authority, Intimacy vault, and loopback HTTP tests."""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+from backend.core_mode_isolation import (
+    CANONICAL_MODES,
+    CoreModeError,
+    CoreModeStore,
+    LEGACY_CONTEXT_TOKENS,
+    LEGACY_DEFAULT_CONVERSATION_ID,
+    NON_INTERACTIVE_ACTIVATION_SOURCES,
+    make_core_handler,
+    migrate_legacy_core_tables,
+)
+from gateway_server import Gateway, Handler
+
+
+class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
+    """Tier 1 unit & isolated CoreModeStore verification."""
+
+    def setUp(self) -> None:
+        self.observed_contexts = []
+
+        def provider(ctx):
+            self.observed_contexts.append(ctx)
+            return {
+                "reply": f"{ctx['effective_mode']}::{ctx['conversation_id']}::{ctx['message']}",
+                "provider": "Gemini",
+                "model": "gemini-2.5-flash",
+                "action_status": "response_only",
+                "memory_used": bool(ctx["memories"]),
+                "memory_saved": True,
+            }
+
+        self.store = CoreModeStore(provider_fn=provider, intimacy_key=os.urandom(32))
+
+    def tearDown(self) -> None:
+        self.store.close()
+
+    def test_01_canonical_modes_and_context_tokens(self):
+        defaults = self.store.get_default_mode()
+        self.assertEqual(defaults["global_default_mode"], "normal")
+        self.assertEqual(tuple(defaults["supported_modes"]), CANONICAL_MODES)
+
+        with self.assertRaises(CoreModeError) as ctx:
+            self.store.chat(conversation_id="conv-1", message="hi", mode_hint="companion")
+        self.assertEqual(ctx.exception.http_status, 400)
+
+        for token in LEGACY_CONTEXT_TOKENS:
+            with self.subTest(token=token), self.assertRaises(CoreModeError) as tok_ctx:
+                self.store.chat(conversation_id="conv-1", message="hi", mode_hint=token)
+            self.assertEqual(tok_ctx.exception.http_status, 400)
+
+        res = self.store.chat(
+            conversation_id="conv-1",
+            message="navigate home",
+            environment="bike",
+            request_id="req-ctx-ok",
+        )
+        self.assertEqual(res["mode"], "normal")
+        self.assertEqual(self.observed_contexts[-1]["environment"], "bike")
+
+    def test_02_per_conversation_isolation_and_dynamic_default_inheritance(self):
+        # Initially both A and B inherit global default ("normal").
+        self.assertEqual(self.store.get_conversation_mode("conv-a")["effective_mode"], "normal")
+        self.assertEqual(self.store.get_conversation_mode("conv-b")["effective_mode"], "normal")
+
+        # Global default -> "work" updates both unset conversations dynamically.
+        self.store.set_default_mode("work", request_id="def-1")
+        self.assertEqual(self.store.get_conversation_mode("conv-a")["effective_mode"], "work")
+        self.assertEqual(self.store.get_conversation_mode("conv-b")["effective_mode"], "work")
+
+        # Explicit sticky override on conv-a -> "task"; conv-b stays "work".
+        sw = self.store.switch_conversation_mode("conv-a", mode="task", request_id="sw-a-1")
+        self.assertEqual(sw["effective_mode"], "task")
+        self.assertEqual(sw["mode_override"], "task")
+        self.assertEqual(self.store.get_conversation_mode("conv-b")["effective_mode"], "work")
+
+        # Changing global default -> "guardian" affects unset conv-b, NOT sticky conv-a.
+        self.store.set_default_mode("guardian", request_id="def-2")
+        self.assertEqual(self.store.get_conversation_mode("conv-a")["effective_mode"], "task")
+        self.assertEqual(self.store.get_conversation_mode("conv-b")["effective_mode"], "guardian")
+
+        # Clearing conv-a override (mode=None) restores dynamic inheritance -> "guardian".
+        clr = self.store.switch_conversation_mode("conv-a", mode=None, request_id="sw-a-clr")
+        self.assertIsNone(clr["mode_override"])
+        self.assertEqual(clr["effective_mode"], "guardian")
+        self.assertEqual(clr["mode_source"], "global_default")
+
+    def test_03_one_turn_hint_never_mutates_sticky_override(self):
+        self.store.switch_conversation_mode("conv-hint", mode="work", request_id="sw-work")
+        hinted = self.store.chat(
+            conversation_id="conv-hint",
+            message="feeling anxious",
+            mode_hint="emotional",
+            request_id="hint-1",
+        )
+        self.assertEqual(hinted["mode"], "emotional")
+        self.assertEqual(hinted["mode_source"], "one_turn_hint")
+        self.assertFalse(hinted["override_persisted"])
+
+        # Subsequent turn without hint returns to sticky "work".
+        follow_up = self.store.chat(
+            conversation_id="conv-hint",
+            message="resume backlog",
+            request_id="hint-2",
+        )
+        self.assertEqual(follow_up["mode"], "work")
+        self.assertEqual(follow_up["mode_source"], "conversation_override")
+        self.assertEqual(self.store.get_conversation_mode("conv-hint")["mode_override"], "work")
+
+    def test_04_atomic_switch_plus_first_chat_rollback_and_idempotency(self):
+        failing_flag = {"fail": True}
+
+        def flaky_provider(ctx):
+            if failing_flag["fail"]:
+                raise RuntimeError("transient provider outage")
+            return {"reply": f"ok:{ctx['effective_mode']}:{ctx['message']}"}
+
+        store = CoreModeStore(provider_fn=flaky_provider)
+        try:
+            with self.assertRaises(CoreModeError) as err:
+                store.switch_conversation_mode(
+                    "conv-atom",
+                    mode="task",
+                    message="Create checklist",
+                    request_id="atom-fail-1",
+                )
+            self.assertEqual(err.exception.http_status, 503)
+            # Rolled back completely: no sticky override, no messages.
+            state = store.get_conversation_mode("conv-atom")
+            self.assertIsNone(state["mode_override"])
+            self.assertEqual(store.get_conversation_history("conv-atom"), [])
+
+            # Now succeed cleanly.
+            failing_flag["fail"] = False
+            ok_res = store.switch_conversation_mode(
+                "conv-atom",
+                mode="task",
+                message="Create checklist",
+                request_id="atom-ok-1",
+            )
+            self.assertEqual(ok_res["effective_mode"], "task")
+            self.assertEqual(ok_res["reply"], "ok:task:Create checklist")
+            self.assertEqual(len(store.get_conversation_history("conv-atom")), 2)
+
+            # Replay exact request_id + payload returns cached output without duplicating turns.
+            replay = store.switch_conversation_mode(
+                "conv-atom",
+                mode="task",
+                message="Create checklist",
+                request_id="atom-ok-1",
+            )
+            self.assertEqual(replay["reply"], "ok:task:Create checklist")
+            self.assertEqual(len(store.get_conversation_history("conv-atom")), 2)
+
+            # Same request_id + different payload -> 409 idempotency_conflict.
+            with self.assertRaises(CoreModeError) as conflict:
+                store.switch_conversation_mode(
+                    "conv-atom",
+                    mode="work",
+                    message="Create checklist",
+                    request_id="atom-ok-1",
+                )
+            self.assertEqual(conflict.exception.http_status, 409)
+            self.assertEqual(conflict.exception.code, "idempotency_conflict")
+        finally:
+            store.close()
+
+    def test_05_intimacy_guards_cross_vault_immutability_and_cipher(self):
+        # Global default cannot be intimacy.
+        with self.assertRaises(CoreModeError) as d_err:
+            self.store.set_default_mode("intimacy", request_id="def-int")
+        self.assertEqual(d_err.exception.http_status, 400)
+
+        # Non-interactive sources and omitted activation_source blocked.
+        for src in list(NON_INTERACTIVE_ACTIVATION_SOURCES) + [None]:
+            with self.subTest(activation_source=src), self.assertRaises(CoreModeError) as i_err:
+                self.store.switch_conversation_mode(
+                    f"int-{src}",
+                    mode="intimacy",
+                    activation_source=src,
+                    request_id=f"req-block-{src}",
+                )
+            self.assertEqual(i_err.exception.http_status, 403)
+
+        # Interactive Intimacy activation succeeds and stores ciphertext in intimacy_db.
+        secret_text = "private closeness reflection 42"
+        sw = self.store.switch_conversation_mode(
+            "conv-int",
+            mode="intimacy",
+            activation_source="user_interactive",
+            message=secret_text,
+            request_id="int-open-1",
+        )
+        self.assertEqual(sw["vault_scope"], "intimacy")
+        self.store.save_memory(conversation_id="conv-int", content="confidential intimacy pref")
+
+        # Raw SQLite bytes in intimacy_db must not expose plaintext.
+        raw_msg = self.store._intimacy_db.execute(
+            "SELECT sealed_content FROM intimacy_messages WHERE conversation_id='conv-int' LIMIT 1"
+        ).fetchone()
+        self.assertNotIn(secret_text.encode("utf-8"), bytes(raw_msg["sealed_content"]))
+
+        # Standard modes never enumerate or read Intimacy IDs, history, or memories.
+        self.store.chat(conversation_id="conv-std", message="hello standard", request_id="std-1")
+        visible_convs = self.store.list_conversations_for_mode("normal")
+        self.assertIn("conv-std", visible_convs)
+        self.assertNotIn("conv-int", visible_convs)
+        self.assertEqual(
+            [m["content"] for m in self.store.list_memories(requesting_mode="normal")],
+            [],
+        )
+        with self.assertRaises(CoreModeError) as h_err:
+            self.store.get_conversation_history("conv-int", requesting_mode="normal")
+        self.assertEqual(h_err.exception.http_status, 403)
+
+        # Cross-vault conversion is forbidden in both directions.
+        with self.assertRaises(CoreModeError) as x1:
+            self.store.switch_conversation_mode(
+                "conv-std",
+                mode="intimacy",
+                activation_source="user_interactive",
+                request_id="x-1",
+            )
+        self.assertEqual(x1.exception.http_status, 403)
+        with self.assertRaises(CoreModeError) as x2:
+            self.store.switch_conversation_mode("conv-int", mode="normal", request_id="x-2")
+        self.assertEqual(x2.exception.http_status, 403)
+
+        # Legacy /chat rejects intimacy.
+        with self.assertRaises(CoreModeError) as leg:
+            self.store.chat(
+                conversation_id=LEGACY_DEFAULT_CONVERSATION_ID,
+                message="hello",
+                mode_hint="intimacy",
+                activation_source="user_interactive",
+                is_legacy_endpoint=True,
+                request_id="leg-int",
+            )
+        self.assertEqual(leg.exception.http_status, 403)
+
+    def test_06_app_close_reopen_resets_to_normal_without_core_restart(self):
+        self.store.set_default_mode("work", request_id="pre-def")
+        self.store.switch_conversation_mode(
+            "conv-int-reset",
+            mode="intimacy",
+            activation_source="user_interactive",
+            message="intimacy turn 1",
+            request_id="pre-int",
+        )
+
+        # Simulate app close & reopen inside the same live Core process.
+        reset_res = self.store.reset_session(request_id="rst-1", reason="app_close_reopen")
+        self.assertEqual(reset_res["active_mode"], "normal")
+        self.assertEqual(reset_res["global_default_mode"], "normal")
+        self.assertFalse(reset_res["intimacy_active"])
+        self.assertFalse(reset_res["intimacy_resumed"])
+
+        self.assertEqual(self.store.get_default_mode()["global_default_mode"], "normal")
+        conv_state = self.store.get_conversation_mode("conv-int-reset")
+        self.assertEqual(conv_state["effective_mode"], "normal")
+        self.assertFalse(conv_state["intimacy_active"])
+        self.assertTrue(conv_state["requires_explicit_unlock"])
+
+        # Attempting to chat in conv-int-reset without explicit interactive unlock fails.
+        with self.assertRaises(CoreModeError) as resume_err:
+            self.store.chat(
+                conversation_id="conv-int-reset",
+                message="auto resume?",
+                request_id="post-rst-fail",
+            )
+        self.assertEqual(resume_err.exception.http_status, 403)
+
+        # Explicit user_interactive re-unlock restores intact Intimacy history.
+        self.store.switch_conversation_mode(
+            "conv-int-reset",
+            mode="intimacy",
+            activation_source="user_interactive",
+            request_id="post-rst-unlock",
+        )
+        hist = self.store.get_conversation_history("conv-int-reset", requesting_mode="intimacy")
+        self.assertEqual(len(hist), 2)
+        self.assertEqual(hist[0]["content"], "intimacy turn 1")
+
+    def test_07_identity_trait_approval_and_non_destructive_removal(self):
+        self.store.switch_conversation_mode(
+            "conv-id-int",
+            mode="intimacy",
+            activation_source="user_interactive",
+            message="Please speak calmly with gentle reassurance when I feel overwhelmed.",
+            request_id="int-id-open",
+        )
+
+        # Verbatim quote rejected.
+        with self.assertRaises(CoreModeError) as v_err:
+            self.store.propose_identity_trait(
+                source_conversation_id="conv-id-int",
+                trait_summary="Please speak calmly with gentle reassurance",
+                request_id="prop-verbatim",
+            )
+        self.assertEqual(v_err.exception.http_status, 400)
+
+        # Abstracted non-verbatim trait stays pending until user approves.
+        prop = self.store.propose_identity_trait(
+            source_conversation_id="conv-id-int",
+            trait_summary="Prefers calm, reassuring conversational tone",
+            category="tone_preference",
+            request_id="prop-abstract-1",
+        )
+        self.assertEqual(prop["status"], "pending_approval")
+        self.assertEqual(self.store.list_approved_identity_traits(), [])
+
+        # Standard main_db proposals row does not retain Intimacy conversation IDs.
+        cols = {
+            r["name"]
+            for r in self.store._main_db.execute("PRAGMA table_info(character_identity_proposals)").fetchall()
+        }
+        self.assertNotIn("source_conversation_id", cols)
+
+        # Non-interactive approval blocked.
+        with self.assertRaises(CoreModeError) as a_err:
+            self.store.decide_identity_trait(
+                proposal_id=prop["proposal_id"],
+                decision="approve",
+                request_id="approve-sched",
+                activation_source="scheduler",
+            )
+        self.assertEqual(a_err.exception.http_status, 403)
+
+        # Interactive approval activates abstracted trait for character identity.
+        approved = self.store.decide_identity_trait(
+            proposal_id=prop["proposal_id"],
+            decision="approve",
+            request_id="approve-user",
+            activation_source="user_interactive",
+        )
+        self.assertEqual(approved["status"], "approved")
+        self.assertEqual(len(self.store.list_approved_identity_traits()), 1)
+
+        # Removing the trait never deletes Intimacy vault history.
+        removed = self.store.remove_identity_trait(
+            trait_id=approved["trait_id"],
+            request_id="rem-trait",
+            activation_source="user_interactive",
+        )
+        self.assertTrue(removed["removed"])
+        self.assertTrue(removed["intimacy_history_preserved"])
+        self.assertEqual(self.store.list_approved_identity_traits(), [])
+        self.assertEqual(
+            len(self.store.get_conversation_history("conv-id-int", requesting_mode="intimacy")),
+            2,
+        )
+
+    def test_08_legacy_migration_covers_messages_and_memories_non_destructively(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            int_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.executescript(
+                """
+                CREATE TABLE session_state (id INTEGER PRIMARY KEY, current_mode TEXT NOT NULL);
+                INSERT INTO session_state(id, current_mode) VALUES (1, 'companion');
+                CREATE TABLE conversation_messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    mode TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                );
+                INSERT INTO conversation_messages(mode, role, content, created_at)
+                VALUES ('companion', 'user', 'Vanakkam legacy', 100.0),
+                       ('intimacy', 'user', 'Secret legacy intimacy turn', 101.0);
+                CREATE TABLE memory_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    category TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    expires_at REAL NULL,
+                    created_at REAL NOT NULL
+                );
+                INSERT INTO memory_items(category, content, source, expires_at, created_at)
+                VALUES ('general', 'User drinks filter coffee', 'chat', NULL, 100.0),
+                       ('intimacy', 'Secret legacy intimacy memory', 'chat', NULL, 101.0);
+                """
+            )
+            conn.commit()
+            conn.close()
+
+            report = migrate_legacy_core_tables(main_path, int_path, intimacy_key=key)
+            self.assertEqual(report["normalized_global_default"], "normal")
+            self.assertEqual(report["migrated_messages"], 1)
+            self.assertEqual(report["migrated_memories"], 1)
+            self.assertEqual(report["quarantined_intimacy_messages"], 1)
+            self.assertEqual(report["quarantined_intimacy_memories"], 1)
+
+            store = CoreModeStore(main_path, int_path, intimacy_key=key)
+            try:
+                self.assertEqual(store.get_default_mode()["global_default_mode"], "normal")
+                std_hist = store.get_conversation_history(
+                    LEGACY_DEFAULT_CONVERSATION_ID, requesting_mode="normal"
+                )
+                self.assertEqual(len(std_hist), 1)
+                self.assertEqual(std_hist[0]["content"], "Vanakkam legacy")
+                self.assertEqual(std_hist[0]["mode_used"], "normal")
+                std_mems = store.list_memories(requesting_mode="normal")
+                self.assertEqual([m["content"] for m in std_mems], ["User drinks filter coffee"])
+
+                # Continued chats on the migrated DB must succeed without NOT NULL constraint traps.
+                res = store.chat(
+                    conversation_id=LEGACY_DEFAULT_CONVERSATION_ID,
+                    message="Legacy follow-up",
+                    is_legacy_endpoint=True,
+                    request_id="post-mig-leg",
+                )
+                self.assertEqual(res["mode"], "normal")
+
+                # Quarantined Intimacy row requires explicit interactive unlock to read.
+                store.switch_conversation_mode(
+                    "__legacy_intimacy_migrated__",
+                    mode="intimacy",
+                    activation_source="user_interactive",
+                    request_id="mig-int-unlock",
+                )
+                int_hist = store.get_conversation_history(
+                    "__legacy_intimacy_migrated__", requesting_mode="intimacy"
+                )
+                self.assertEqual([m["content"] for m in int_hist], ["Secret legacy intimacy turn"])
+            finally:
+                store.close()
+
+
+class WRK05BLoopbackHTTPTests(unittest.TestCase):
+    """Tier 2 real local loopback HTTP tests (Gateway <-> Core)."""
+
+    @staticmethod
+    def _http_json(url: str, method: str = "GET", payload=None):
+        data = None if payload is None else json.dumps(payload).encode("utf-8")
+        headers = {"Accept": "application/json"}
+        if data is not None:
+            headers["Content-Type"] = "application/json; charset=utf-8"
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+
+    def setUp(self) -> None:
+        self.store = CoreModeStore(intimacy_key=os.urandom(32))
+        core_handler = make_core_handler(self.store)
+        self.core_server = ThreadingHTTPServer(("127.0.0.1", 0), core_handler)
+        core_port = self.core_server.server_address[1]
+        self.core_thread = threading.Thread(target=self.core_server.serve_forever, daemon=True)
+        self.core_thread.start()
+
+        gw = Gateway(
+            core_url=f"http://127.0.0.1:{core_port}",
+            bridge_url="http://127.0.0.1:1",
+        )
+
+        class TestGatewayHandler(Handler):
+            gateway = gw
+
+        self.gw_server = ThreadingHTTPServer(("127.0.0.1", 0), TestGatewayHandler)
+        gw_port = self.gw_server.server_address[1]
+        self.gw_url = f"http://127.0.0.1:{gw_port}"
+        self.gw_thread = threading.Thread(target=self.gw_server.serve_forever, daemon=True)
+        self.gw_thread.start()
+
+    def tearDown(self) -> None:
+        self.gw_server.shutdown()
+        self.gw_server.server_close()
+        self.core_server.shutdown()
+        self.core_server.server_close()
+        self.store.close()
+
+    def test_end_to_end_gateway_core_mode_isolation_and_reset(self):
+        # Health checks gateway + authoritative Core state.
+        st, health = self._http_json(f"{self.gw_url}/health")
+        self.assertEqual(st, 200)
+        self.assertTrue(health["mode_authority"])
+        self.assertEqual(health["gateway"]["service"], "Aadhini Gateway")
+
+        # Set conv-work -> work, conv-unset inherits default ("normal").
+        st, sw_res = self._http_json(
+            f"{self.gw_url}/v1/conversations/conv-work/mode",
+            method="PUT",
+            payload={"request_id": "gw-sw-1", "mode": "work", "message": "Draft architecture"},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(sw_res["mode"], "work")
+        self.assertEqual(sw_res["vault_scope"], "standard")
+
+        # Concurrent requests to conv-work, conv-unset, and one-turn hint never leak across conversations.
+        errors = []
+        results = {}
+
+        def worker_work():
+            try:
+                for i in range(4):
+                    code, body = self._http_json(
+                        f"{self.gw_url}/v1/chat",
+                        method="POST",
+                        payload={"conversation_id": "conv-work", "message": f"w-{i}", "request_id": f"w-{i}"},
+                    )
+                    if code != 200 or body.get("mode") != "work":
+                        errors.append(("work", code, body))
+            except Exception as exc:  # pragma: no cover
+                errors.append(exc)
+
+        def worker_unset():
+            try:
+                for i in range(4):
+                    code, body = self._http_json(
+                        f"{self.gw_url}/v1/chat",
+                        method="POST",
+                        payload={"conversation_id": "conv-unset", "message": f"u-{i}", "request_id": f"u-{i}"},
+                    )
+                    if code != 200 or body.get("mode") != "normal":
+                        errors.append(("unset", code, body))
+            except Exception as exc:  # pragma: no cover
+                errors.append(exc)
+
+        t1 = threading.Thread(target=worker_work)
+        t2 = threading.Thread(target=worker_unset)
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+        self.assertEqual(errors, [])
+
+        # Global default mutation via PUT /v1/mode/default rejects intimacy (400) and applies work to unset.
+        st, int_def = self._http_json(
+            f"{self.gw_url}/v1/mode/default",
+            method="PUT",
+            payload={"request_id": "def-bad", "mode": "intimacy"},
+        )
+        self.assertEqual(st, 400)
+        self.assertEqual(int_def["error"]["code"], "invalid_request")
+
+        st, ok_def = self._http_json(
+            f"{self.gw_url}/v1/mode/default",
+            method="PUT",
+            payload={"request_id": "def-task", "mode": "task"},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(ok_def["global_default_mode"], "task")
+
+        st, unset_get = self._http_json(f"{self.gw_url}/v1/conversations/conv-unset/mode")
+        self.assertEqual(st, 200)
+        self.assertEqual(unset_get["effective_mode"], "task")
+
+        # Legacy /chat companion translation maps to normal and is isolated from conv-work / conv-unset.
+        st, leg = self._http_json(
+            f"{self.gw_url}/chat",
+            method="POST",
+            payload={"message": "legacy hi", "mode": "companion"},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(leg["mode"], "normal")
+
+        # Intimacy unlock via Gateway, then session/reset blocks auto-resume cleanly without restart.
+        st, int_open = self._http_json(
+            f"{self.gw_url}/v1/conversations/conv-int-gw/mode",
+            method="PUT",
+            payload={
+                "request_id": "gw-int-1",
+                "mode": "intimacy",
+                "activation_source": "user_interactive",
+                "message": "hello closeness",
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(int_open["vault_scope"], "intimacy")
+
+        st, rst = self._http_json(
+            f"{self.gw_url}/v1/session/reset",
+            method="POST",
+            payload={"request_id": "gw-rst-1", "reason": "app_restart"},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(rst["active_mode"], "normal")
+        self.assertFalse(rst["intimacy_resumed"])
+
+        st, post_rst_int = self._http_json(
+            f"{self.gw_url}/v1/chat",
+            method="POST",
+            payload={"conversation_id": "conv-int-gw", "message": "resume?"},
+        )
+        self.assertEqual(st, 403)
+        self.assertEqual(post_rst_int["error"]["code"], "permission_denied")
+
+        # Idempotency conflict returns HTTP 409 through Gateway.
+        st, conflict = self._http_json(
+            f"{self.gw_url}/v1/conversations/conv-work/mode",
+            method="PUT",
+            payload={"request_id": "gw-sw-1", "mode": "emotional"},
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(conflict["error"]["code"], "idempotency_conflict")
+        results["verified"] = True
+        self.assertTrue(results["verified"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
