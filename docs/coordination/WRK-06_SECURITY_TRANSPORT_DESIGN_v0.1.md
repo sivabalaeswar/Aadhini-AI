@@ -198,3 +198,12 @@ Implementation remains **BLOCKED pending fresh on-device evidence**: capture cur
 This document is a security design baseline, not approval to change runtime code, databases, keys, ports, APK or production settings. WRK-05.1 source identity capture and read-only schema evidence come first. Then run an isolated feasibility proof for Android Keystore + SQLCipher with the actual selected Core runtime. Only after that should SEC-01–SEC-05 implementation branches be opened.
 
 Existing UI stays frozen. Termux services are never 24/7; start only for a named approved test and stop immediately afterwards.
+
+
+## 8. Latest implementation checkpoint (30-Dec-2026)
+
+- Aadhini-AI authenticated IPC verifier POC: [PR #18](https://github.com/sivabalaeswar/Aadhini-AI/pull/18), branch `security/wrk-06-authenticated-ipc-poc`, latest head `5258e09003e4c398e6a9253137be4dbcaf4241f9`, OPEN + DRAFT. 23/23 local tests PASS, GitHub Actions run [52694995614](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/52694995614) SUCCESS, owner-reported Termux 23/23 PASS using Python 3.13.13 / cryptography 48.0.1. POC remains isolated and is not wired to live Core/Gateway or Android apps.
+- Android Keystore disposable POC: [Aadhini-OS PR #3](https://github.com/sivabalaeswar/Aadhini-OS/pull/3), branch `security/wrk-06-android-keystore-poc`, latest head `3f0fb5b8b33c495b436bd4b051a74ac8e533aad2`, OPEN + DRAFT. Actions run [52696416671](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52696416671) SUCCESS; artifact ID `18218216637`. Owner-reported physical Android Keystore DER ECDSA P-256 signature verification and tamper rejection in Termux PASS. Owner reports that the dedicated disposable POC test key and exported JSON vector were deleted after verification.
+- Neither PR is merged. Parent WRK-06 #12 and child WRK-06B #14 remain OPEN. Production security sign-off remains NOT GRANTED.
+- Next gate: implement Android Keystore signing of the canonical IPC request envelope and native client on an isolated disposable branch. Resolve exact Origin and loopback TLS/certificate pinning before protected-route integration. Then implement Core verification + Gateway forwarding and integrated negative tests in isolation.
+- Owner standing authorization: routine, low-risk, reversible project work, isolated implementation/testing, documentation and GitHub checkpointing may proceed without repeated approval. This does not override platform/tool restrictions or explicit confirmation gates for materially consequential/irreversible actions.
