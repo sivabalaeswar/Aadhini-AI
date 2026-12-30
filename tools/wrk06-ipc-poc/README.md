@@ -41,7 +41,7 @@ The HTTP adapter must read these headers and construct the server-side envelope:
 
 The server, not the client, supplies method and the exact request-target to the verifier. The signed message is ASCII fields separated by LF, prefixed with AADHINI-IPC-V1 plus LF, in this order: client_id, timestamp, nonce, request_id, uppercase method, exact path?query, lowercase body_sha256.
 
-The exact request-target is retained, not silently normalized. Dot segments, fragments, backslashes, malformed percent escapes and non-origin-form targets are rejected. Percent escapes must be uppercase. Android Keystore SHA256withECDSA DER signature format is compatible with the verifier's expected encoding, but no Android app client has been implemented or device-tested in this POC.
+The exact request-target is retained, not silently normalized. Dot segments, fragments, backslashes, malformed percent escapes and non-origin-form targets are rejected. Percent escapes must be uppercase. Android Keystore SHA256withECDSA DER format has a prior device-scoped compatibility PASS. A new disposable Android POC control now signs this exact canonical envelope and exports a public-only vector; the matching Python verifier and tests are included here. Physical-device verification of the canonical request vector is still pending.
 
 ## Local test
 
@@ -64,3 +64,16 @@ Tests use generated ephemeral test-only P-256 key pairs and a temporary disposab
 - No concurrency, lock-screen, reinstall or key-loss physical-device test. Those remain distinct gates.
 
 No live service was started; no port, Core/Gateway source, APK, key, database or personal memory was changed.
+
+
+## Android Keystore canonical request vector verifier (new)
+
+The Android POC now exports `wrk06_canonical_ipc_vector.json` with the exact v0.1 canonical bytes, public X.509 DER key and DER signature. It contains no private key and does not contact a service.
+
+From this directory run:
+
+    python verify_android_ipc_vector.py /path/to/wrk06_canonical_ipc_vector.json
+
+The verifier checks the exact canonical envelope, raw body SHA-256, P-256 public key, DER signature and rejection of a tampered body. Automated fixtures are in `tests/test_android_ipc_vector.py`. These are software-generated fixtures; they do not replace the owner's physical Android vector run.
+
+The Android app signing vector is a disposable compatibility test only. Pairing UI/registration, Android network client, TLS/pinning, real Origin, Core/Gateway integration, persistent encrypted replay storage and production authorization remain unimplemented.
