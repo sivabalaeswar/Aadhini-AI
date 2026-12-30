@@ -78,12 +78,40 @@ Only after this gate is cleared should a disposable IPC POC be implemented using
 
 | Gate | Result |
 |---|---|
-| Android Keystore signing feasibility | PASS (previous device evidence) |
-| SQLCipher Android-native disposable checks | PASS (previous device evidence) |
-| Android ↔ Termux disposable SQLCipher file round-trip | PASS (previous device evidence) |
+| Android Keystore signing feasibility | PASS (device-scoped POC evidence) |
+| SQLCipher Android-native disposable checks | PASS (device-scoped POC evidence) |
+| Android ↔ Termux disposable SQLCipher file round-trip | PASS (exact tested configuration only) |
 | Same-device physical topology | CONFIRMED by owner: Motorola Edge 60 Pro |
-| Authenticated IPC implementation | NOT STARTED |
-| IPC positive and negative runtime tests | NOT RUN |
+| Fresh Core/Gateway source identity | PASS (owner-supplied read-only hashes) |
+| Fresh listener/process ownership check | PASS: no listeners on 8765–8768 or matching processes at audit time |
+| Isolated authenticated IPC verifier POC | IMPLEMENTED; draft PR #18 |
+| POC unit tests | 23/23 PASS locally and in GitHub Actions run 52694995614 |
+| Android Keystore client / actual signing request | NOT IMPLEMENTED / NOT DEVICE-TESTED |
+| Live Core/Gateway wiring and HTTPS pinning | NOT STARTED |
+| Integrated physical IPC negative matrix | NOT RUN |
 | Production security sign-off | NOT GRANTED |
 
-**Final disposition:** same-device topology confirmed; loopback-only is the candidate transport. IPC work remains blocked pending fresh Termux source/runtime identity and listener evidence. No runtime or production state was changed.
+**Updated disposition (30-Dec-2026):** fresh source identity and listener-evidence sub-gates are cleared. A disposable same-device loopback IPC verifier POC is implemented and its 23 tests pass. This does not establish a deployed/running Gateway, Android client signing, response confidentiality, SQLCipher-backed production replay storage or live route protection. Keep the POC in draft review; no runtime or production state was changed.
+
+
+## 7. Fresh same-device source/runtime evidence — 30 December 2026
+
+Owner supplied a fresh, sanitized, read-only Termux audit from the Motorola Edge 60 Pro (Android 17 / API 37). Verified data recorded in this checkpoint:
+
+- Core source: /data/data/com.termux/files/home/aadhini_core/app/aadhini_engine_v3.py; size 17,752 bytes; mtime 2026-11-22 11:11:58.702329260 +0530; SHA-256 a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608. This matches the hash in the WRK-05 source identity manifest. The Core directory is not a Git worktree.
+- Gateway source: /data/data/com.termux/files/home/Aadhini-AI/gateway_server.py; size 7,674 bytes; mtime 2026-12-25 00:51:37.595220974 +0530; SHA-256 b295ae53e70d4ec244739dab7c7ceb76b46b342cf6f6b9c7a6bdacbe8adb7d99.
+- Gateway checkout: ~/Aadhini-AI, branch engineering/aadhini-gateway-v1, HEAD c8180219c06ac41158e17f4b9d681e45fd4ec25d. Existing untracked __pycache__/ folders were left untouched.
+- No listener was found on ports 8765, 8766, 8767 or 8768; no matching Core/Gateway processes were found at audit time.
+- Audit was read-only: no service start/stop, file change, DB open, secret/environment read, command-line argument display, port change or key change.
+
+**Disposition:** source identity and listener-evidence prerequisite is cleared for an isolated POC. No listener was present, therefore this is not evidence that Gateway/Core is deployed or available. Do not start a service or allocate/change a port as part of this checkpoint.
+
+## 8. Isolated authenticated IPC POC checkpoint — 30 December 2026
+
+- Branch: security/wrk-06-authenticated-ipc-poc; commit e08b832b293eeb3f703d48a1e003b43208fc20ae.
+- Draft review: PR #18, https://github.com/sivabalaeswar/Aadhini-AI/pull/18.
+- Files: tools/wrk06-ipc-poc/ipc_auth.py, tests/test_ipc_auth.py, README.md, requirements-test.txt; dedicated workflow .github/workflows/wrk06-authenticated-ipc-poc.yml.
+- Implemented in the isolated POC: P-256 signature verification; owner-confirmed one-time pairing; unknown/revoked client denial; ±60-second timestamp check; 300-second minimum nonce retention; atomic nonce and request-ID claims; duplicate/reused nonce/body/path/method rejection; loopback Host, exact-Origin, JSON and OPTIONS guard helper.
+- Results: 23/23 unit tests pass locally; GitHub Actions run 52694995614 completed SUCCESS and log reports 23 tests / OK.
+- Deliberate limit: no Core/Gateway request-handler integration, Android Keystore client, actual Origin discovery, HTTPS/pinning, production encrypted replay ledger, or live/device IPC test. The request-claim test proves at-most-one new claim in the disposable ledger; it does not prove exactly-once external side effects unless the business mutation and idempotency record share a durable Core transaction.
+- No live services, ports, source files, production DBs, keys, APKs or personal memory were changed. Parent WRK-06 remains OPEN and production security sign-off remains NOT GRANTED.

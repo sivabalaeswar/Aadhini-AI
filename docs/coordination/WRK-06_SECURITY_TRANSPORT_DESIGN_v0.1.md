@@ -58,7 +58,17 @@ Each protected request carries:
 - SHA-256 hash of exact request body
 - ECDSA signature over the canonical envelope
 
-Final header names and canonical byte encoding must be specified in the implementation contract before code. Signature verification is mandatory for every protected mutation and sensitive read.
+An isolated implementation-contract proposal is recorded in WRK-06 POC PR #18; it is a reviewable protocol candidate, not production approval. The proposed headers are:
+- `X-Aadhini-Client-ID`
+- `X-Aadhini-Timestamp` (Unix seconds, decimal)
+- `X-Aadhini-Nonce` (base64url without padding; at least 128 bits of entropy)
+- `X-Aadhini-Request-ID`
+- `X-Aadhini-Body-SHA256` (lowercase SHA-256 hex of the exact raw body bytes)
+- `X-Aadhini-Signature` (standard Base64 of DER ECDSA P-256 signature)
+
+The server derives the uppercase HTTP method and exact raw origin-form path + query; it must not trust client-supplied method/path fields. The signed bytes are ASCII: prefix `AADHINI-IPC-V1\\n`, followed by client_id, timestamp, nonce, request_id, method, exact path + query, and body_sha256 in that order, each followed by LF. The request-target is retained as received rather than silently normalized; reject non-origin-form targets, fragments, backslashes, dot segments and malformed/lowercase percent escapes. Android KeyStore SHA256withECDSA uses the DER ECDSA signature representation expected by the verifier. Pairing POC default is a one-time 180-second token, with 300 seconds as its maximum lifetime; Core stores only its hash.
+
+This candidate contract must be reconciled with the actual Android client and HTTP stack before live use. The POC does not implement an Android client, prove Termux dependency availability, supply TLS/pinning or authorize a runtime change. Signature verification remains mandatory for every protected mutation and sensitive read.
 
 ### 3.3 Freshness and replay
 
