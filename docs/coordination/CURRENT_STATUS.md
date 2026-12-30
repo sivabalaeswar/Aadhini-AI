@@ -148,3 +148,18 @@ This standing authorization does **not** override platform/tool restrictions, re
 - Next gate: review PR #18 canonical-byte/header contract, then implement Android Keystore signing of the canonical IPC request envelope and a native client in an isolated disposable branch. Separately decide exact Origin and loopback TLS/certificate pinning. Only after that should Core verification and Gateway forwarding be integrated on an isolated branch with negative tests.
 - Still prohibited: live Core/Gateway changes, production DB access, service start/stop, port changes, LAN binding, production APK rollout or deployment without their explicit gates.
 
+
+
+## 30-Dec-2026 — Android canonical IPC vector physical verification PASS
+
+Owner-reported physical Motorola Edge 60 Pro / Termux run of `verify_android_ipc_vector.py` against `wrk06_canonical_ipc_vector.json` returned:
+
+- `ANDROID_CANONICAL_REQUEST_SIGNATURE_VERIFY=PASS`
+- `TAMPERED_BODY_REJECTED=PASS`
+- `PUBLIC_KEY_CURVE=P-256`
+- `SIGNATURE_ENCODING=DER`
+- `PRIVATE_KEY_EXPORTED=NO`
+- `PRODUCTION_DATA_TOUCHED=NO`
+- `OVERALL=PASS`
+
+Accept this as physical-device verification of Android Keystore P-256 canonical-envelope signing interoperability with the isolated Python verifier, including body-tamper rejection, for this exact device/runtime and disposable vector. It does not establish live HTTP IPC, pairing, Origin, TLS/certificate pinning, response protection, Core/Gateway integration, or production readiness. Keep PRs OPEN/DRAFT and production security sign-off NOT GRANTED.
