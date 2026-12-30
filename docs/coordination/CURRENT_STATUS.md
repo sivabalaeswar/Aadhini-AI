@@ -76,8 +76,9 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 ### WRK-05 — Gateway/Core contract and source conformance
 - **Policy/design complete:** 13/13 Product Owner decisions recorded; final WRK-05A–F design documents and canonical baseline v1.0 are on `main`.
 - **Read-only evidence complete:** WRK-05.1 #11, WRK-05.2 #15 and WRK-05.3 #16 are closed. Six Termux source files were hash-identified; structural inventory and allowlisted semantic review completed.
-- **Engineering not complete:** parent [Issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3) and child #5–#10 remain open. The 29-Dec conformance audit verified significant G1/Core v3/Bridge v02 mismatches in the inspected paths.
+- **Engineering not complete:** parent [Issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3) and child #5–#10 remain open. The 29-Dec conformance audit verified significant G1/Core v3/Bridge v02 mismatches in the inspected paths. WRK-05B candidate branch `feat/wrk-05b-mode-isolation` @ `dbd5e7195d16ff346bd8b02a848536fd8e1bcf11` received an independent review on 31-Dec; disposition is NOT ACCEPTED / CORRECTIONS REQUIRED (custom Intimacy cipher/key custody, session reset overwriting persistent global default, migration durability/atomicity, and absent exact-commit CI/Tier-3 evidence).
 - **Live/production gate:** NO-GO for live integration, APK rollout or production deployment. No runtime source, DB, APK, UI, service or port was changed by read-only reviews.
+- WRK-05B review checkpoint: `WRK-05B_IMPLEMENTATION_REVIEW_2026-12-31.md` on branch `review/wrk-05b-acceptance-gate-2026-12-31`; candidate branch remains untouched and must not merge.
 - Canonical evidence: `WRK-05_CANONICAL_CONTRACT_BASELINE_v1.0.md`, `WRK-05A_FINAL_API_CONTRACT_RECONCILIATION_v1.0.md` through `WRK-05F_FINAL_INTEGRATION_VERIFICATION_PLAN_v1.0.md`, `WRK-05_SOURCE_VS_CONTRACT_GAP_AUDIT_2026-12-29.md`, `WRK-05_SOURCE_CONFORMANCE_AND_FINAL_GATE_2026-12-29.md`.
 
 ### WRK-06 — Security and Android transport
