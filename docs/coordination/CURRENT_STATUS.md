@@ -129,3 +129,20 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 ## 8. New-chat instruction
 
 > Continue the existing Aadhini OS / NiRa project. Read `docs/coordination/CURRENT_STATUS.md`, then `docs/coordination/WRK_REGISTRY_v0.1.json`, then applicable scoped reports/design/security rules. Refresh live GitHub branches, commits, PRs, issues and CI. Preserve the accepted architecture: separate Aadhini-OS master app + standalone NiRa companion app sharing one authenticated Aadhini Gateway/Core and one canonical Universal Memory. Do not restart, redesign or create duplicate repos/handoffs/registers. After each completed job/WRK, reread the rules, verify acceptance/evidence, update the existing handoff+registry and checkpoint before moving on. Resume the highest-priority open implementation gate using evidence only.
+
+
+## 9. Owner authorization and 30-Dec-2026 checkpoint
+
+### Standing project authorization
+The owner has granted standing permission for the Organizer to independently carry out routine, low-risk, reversible Aadhini OS / NiRa project work through project completion, including analysis, implementation on isolated branches, tests, documentation, GitHub checkpointing and coordination. Ask for suggestions/decisions where useful rather than repeatedly requesting routine approval.
+
+This standing authorization does **not** override platform/tool restrictions, repository protections, the project's security guardrails, or explicit confirmation gates for materially consequential or irreversible actions. Production deployment/APK rollout, live service or port changes, LAN binding, production DB/data access or migration/deletion, secrets/private-key access, and other high-impact external actions remain prohibited unless separately authorized through the applicable explicit gate. Never infer approval to bypass a safety or evidence requirement.
+
+### Latest verified WRK-06 checkpoint
+- Aadhini-OS PR #3 is OPEN + DRAFT, base `develop`, head `3f0fb5b8b33c495b436bd4b051a74ac8e533aad2`. Its latest disposable Keystore signature-vector build passed in Actions run 52696416671; artifact ID 18218216637. Owner-reported physical Motorola Edge 60 Pro / Termux verification passed Android DER ECDSA P-256 signature verification and rejected a tampered message. The dedicated POC test key and exported JSON vector were subsequently deleted by the owner. This is signature-format interoperability only.
+- Aadhini-AI PR #18 is OPEN + DRAFT, base `main`, head `5258e09003e4c398e6a9253137be4dbcaf4241f9`. Isolated authenticated IPC verifier/boundary POC: 23/23 local tests PASS, GitHub Actions run 52694995614 SUCCESS, and owner-reported Termux ARM64 / Python 3.13.13 / cryptography 48.0.1 suite 23/23 PASS. It is not wired to the Android client or live Core/Gateway.
+- Parent WRK-06 Issue #12 and child WRK-06B Issue #14 remain OPEN. PR #3 and PR #18 remain drafts; neither is merged. Production security sign-off remains NOT GRANTED.
+- Confirmed POC/device gates: Android Keystore ECDSA P-256 non-exportable TEE-backed key; biometric-enrollment invalidation/fail-closed; Android SQLCipher disposable DB; Android ↔ Termux SQLCipher disposable-file round-trip; Termux authenticated IPC POC suite; Android Keystore ↔ Termux DER signature-vector interoperability.
+- Next gate: review PR #18 canonical-byte/header contract, then implement Android Keystore signing of the canonical IPC request envelope and a native client in an isolated disposable branch. Separately decide exact Origin and loopback TLS/certificate pinning. Only after that should Core verification and Gateway forwarding be integrated on an isolated branch with negative tests.
+- Still prohibited: live Core/Gateway changes, production DB access, service start/stop, port changes, LAN binding, production APK rollout or deployment without their explicit gates.
+
