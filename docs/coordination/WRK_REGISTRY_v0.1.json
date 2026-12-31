@@ -255,7 +255,7 @@
       "id": "WRK-05",
       "name": "Gateway/Core contract implementation and source-conformance remediation",
       "status": "IN_PROGRESS",
-      "status_note": "Policy/design complete (13/13 Owner decisions; final WRK-05A–F); read-only source evidence complete (WRK-05.1 #11, .2 #15, .3 #16 closed). Evidence reports were promoted to main via PR #17. Source conformance identifies real G1/Core v3/Bridge v02 gaps; implementation, DB/schema/encryption audit, Tier 1–3 tests and security gates remain open. Parent #3 and children #5–#10 remain open. Live integration/production NO-GO. WRK-05B correction checkpoint 31-Dec: F-01 AES-256-GCM + fail-closed persistent key requirement implemented; F-02 reset preserves persistent global default; F-03 unsafe Intimacy migration fails closed pending staged migration. Correction branch fix/wrk-05b-security-reset-migration-v2 @ 411d0c87690e0c872dc2e534fe7c411e46e51a14, draft PR #24. CI run 52886999994 passed 38 tests on code/test head 22f47591566c653d6f6e5e24ab053e51a0b69e66; latest doc-only head CI rerun not observed. WRK-05B remains NOT ACCEPTED / CORRECTIONS IN PROGRESS; no merge or production integration.",
+      "status_note": "Policy/design complete (13/13 Owner decisions; final WRK-05A–F); read-only source evidence complete (WRK-05.1 #11, .2 #15, .3 #16 closed). Evidence reports were promoted to main via PR #17. Source conformance identifies real G1/Core v3/Bridge v02 gaps; implementation, DB/schema/encryption audit, Tier 1–3 tests and security gates remain open. Parent #3 and children #5–#10 remain open. Live integration/production NO-GO. WRK-05B correction checkpoint 31-Dec: F-01 AES-256-GCM + fail-closed persistent key requirement implemented; F-02 reset preserves persistent global default; F-03 unsafe Intimacy migration fails closed pending staged migration. Correction branch fix/wrk-05b-security-reset-migration-v2 @ 411d0c87690e0c872dc2e534fe7c411e46e51a14, draft PR #24. CI run 52886999994 passed 38 tests on code/test head 22f47591566c653d6f6e5e24ab053e51a0b69e66; latest doc-only head CI rerun not observed. WRK-05B remains NOT ACCEPTED / CORRECTIONS IN PROGRESS; no merge or production integration. Staged Intimacy migration added in draft PR #26 (branch fix/wrk-05b-staged-intimacy-migration): stable source IDs, encrypted destination receipts, source hash + decrypt parity, retry reuse, fail-closed changed-source mismatch, source deletion only after all candidates verify. CI run 52887736312 40 tests OK; PR run 52887742422 PASS; Gateway run 52887742441 PASS. Latest docs commit e261dd041b4f715cac81fbf52a06894826167ff3 has fresh CI queued 52887825383. No live data/device touched; WRK-05B remains NOT ACCEPTED pending independent review, Tier-3, SQLCipher and WRK-06.",
       "next_action": "Complete WRK-06 P0 Android Keystore proof before implementing encrypted Core persistence/auth. Then begin isolated Core implementation from the verified 29-Dec source inventory; do not patch live Termux or Gateway until one-writer branch, local tests and Core contract alignment are prepared.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
@@ -297,10 +297,12 @@
           "name": "Conversation mode isolation",
           "status": "DESIGN_DONE_IMPLEMENTATION_OPEN",
           "issue": 6,
-          "status_note": "F-01 AES-256-GCM replacement and persistent missing-key fail-closed implemented; F-02 session reset preserves saved global default; F-03 unsafe legacy Intimacy migration refuses before mutation. Draft PR #24; CI 38/38 passed on code/test head; latest doc-only head rerun pending. Independent review, staged migration, Android Keystore binding, Tier-3 and device evidence pending. NOT ACCEPTED.",
+          "status_note": "AES-256-GCM + persistent missing-key fail-closed; reset preserves global default; staged Intimacy migration with encrypted receipts, source hash/decrypt parity, retry recovery and fail-closed source-change detection. PR #26 draft/open. CI 40 tests OK (run 52887736312); Gateway workflow pass (52887742441); latest docs commit fresh CI queued. Independent review, broader Tier-3, SQLCipher and Android Keystore/WRK-06 integration pending. NOT ACCEPTED.",
           "evidence": [
             "docs/coordination/WRK-05B_CORRECTION_IMPLEMENTATION_CHECKPOINT_2026-12-31.md (correction branch)",
-            "PR #24; Actions run 52886999994 (38 tests OK on code/test head)"
+            "PR #24; Actions run 52886999994 (38 tests OK on code/test head)",
+            "docs/coordination/WRK-05B_STAGED_INTIMACY_MIGRATION_CHECKPOINT_2026-12-31.md",
+            "PR #26; Actions runs 52887736312 (40 tests OK), 52887742422 (PR suite pass), 52887742441 (Gateway suite pass)"
           ]
         },
         {
