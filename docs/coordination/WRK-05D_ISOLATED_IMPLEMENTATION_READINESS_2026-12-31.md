@@ -76,3 +76,18 @@ No Core or Bridge source was edited. No database, WAL/SHM, private memory, secre
 **Implementation/tests/device integration/production acceptance: not complete.**
 
 This checkpoint records the exact evidence boundary and next safe action; it does not claim WRK-05D implementation has started or passed tests.
+
+## 8. Follow-up Core Git identity result — owner-supplied, 31-Dec-2026
+
+The owner ran the requested read-only Git identity command from Termux against `$HOME/aadhini_core`.
+
+Observed output:
+- `git rev-parse --show-toplevel`: fatal — not a Git repository.
+- `git branch --show-current`: fatal — not a Git repository.
+- `git rev-parse HEAD`: fatal — not a Git repository.
+- `git status --short --untracked-files=no`: fatal — not a Git repository.
+- `sha256sum app/aadhini_engine_v3.py`: still `a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608`.
+
+This confirms that `$HOME/aadhini_core` is a plain directory/source tree rather than a Git worktree. It does not establish whether another existing repository contains the exact source. No attempt was made to initialise Git, clone a repository, move files, or create a new repository.
+
+**Updated blocker:** the source must be mapped to an existing authoritative repository/worktree or supplied as an owner-approved, complete source snapshot with provenance before implementation. Do not initialise Git inside the live Termux directory or invent a new repository. The WRK-06 security gate remains independently open.
