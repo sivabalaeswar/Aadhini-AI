@@ -203,3 +203,13 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 31 December 2026 — WRK-06 WebView hardening review
+
+- Independently refreshed Aadhini-OS PR #4 (`security/wrk06-webview-assetloader-hardening` @ `80f01e3868f11a8fe0b18b915c732b0a4f391d68`) and reviewed current WebView/manifest/HTML/CSP/build/test sources.
+- New exact-head Actions evidence discovered: run [52768165599](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/52768165599) built the debug APK successfully, but API 35 emulator instrumentation failed before test execution because the emulator did not boot (`Timeout waiting for emulator to boot`; `adb: device emulator-5554 not found`). Previous statements that no run existed are superseded.
+- Positive source findings: appassets origin, file/content access disabled, mixed content blocked, global cleartext disabled, origin + main-frame WebMessageListener, fixed action dispatcher, local CDN removal, restrictive CSP and top-level navigation gate.
+- Remaining blockers: CSP `unsafe-inline`, no npm lockfile/deterministic install, missing iframe/hostile navigation/subresource/Origin-Host tests, no physical Motorola visual/bridge verification, no real Gateway request or measured production Origin, no TLS/pinning or authenticated client.
+- Independent review report: `docs/coordination/WRK-06_WEBVIEW_ASSETLOADER_INDEPENDENT_REVIEW_2026-12-31.md`.
+- Disposition: PR #4 remains OPEN/DRAFT; WebView hardening NOT ACCEPTED; authenticated IPC integration BLOCKED; production security sign-off NOT GRANTED. No live service/port/DB/key/secret/device/APK operation performed.
