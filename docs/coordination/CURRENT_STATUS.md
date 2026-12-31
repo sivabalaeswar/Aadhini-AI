@@ -203,3 +203,12 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 7. WRK-07 — Aadhini OS Visual UI Studio (31 December 2026)
+- **Status: IN_PROGRESS.** A developer-only, dependency-free browser UI Studio has been added in Aadhini-OS draft [PR #9](https://github.com/sivabalaeswar/Aadhini-OS/pull/9), branch `feat/ui-studio-visual-editor` based on `develop` at `1da9057c5a74643065f14ed21073de56db97790c`.
+- Tool files: `tools/ui-studio/index.html` and `tools/ui-studio/README.md`.
+- Initial features: open a trusted local HTML file, live iframe preview, phone/tablet/responsive viewport presets, click-to-select, drag-to-reorder within the same parent, add basic components, edit text and common style properties, duplicate/move/delete, undo/redo and export a separate draft HTML.
+- **Architecture boundary:** this is a local developer tool only; it is not included in the Android APK and does not overwrite the canonical app asset. It does not change Kotlin, AadhiniNative, permissions, Gateway/Core, Termux, databases, keys or ports. The existing Kotlin Activity + WebView + HTML/JS architecture is preserved.
+- **Evidence:** embedded JavaScript syntax parser check PASS. Manual browser interaction, source-preservation test, Android build and physical-device UI verification are pending. The tool is not yet accepted as complete and no exported draft has been promoted into the app.
+- Next: perform desktop-browser validation with the trusted `app/src/main/assets/aadhini_os.html`, verify export and original-source preservation, then review any proposed app UI changes independently.
