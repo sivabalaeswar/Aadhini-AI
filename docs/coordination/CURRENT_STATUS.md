@@ -1,6 +1,6 @@
 # Aadhini Organizer — Master Project State & New-Chat Handoff
 
-**Snapshot:** 30 December 2026 (Asia/Kolkata)
+**Snapshot:** 31 December 2026 (Asia/Kolkata)
 **Coordinator:** Aadhini Organizer (ChatGPT)
 **Canonical index:** `docs/coordination/WRK_REGISTRY_v0.1.json`
 **Strict rule:** After every completed job/WRK, reread this handoff, the registry and applicable design/security rules; compare acceptance criteria; update the same checkpoint before moving on. Do this even when the owner does not remind you.
@@ -78,6 +78,12 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 - **Read-only evidence complete:** WRK-05.1 #11, WRK-05.2 #15 and WRK-05.3 #16 are closed. Six Termux source files were hash-identified; structural inventory and allowlisted semantic review completed.
 - **Engineering not complete:** parent [Issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3) and child #5–#10 remain open. The 29-Dec conformance audit verified significant G1/Core v3/Bridge v02 mismatches in the inspected paths.
 - **Live/production gate:** NO-GO for live integration, APK rollout or production deployment. No runtime source, DB, APK, UI, service or port was changed by read-only reviews.
+
+#### WRK-05D — Core-owned tasks/schedules/approvals (31-Dec source checkpoint)
+- Design contract remains complete; owner-supplied Core v3 and Bridge v02 source identity and scoped logic/handler review have been recorded in Issue #8 and `WRK-05D_ISOLATED_IMPLEMENTATION_READINESS_2026-12-31.md`.
+- Core v3 excerpts show no task/schedule/approval routes or tables; Bridge task/scheduler/approval files use three separate legacy SQLite stores and do not meet Core authority, actor binding, atomic consumption or idempotency requirements.
+- **Implementation readiness BLOCKED:** Core v3 is an external Termux file path; a reproducible Git worktree/branch/commit matching the device file has not been established. WRK-06 authenticated transport/actor and protected persistence gates remain open; production security sign-off is not granted.
+- No code, DB, service, port, key, migration, test or device operation was performed. Next step: read-only Git worktree identity check for the Core directory, then isolated source baseline/worktree and disposable Tier-1 test harness only after the source/security gates.
 - Canonical evidence: `WRK-05_CANONICAL_CONTRACT_BASELINE_v1.0.md`, `WRK-05A_FINAL_API_CONTRACT_RECONCILIATION_v1.0.md` through `WRK-05F_FINAL_INTEGRATION_VERIFICATION_PLAN_v1.0.md`, `WRK-05_SOURCE_VS_CONTRACT_GAP_AUDIT_2026-12-29.md`, `WRK-05_SOURCE_CONFORMANCE_AND_FINAL_GATE_2026-12-29.md`.
 
 ### WRK-06 — Security and Android transport
