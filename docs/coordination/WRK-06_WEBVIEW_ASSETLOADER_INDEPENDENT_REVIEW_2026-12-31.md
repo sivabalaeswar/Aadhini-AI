@@ -3,7 +3,7 @@
 **Date:** 31 December 2026 (Asia/Kolkata)  
 **Aadhini-OS PR:** [#4](https://github.com/sivabalaeswar/Aadhini-OS/pull/4)  
 **Reviewed branch:** `security/wrk06-webview-assetloader-hardening`  
-**Reviewed head:** `80f01e3868f11a8fe0b18b915fe3076f4cf92f9`  
+**Reviewed head:** `80f01e3868f11a8fe0b18b915c732b0a4f391d68`  
 
 ## Scope
 
