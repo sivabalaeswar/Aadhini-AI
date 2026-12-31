@@ -213,9 +213,6 @@ class CoreModeStore:
         intimacy_key: Optional[bytes] = None,
     ) -> None:
         self._lock = threading.RLock()
-        self._main_db = _open_sqlite(main_db_path)
-        self._intimacy_db = _open_sqlite(intimacy_db_path)
-        self._provider_fn = provider_fn or _default_provider
         persistent_store = str(main_db_path) != ":memory:" or str(intimacy_db_path) != ":memory:"
         if intimacy_key is None and persistent_store:
             raise CoreModeError(
@@ -225,6 +222,9 @@ class CoreModeStore:
             )
         self._test_only_ephemeral_key = intimacy_key is None
         self._cipher = _VaultCipher(intimacy_key if intimacy_key is not None else secrets.token_bytes(32))
+        self._main_db = _open_sqlite(main_db_path)
+        self._intimacy_db = _open_sqlite(intimacy_db_path)
+        self._provider_fn = provider_fn or _default_provider
         self._session_epoch = 1
         # Intimacy interactive unlocks stay ephemeral in memory for the live session only
         # and are cleared on app close/reopen (`reset_session`).
