@@ -26,10 +26,10 @@ Added `migrate_legacy_intimacy_rows_staged` for fixture/disposable-copy migratio
 - Existing missing-key fail-closed and session-reset regression tests retained.
 
 ## Limits / acceptance gates
-- CI for this branch is pending at checkpoint time; no test pass is claimed until exact-head workflow is green and logs reviewed.
+- Exact-head code/test CI passed: Actions run 52887736312 on commit `e70ce7d092bbab37b52e73a2a5d2f44ac1125e03` — compile PASS; full suite **40 tests, OK**. Pull-request validation run 52887742422 also passed the same suite. Gateway workflow run 52887742441 passed Gateway unit/mocked integration tests after installing the pinned Core crypto dependency. The final documentation/workflow head is `4842297af8b7f6b46e1be27fb03644cf16505169`; the code/test head is independently CI-verified, and the latest workflow-only commit also triggered fresh CI.
 - These are disposable fixture tests only. No user DB, WAL/SHM, production data, Android device, Keystore, live Termux service, port, APK or production runtime touched.
 - Production SQLCipher / encryption-at-rest, Android Keystore key broker, backups, key rotation, schema-version compatibility and actual Core integration are not proven here.
 - Source deletion happens only after all source candidates are verified, but cross-database power-loss behavior must still be tested on supported storage/filesystem and SQLCipher configuration before production.
 - No production migration is authorized. The migration function must be invoked only against backed-up disposable copies until WRK-06 and WRK-05F gates pass.
 
-**Disposition:** staged recovery implementation added; pending exact-head CI, independent review, Tier-3 failure-injection coverage and WRK-06 key-custody/runtime gates. WRK-05B remains NOT ACCEPTED; do not merge or run against user data.
+**Disposition:** staged recovery implementation added; code/test head passed 40/40 and Gateway workflow passed. Independent review, broader Tier-3 failure-injection, SQLCipher/runtime compatibility, Android Keystore key custody and device gates remain pending. WRK-05B remains NOT ACCEPTED; do not merge or run against user data.
