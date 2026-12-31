@@ -1948,8 +1948,57 @@ def migrate_legacy_intimacy_rows_staged(
         if candidates:
             main_conn.execute("BEGIN IMMEDIATE")
             try:
+                # Re-read the live source rows under the write lock. The earlier
+                # candidate snapshot alone is not sufficient: a concurrent writer
+                # could otherwise change/add a row after staging and before delete.
+                expected_by_table: Dict[str, set[str]] = {}
+                for source_table, source_id, original_row in candidates:
+                    current = main_conn.execute(
+                        f"SELECT * FROM {source_table} WHERE id=?",
+                        (int(source_id),),
+                    ).fetchone()
+                    if current is None or _canonical_json_hash(dict(current)) != _canonical_json_hash(original_row):
+                        raise CoreModeError(
+                            "migration_source_changed",
+                            "Legacy Intimacy source changed during final verification; no source rows were deleted.",
+                            409,
+                        )
+                    expected_by_table.setdefault(source_table, set()).add(source_id)
+
+                for source_table, expected_ids in expected_by_table.items():
+                    cols = {r["name"] for r in main_conn.execute(f"PRAGMA table_info({source_table})").fetchall()}
+                    if source_table == "conversation_messages":
+                        mode_col = "mode" if "mode" in cols else ("mode_used" if "mode_used" in cols else None)
+                        if mode_col is None:
+                            raise CoreModeError("migration_source_changed", "Legacy message mode column disappeared.", 409)
+                        current_ids = {
+                            str(r["id"]) for r in main_conn.execute(
+                                f"SELECT id FROM {source_table} WHERE LOWER({mode_col})='intimacy'"
+                            ).fetchall()
+                        }
+                    else:
+                        current_ids = {
+                            str(r["id"]) for r in main_conn.execute(
+                                "SELECT id FROM memory_items WHERE LOWER(category)='intimacy'"
+                            ).fetchall()
+                        }
+                    if current_ids != expected_ids:
+                        raise CoreModeError(
+                            "migration_source_changed",
+                            "Legacy Intimacy source set changed during migration; no source rows were deleted.",
+                            409,
+                        )
+
+                deleted = 0
                 for source_table, source_id, _row in candidates:
-                    main_conn.execute(f"DELETE FROM {source_table} WHERE id=?", (int(source_id),))
+                    cur = main_conn.execute(f"DELETE FROM {source_table} WHERE id=?", (int(source_id),))
+                    deleted += cur.rowcount
+                if deleted != len(candidates):
+                    raise CoreModeError(
+                        "migration_source_changed",
+                        "Not all staged source rows were deleted; transaction rolled back.",
+                        409,
+                    )
                 main_conn.execute("COMMIT")
             except Exception:
                 main_conn.execute("ROLLBACK")
