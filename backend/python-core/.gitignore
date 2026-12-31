@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+*.key
+*.pem
+*.p12
+*.pfx
+.venv/
+venv/
