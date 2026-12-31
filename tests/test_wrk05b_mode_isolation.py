@@ -21,6 +21,7 @@ from backend.core_mode_isolation import (
     NON_INTERACTIVE_ACTIVATION_SOURCES,
     make_core_handler,
     migrate_legacy_core_tables,
+    migrate_legacy_intimacy_rows_staged,
 )
 from gateway_server import Gateway, Handler
 
@@ -362,64 +363,125 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             2,
         )
 
-    def test_08_legacy_intimacy_migration_fails_closed_without_mutating_source(self):
+    def test_08_staged_intimacy_migration_recovers_after_interrupted_copy(self):
         key = os.urandom(32)
         with tempfile.TemporaryDirectory() as tmp:
             main_path = Path(tmp) / "legacy_core.db"
-            int_path = Path(tmp) / "intimacy_vault.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
             conn = sqlite3.connect(str(main_path))
             conn.executescript(
                 """
-                CREATE TABLE session_state (id INTEGER PRIMARY KEY, current_mode TEXT NOT NULL);
-                INSERT INTO session_state(id, current_mode) VALUES (1, 'companion');
                 CREATE TABLE conversation_messages (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    conversation_id TEXT,
                     mode TEXT NOT NULL,
                     role TEXT NOT NULL,
                     content TEXT NOT NULL,
                     created_at REAL NOT NULL
                 );
-                INSERT INTO conversation_messages(mode, role, content, created_at)
-                VALUES ('companion', 'user', 'Vanakkam legacy', 100.0),
-                       ('intimacy', 'user', 'Secret legacy intimacy turn', 101.0);
+                INSERT INTO conversation_messages(conversation_id, mode, role, content, created_at)
+                VALUES ('old-conv', 'intimacy', 'user', 'private message alpha', 101.0);
                 CREATE TABLE memory_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    conversation_id TEXT,
                     category TEXT NOT NULL,
                     content TEXT NOT NULL,
-                    source TEXT NOT NULL,
-                    expires_at REAL NULL,
+                    pinned INTEGER NOT NULL DEFAULT 0,
+                    expires_at REAL,
                     created_at REAL NOT NULL
                 );
-                INSERT INTO memory_items(category, content, source, expires_at, created_at)
-                VALUES ('general', 'User drinks filter coffee', 'chat', NULL, 100.0),
-                       ('intimacy', 'Secret legacy intimacy memory', 'chat', NULL, 101.0);
+                INSERT INTO memory_items(conversation_id, category, content, pinned, expires_at, created_at)
+                VALUES ('old-conv', 'intimacy', 'private memory beta', 1, NULL, 102.0);
                 """
             )
             conn.commit()
             conn.close()
 
-            with self.assertRaises(CoreModeError) as blocked:
-                migrate_legacy_core_tables(main_path, int_path, intimacy_key=key)
-            self.assertEqual(blocked.exception.code, "migration_requires_review")
-            check = sqlite3.connect(str(main_path))
+            def interrupt(stage, table, count):
+                if stage == "after_stage" and count == 1:
+                    raise RuntimeError("simulated process interruption")
+
+            with self.assertRaises(RuntimeError):
+                migrate_legacy_intimacy_rows_staged(
+                    main_path, vault_path, intimacy_key=key, _failure_hook=interrupt
+                )
+
+            source = sqlite3.connect(str(main_path))
             try:
-                self.assertEqual(check.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 2)
-                self.assertEqual(check.execute("SELECT COUNT(*) FROM memory_items").fetchone()[0], 2)
-                self.assertEqual(
-                    check.execute("SELECT content FROM conversation_messages WHERE mode='intimacy'").fetchone()[0],
-                    "Secret legacy intimacy turn",
-                )
-                self.assertEqual(
-                    check.execute("SELECT content FROM memory_items WHERE category='intimacy'").fetchone()[0],
-                    "Secret legacy intimacy memory",
-                )
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 1)
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM memory_items").fetchone()[0], 1)
             finally:
-                check.close()
-            vault = sqlite3.connect(str(int_path))
+                source.close()
+
+            vault = sqlite3.connect(str(vault_path))
             try:
-                self.assertEqual(vault.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(), [])
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 0)
+                self.assertNotIn(
+                    b"private message alpha",
+                    vault.execute("SELECT sealed_content FROM intimacy_messages").fetchone()[0],
+                )
             finally:
                 vault.close()
+
+            resumed = migrate_legacy_intimacy_rows_staged(main_path, vault_path, intimacy_key=key)
+            self.assertEqual(resumed["staged"], 1)
+            self.assertEqual(resumed["reused_receipts"], 1)
+            self.assertEqual(resumed["verified"], 2)
+            self.assertEqual(resumed["source_rows_deleted"], 2)
+
+            source = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 0)
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM memory_items").fetchone()[0], 0)
+            finally:
+                source.close()
+            vault = sqlite3.connect(str(vault_path))
+            try:
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 2)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 1)
+            finally:
+                vault.close()
+
+    def test_08b_staged_migration_refuses_changed_source_after_receipt(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.execute(
+                "CREATE TABLE conversation_messages(id INTEGER PRIMARY KEY, mode TEXT, role TEXT, content TEXT, created_at REAL)"
+            )
+            conn.execute(
+                "INSERT INTO conversation_messages VALUES(1, 'intimacy', 'user', 'original', 1.0)"
+            )
+            conn.commit()
+            conn.close()
+
+            def interrupt(stage, table, count):
+                if stage == "after_stage":
+                    raise RuntimeError("stop after receipt")
+
+            with self.assertRaises(RuntimeError):
+                migrate_legacy_intimacy_rows_staged(
+                    main_path, vault_path, intimacy_key=key, _failure_hook=interrupt
+                )
+            conn = sqlite3.connect(str(main_path))
+            conn.execute("UPDATE conversation_messages SET content='mutated' WHERE id=1")
+            conn.commit()
+            conn.close()
+
+            with self.assertRaises(CoreModeError) as changed:
+                migrate_legacy_intimacy_rows_staged(main_path, vault_path, intimacy_key=key)
+            self.assertEqual(changed.exception.code, "migration_source_changed")
+            conn = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(conn.execute("SELECT content FROM conversation_messages WHERE id=1").fetchone()[0], "mutated")
+            finally:
+                conn.close()
+
 
     def test_09_persistent_store_requires_externally_provisioned_key(self):
         with tempfile.TemporaryDirectory() as tmp:
