@@ -1735,6 +1735,231 @@ class CoreModeStore:
             )
 
 
+def migrate_legacy_intimacy_rows_staged(
+    legacy_db_path: str | Path,
+    intimacy_db_path: str | Path,
+    *,
+    intimacy_key: bytes,
+    _failure_hook: Optional[Callable[[str, str, int], None]] = None,
+) -> Dict[str, int]:
+    """Recoverable two-database Intimacy migration for disposable/approved copies.
+
+    Each encrypted destination row and its receipt commit together in the vault DB.
+    Only after every source row has a matching, decryptable receipt are all source
+    Intimacy rows deleted in one transaction in the legacy DB. A crash before that
+    final transaction leaves source rows intact; rerun verifies receipts and resumes.
+    """
+    cipher = _VaultCipher(intimacy_key)
+    main_conn = _open_sqlite(legacy_db_path)
+    vault_conn = _open_sqlite(intimacy_db_path)
+    main_conn.execute("PRAGMA synchronous=FULL")
+    vault_conn.execute("PRAGMA synchronous=FULL")
+    try:
+        vault_conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS intimacy_conversations (
+                conversation_id TEXT PRIMARY KEY,
+                vault_scope TEXT NOT NULL DEFAULT 'intimacy' CHECK(vault_scope = 'intimacy'),
+                created_at REAL NOT NULL,
+                updated_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS intimacy_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id TEXT NOT NULL,
+                vault_scope TEXT NOT NULL DEFAULT 'intimacy' CHECK(vault_scope = 'intimacy'),
+                role TEXT NOT NULL,
+                nonce BLOB NOT NULL,
+                sealed_content BLOB NOT NULL,
+                mac BLOB NOT NULL,
+                mode_used TEXT NOT NULL,
+                request_id TEXT,
+                created_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS intimacy_memory_items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id TEXT NOT NULL,
+                scope_type TEXT NOT NULL DEFAULT 'intimacy_vault',
+                vault_scope TEXT NOT NULL DEFAULT 'intimacy' CHECK(vault_scope = 'intimacy'),
+                category TEXT NOT NULL DEFAULT 'intimacy_note',
+                nonce BLOB NOT NULL,
+                sealed_content BLOB NOT NULL,
+                mac BLOB NOT NULL,
+                pinned INTEGER NOT NULL DEFAULT 0,
+                expires_at REAL NULL,
+                created_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS intimacy_migration_receipts (
+                source_table TEXT NOT NULL,
+                source_id TEXT NOT NULL,
+                source_hash TEXT NOT NULL,
+                destination_table TEXT NOT NULL,
+                destination_id INTEGER NOT NULL,
+                created_at REAL NOT NULL,
+                PRIMARY KEY(source_table, source_id)
+            );
+            """
+        )
+        tables = {
+            row["name"] for row in main_conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        candidates: List[Tuple[str, str, Dict[str, Any]]] = []
+        if "conversation_messages" in tables:
+            cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(conversation_messages)").fetchall()}
+            mode_col = "mode" if "mode" in cols else ("mode_used" if "mode_used" in cols else None)
+            if mode_col and {"id", "role", "content"}.issubset(cols):
+                rows = main_conn.execute(
+                    f"SELECT * FROM conversation_messages WHERE LOWER({mode_col})='intimacy' ORDER BY id"
+                ).fetchall()
+                for row in rows:
+                    d = dict(row)
+                    candidates.append(("conversation_messages", str(d["id"]), d))
+        if "memory_items" in tables:
+            cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(memory_items)").fetchall()}
+            if {"id", "category", "content"}.issubset(cols):
+                rows = main_conn.execute(
+                    "SELECT * FROM memory_items WHERE LOWER(category)='intimacy' ORDER BY id"
+                ).fetchall()
+                for row in rows:
+                    candidates.append(("memory_items", str(row["id"]), dict(row)))
+
+        staged = 0
+        reused = 0
+        for source_table, source_id, row in candidates:
+            source_hash = _canonical_json_hash(row)
+            receipt = vault_conn.execute(
+                "SELECT source_hash, destination_table, destination_id FROM intimacy_migration_receipts WHERE source_table=? AND source_id=?",
+                (source_table, source_id),
+            ).fetchone()
+            if receipt is not None:
+                if receipt["source_hash"] != source_hash:
+                    raise CoreModeError(
+                        "migration_source_changed",
+                        "A staged Intimacy source row changed after its receipt was written; source deletion is blocked.",
+                        409,
+                    )
+                dest = vault_conn.execute(
+                    f"SELECT nonce, sealed_content FROM {receipt['destination_table']} WHERE id=?",
+                    (receipt["destination_id"],),
+                ).fetchone()
+                if dest is None:
+                    raise CoreModeError(
+                        "migration_destination_missing",
+                        "A staged Intimacy destination row is missing; source deletion is blocked.",
+                        409,
+                    )
+                clear = cipher.unseal(bytes(dest["nonce"]), bytes(dest["sealed_content"]), b"")
+                if clear != str(row["content"]):
+                    raise CoreModeError(
+                        "migration_parity_failed",
+                        "Staged Intimacy content did not match its source; source deletion is blocked.",
+                        409,
+                    )
+                reused += 1
+                continue
+
+            raw_cid = row.get("conversation_id") if isinstance(row, dict) else None
+            conversation_id = raw_cid or "__legacy_intimacy_migrated__"
+            if conversation_id == LEGACY_DEFAULT_CONVERSATION_ID:
+                conversation_id = "__legacy_intimacy_migrated__"
+            created_at = float(row.get("created_at") or time.time())
+            nonce, sealed, mac = cipher.seal(str(row["content"]))
+            vault_conn.execute("BEGIN IMMEDIATE")
+            try:
+                vault_conn.execute(
+                    "INSERT OR IGNORE INTO intimacy_conversations(conversation_id, vault_scope, created_at, updated_at) VALUES (?, 'intimacy', ?, ?)",
+                    (conversation_id, created_at, created_at),
+                )
+                if source_table == "conversation_messages":
+                    cur = vault_conn.execute(
+                        """INSERT INTO intimacy_messages(
+                            conversation_id, vault_scope, role, nonce, sealed_content, mac,
+                            mode_used, request_id, created_at
+                        ) VALUES (?, 'intimacy', ?, ?, ?, ?, 'intimacy', NULL, ?)""",
+                        (conversation_id, row["role"], nonce, sealed, mac, created_at),
+                    )
+                    destination_table = "intimacy_messages"
+                else:
+                    cur = vault_conn.execute(
+                        """INSERT INTO intimacy_memory_items(
+                            conversation_id, scope_type, vault_scope, category,
+                            nonce, sealed_content, mac, pinned, expires_at, created_at
+                        ) VALUES (?, 'intimacy_vault', 'intimacy', ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            conversation_id,
+                            str(row.get("category") or "intimacy_note"),
+                            nonce,
+                            sealed,
+                            mac,
+                            int(row.get("pinned") or 0),
+                            row.get("expires_at"),
+                            created_at,
+                        ),
+                    )
+                    destination_table = "intimacy_memory_items"
+                destination_id = int(cur.lastrowid)
+                vault_conn.execute(
+                    """INSERT INTO intimacy_migration_receipts(
+                        source_table, source_id, source_hash, destination_table, destination_id, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?)""",
+                    (source_table, source_id, source_hash, destination_table, destination_id, time.time()),
+                )
+                vault_conn.execute("COMMIT")
+            except Exception:
+                vault_conn.execute("ROLLBACK")
+                raise
+            # Verify persisted ciphertext after commit, not just the in-memory value.
+            check = vault_conn.execute(
+                f"SELECT nonce, sealed_content FROM {destination_table} WHERE id=?",
+                (destination_id,),
+            ).fetchone()
+            if check is None or cipher.unseal(bytes(check["nonce"]), bytes(check["sealed_content"]), b"") != str(row["content"]):
+                raise CoreModeError(
+                    "migration_parity_failed",
+                    "Persisted Intimacy destination failed content verification; source rows were retained.",
+                    409,
+                )
+            staged += 1
+            if _failure_hook is not None:
+                _failure_hook("after_stage", source_table, int(source_id))
+
+        # Re-read every source row and validate its receipt and decrypted destination.
+        # No source row is deleted unless the complete candidate set passes this phase.
+        verified = 0
+        for source_table, source_id, row in candidates:
+            receipt = vault_conn.execute(
+                "SELECT source_hash, destination_table, destination_id FROM intimacy_migration_receipts WHERE source_table=? AND source_id=?",
+                (source_table, source_id),
+            ).fetchone()
+            if receipt is None or receipt["source_hash"] != _canonical_json_hash(row):
+                raise CoreModeError("migration_receipt_missing", "Migration receipt verification failed; source rows were retained.", 409)
+            dest = vault_conn.execute(
+                f"SELECT nonce, sealed_content FROM {receipt['destination_table']} WHERE id=?",
+                (receipt["destination_id"],),
+            ).fetchone()
+            if dest is None or cipher.unseal(bytes(dest["nonce"]), bytes(dest["sealed_content"]), b"") != str(row["content"]):
+                raise CoreModeError("migration_parity_failed", "Final vault verification failed; source rows were retained.", 409)
+            verified += 1
+
+        if _failure_hook is not None:
+            _failure_hook("before_source_delete", "", verified)
+
+        if candidates:
+            main_conn.execute("BEGIN IMMEDIATE")
+            try:
+                for source_table, source_id, _row in candidates:
+                    main_conn.execute(f"DELETE FROM {source_table} WHERE id=?", (int(source_id),))
+                main_conn.execute("COMMIT")
+            except Exception:
+                main_conn.execute("ROLLBACK")
+                raise
+        return {"staged": staged, "reused_receipts": reused, "verified": verified, "source_rows_deleted": len(candidates)}
+    finally:
+        main_conn.close()
+        vault_conn.close()
+
+
 def migrate_legacy_core_tables(
     legacy_db_path: str | Path,
     intimacy_db_path: str | Path,
@@ -1784,12 +2009,30 @@ def migrate_legacy_core_tables(
                 intimacy_rows += int(main_conn.execute(
                     "SELECT COUNT(*) FROM memory_items WHERE LOWER(category)='intimacy'"
                 ).fetchone()[0])
+        intimacy_migration = {"staged": 0, "reused_receipts": 0, "verified": 0, "source_rows_deleted": 0}
         if intimacy_rows:
-            raise CoreModeError(
-                "migration_requires_review",
-                "Legacy Intimacy rows detected. Migration refused before mutation because cross-database atomicity and recovery are not yet proven.",
-                409,
+            intimacy_migration = migrate_legacy_intimacy_rows_staged(
+                legacy_db_path,
+                intimacy_db_path,
+                intimacy_key=intimacy_key,
             )
+            remaining_messages = 0
+            remaining_memories = 0
+            if "conversation_messages" in tables:
+                cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(conversation_messages)").fetchall()}
+                mode_col = "mode" if "mode" in cols else ("mode_used" if "mode_used" in cols else None)
+                if mode_col:
+                    remaining_messages = int(main_conn.execute(
+                        f"SELECT COUNT(*) FROM conversation_messages WHERE LOWER({mode_col})='intimacy'"
+                    ).fetchone()[0])
+            if "memory_items" in tables:
+                cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(memory_items)").fetchall()}
+                if "category" in cols:
+                    remaining_memories = int(main_conn.execute(
+                        "SELECT COUNT(*) FROM memory_items WHERE LOWER(category)='intimacy'"
+                    ).fetchone()[0])
+            if remaining_messages or remaining_memories:
+                raise CoreModeError("migration_incomplete", "Legacy Intimacy source rows remain; standard migration is blocked.", 409)
         int_conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS intimacy_conversations (
@@ -2080,6 +2323,7 @@ def migrate_legacy_core_tables(
             "migrated_memories": migrated_memories,
             "quarantined_intimacy_messages": quarantined_intimacy_messages,
             "quarantined_intimacy_memories": quarantined_intimacy_memories,
+            "intimacy_migration": intimacy_migration,
             "tables_migrated": sorted(tables),
         }
     finally:
