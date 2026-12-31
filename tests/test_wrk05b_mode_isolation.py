@@ -440,6 +440,8 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             vault = sqlite3.connect(str(vault_path))
             try:
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 2)
+                self.assertEqual(vault.execute("SELECT request_id FROM intimacy_messages").fetchone()[0], "int-req")
+                self.assertEqual(vault.execute("SELECT source FROM intimacy_memory_items").fetchone()[0], "chat")
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 1)
             finally:
@@ -498,11 +500,12 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
                     mode TEXT NOT NULL,
                     role TEXT NOT NULL,
                     content TEXT NOT NULL,
+                    request_id TEXT,
                     created_at REAL NOT NULL
                 );
-                INSERT INTO conversation_messages(mode, role, content, created_at)
-                VALUES ('work', 'user', 'standard message', 10.0),
-                       ('intimacy', 'user', 'private staged message', 11.0);
+                INSERT INTO conversation_messages(mode, role, content, request_id, created_at)
+                VALUES ('work', 'user', 'standard message', 'std-req', 10.0),
+                       ('intimacy', 'user', 'private staged message', 'int-req', 11.0);
                 CREATE TABLE memory_items(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     category TEXT NOT NULL,
