@@ -15,7 +15,7 @@
 
 ## 2. Evidence status
 - Source changes are committed on an isolated correction branch; the original Antigravity candidate branch is unchanged.
-- GitHub Actions run was queued/in progress at checkpoint creation. No test pass is claimed until the exact latest branch head completes successfully and logs are inspected.
+- Exact-head GitHub Actions run 52886999994 on commit `22f47591566c653d6f6e5e24ab053e51a0b69e66` completed SUCCESS: Python compilation PASS; full unittest discovery **38 tests, OK** (Python 3.13.18, cryptography 46.0.4). This is isolated CI evidence only; no physical-device or production evidence.
 - Tier-3 migration parity/crash-recovery is intentionally NOT claimed. The current correction blocks unsafe Intimacy migration rather than pretending the cross-database migration is safe.
 - Android Keystore key provisioning is NOT integrated into Python Core. The externally provisioned key parameter is a boundary only; durable Android Keystore custody, authenticated IPC and runtime integration remain WRK-06 dependencies.
 - Physical-device evidence is not supplied for this correction branch.
@@ -30,4 +30,4 @@
 ## 4. Safety / disposition
 No live Termux service, production DB/WAL/SHM, secrets, key material, APK, physical device, production port, deployment or runtime integration was accessed or changed. The only files changed are the isolated branch source, tests, dependency/CI files and this evidence report.
 
-**Disposition: F-01/F-02 are addressed in source pending exact-head CI and review. F-03 is safely blocked pending a proper staged migration implementation; it is not complete. WRK-05B remains NOT ACCEPTED / CORRECTIONS IN PROGRESS. No merge or production integration is authorized.**
+**Disposition: F-01/F-02 are addressed in source and the correction suite passed CI on the cited exact commit. F-03 is safely blocked pending a proper staged migration implementation; it is not complete. Independent review and WRK-06 key-custody evidence remain pending. WRK-05B remains NOT ACCEPTED / CORRECTIONS IN PROGRESS. No merge or production integration is authorized.**
