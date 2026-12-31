@@ -542,6 +542,42 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             finally:
                 vault.close()
 
+    def test_08d_source_changed_before_delete_is_rechecked_under_lock(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.execute(
+                "CREATE TABLE conversation_messages(id INTEGER PRIMARY KEY, mode TEXT, role TEXT, content TEXT, created_at REAL)"
+            )
+            conn.execute(
+                "INSERT INTO conversation_messages VALUES(1, 'intimacy', 'user', 'before-stage', 1.0)"
+            )
+            conn.commit()
+            conn.close()
+
+            def mutate_before_delete(stage, table, count):
+                if stage == "before_source_delete":
+                    changed = sqlite3.connect(str(main_path))
+                    changed.execute("UPDATE conversation_messages SET content='concurrent-change' WHERE id=1")
+                    changed.commit()
+                    changed.close()
+
+            with self.assertRaises(CoreModeError) as changed:
+                migrate_legacy_intimacy_rows_staged(
+                    main_path, vault_path, intimacy_key=key, _failure_hook=mutate_before_delete
+                )
+            self.assertEqual(changed.exception.code, "migration_source_changed")
+            conn = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(
+                    conn.execute("SELECT content FROM conversation_messages WHERE id=1").fetchone()[0],
+                    "concurrent-change",
+                )
+            finally:
+                conn.close()
+
     def test_09_persistent_store_requires_externally_provisioned_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             main_path = Path(tmp) / "core.db"
