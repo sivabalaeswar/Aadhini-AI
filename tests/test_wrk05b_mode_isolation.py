@@ -263,11 +263,11 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
         # Simulate app close & reopen inside the same live Core process.
         reset_res = self.store.reset_session(request_id="rst-1", reason="app_close_reopen")
         self.assertEqual(reset_res["active_mode"], "normal")
-        self.assertEqual(reset_res["global_default_mode"], "normal")
+        self.assertEqual(reset_res["global_default_mode"], "work")
         self.assertFalse(reset_res["intimacy_active"])
         self.assertFalse(reset_res["intimacy_resumed"])
 
-        self.assertEqual(self.store.get_default_mode()["global_default_mode"], "normal")
+        self.assertEqual(self.store.get_default_mode()["global_default_mode"], "work")
         conv_state = self.store.get_conversation_mode("conv-int-reset")
         self.assertEqual(conv_state["effective_mode"], "normal")
         self.assertFalse(conv_state["intimacy_active"])
@@ -362,7 +362,7 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             2,
         )
 
-    def test_08_legacy_migration_covers_messages_and_memories_non_destructively(self):
+    def test_08_legacy_intimacy_migration_fails_closed_without_mutating_source(self):
         key = os.urandom(32)
         with tempfile.TemporaryDirectory() as tmp:
             main_path = Path(tmp) / "legacy_core.db"
@@ -398,47 +398,38 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             conn.commit()
             conn.close()
 
-            report = migrate_legacy_core_tables(main_path, int_path, intimacy_key=key)
-            self.assertEqual(report["normalized_global_default"], "normal")
-            self.assertEqual(report["migrated_messages"], 1)
-            self.assertEqual(report["migrated_memories"], 1)
-            self.assertEqual(report["quarantined_intimacy_messages"], 1)
-            self.assertEqual(report["quarantined_intimacy_memories"], 1)
-
-            store = CoreModeStore(main_path, int_path, intimacy_key=key)
+            with self.assertRaises(CoreModeError) as blocked:
+                migrate_legacy_core_tables(main_path, int_path, intimacy_key=key)
+            self.assertEqual(blocked.exception.code, "migration_requires_review")
+            check = sqlite3.connect(str(main_path))
             try:
-                self.assertEqual(store.get_default_mode()["global_default_mode"], "normal")
-                std_hist = store.get_conversation_history(
-                    LEGACY_DEFAULT_CONVERSATION_ID, requesting_mode="normal"
+                self.assertEqual(check.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 2)
+                self.assertEqual(check.execute("SELECT COUNT(*) FROM memory_items").fetchone()[0], 2)
+                self.assertEqual(
+                    check.execute("SELECT content FROM conversation_messages WHERE mode='intimacy'").fetchone()[0],
+                    "Secret legacy intimacy turn",
                 )
-                self.assertEqual(len(std_hist), 1)
-                self.assertEqual(std_hist[0]["content"], "Vanakkam legacy")
-                self.assertEqual(std_hist[0]["mode_used"], "normal")
-                std_mems = store.list_memories(requesting_mode="normal")
-                self.assertEqual([m["content"] for m in std_mems], ["User drinks filter coffee"])
-
-                # Continued chats on the migrated DB must succeed without NOT NULL constraint traps.
-                res = store.chat(
-                    conversation_id=LEGACY_DEFAULT_CONVERSATION_ID,
-                    message="Legacy follow-up",
-                    is_legacy_endpoint=True,
-                    request_id="post-mig-leg",
+                self.assertEqual(
+                    check.execute("SELECT content FROM memory_items WHERE category='intimacy'").fetchone()[0],
+                    "Secret legacy intimacy memory",
                 )
-                self.assertEqual(res["mode"], "normal")
-
-                # Quarantined Intimacy row requires explicit interactive unlock to read.
-                store.switch_conversation_mode(
-                    "__legacy_intimacy_migrated__",
-                    mode="intimacy",
-                    activation_source="user_interactive",
-                    request_id="mig-int-unlock",
-                )
-                int_hist = store.get_conversation_history(
-                    "__legacy_intimacy_migrated__", requesting_mode="intimacy"
-                )
-                self.assertEqual([m["content"] for m in int_hist], ["Secret legacy intimacy turn"])
             finally:
-                store.close()
+                check.close()
+            vault = sqlite3.connect(str(int_path))
+            try:
+                self.assertEqual(vault.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(), [])
+            finally:
+                vault.close()
+
+    def test_09_persistent_store_requires_externally_provisioned_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "core.db"
+            vault_path = Path(tmp) / "vault.db"
+            with self.assertRaises(CoreModeError) as blocked:
+                CoreModeStore(main_path, vault_path)
+            self.assertEqual(blocked.exception.code, "key_unavailable")
+            self.assertFalse(main_path.exists())
+            self.assertFalse(vault_path.exists())
 
 
 class WRK05BLoopbackHTTPTests(unittest.TestCase):
