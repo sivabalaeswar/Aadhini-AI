@@ -1824,6 +1824,44 @@ def migrate_legacy_intimacy_rows_staged(
                 for row in rows:
                     candidates.append(("memory_items", str(row["id"]), dict(row)))
 
+        def destination_matches(destination_table: str, destination_id: int, source_table: str, source_row: Dict[str, Any]) -> bool:
+            if destination_table not in {"intimacy_messages", "intimacy_memory_items"}:
+                return False
+            dest = vault_conn.execute(
+                f"SELECT * FROM {destination_table} WHERE id=?",
+                (destination_id,),
+            ).fetchone()
+            if dest is None:
+                return False
+            try:
+                clear = cipher.unseal(bytes(dest["nonce"]), bytes(dest["sealed_content"]), b"")
+            except Exception:
+                return False
+            if clear != str(source_row["content"]):
+                return False
+            if source_table == "conversation_messages":
+                return (
+                    destination_table == "intimacy_messages"
+                    and dest["role"] == source_row["role"]
+                    and dest["mode_used"] == "intimacy"
+                    and float(dest["created_at"]) == float(source_row.get("created_at") or dest["created_at"])
+                )
+            source_expiry = source_row.get("expires_at")
+            dest_expiry = dest["expires_at"]
+            expiry_matches = (
+                source_expiry is None and dest_expiry is None
+            ) or (
+                source_expiry is not None and dest_expiry is not None
+                and float(source_expiry) == float(dest_expiry)
+            )
+            return (
+                destination_table == "intimacy_memory_items"
+                and dest["category"] == str(source_row.get("category") or "intimacy_note")
+                and int(dest["pinned"]) == int(source_row.get("pinned") or 0)
+                and expiry_matches
+                and float(dest["created_at"]) == float(source_row.get("created_at") or dest["created_at"])
+            )
+
         staged = 0
         reused = 0
         for source_table, source_id, row in candidates:
@@ -1839,21 +1877,12 @@ def migrate_legacy_intimacy_rows_staged(
                         "A staged Intimacy source row changed after its receipt was written; source deletion is blocked.",
                         409,
                     )
-                dest = vault_conn.execute(
-                    f"SELECT nonce, sealed_content FROM {receipt['destination_table']} WHERE id=?",
-                    (receipt["destination_id"],),
-                ).fetchone()
-                if dest is None:
-                    raise CoreModeError(
-                        "migration_destination_missing",
-                        "A staged Intimacy destination row is missing; source deletion is blocked.",
-                        409,
-                    )
-                clear = cipher.unseal(bytes(dest["nonce"]), bytes(dest["sealed_content"]), b"")
-                if clear != str(row["content"]):
+                if not destination_matches(
+                    receipt["destination_table"], int(receipt["destination_id"]), source_table, row
+                ):
                     raise CoreModeError(
                         "migration_parity_failed",
-                        "Staged Intimacy content did not match its source; source deletion is blocked.",
+                        "Staged Intimacy destination content or metadata did not match its source; source deletion is blocked.",
                         409,
                     )
                 reused += 1
@@ -1910,14 +1939,10 @@ def migrate_legacy_intimacy_rows_staged(
                 vault_conn.execute("ROLLBACK")
                 raise
             # Verify persisted ciphertext after commit, not just the in-memory value.
-            check = vault_conn.execute(
-                f"SELECT nonce, sealed_content FROM {destination_table} WHERE id=?",
-                (destination_id,),
-            ).fetchone()
-            if check is None or cipher.unseal(bytes(check["nonce"]), bytes(check["sealed_content"]), b"") != str(row["content"]):
+            if not destination_matches(destination_table, destination_id, source_table, row):
                 raise CoreModeError(
                     "migration_parity_failed",
-                    "Persisted Intimacy destination failed content verification; source rows were retained.",
+                    "Persisted Intimacy destination content or metadata failed verification; source rows were retained.",
                     409,
                 )
             staged += 1
@@ -1934,12 +1959,10 @@ def migrate_legacy_intimacy_rows_staged(
             ).fetchone()
             if receipt is None or receipt["source_hash"] != _canonical_json_hash(row):
                 raise CoreModeError("migration_receipt_missing", "Migration receipt verification failed; source rows were retained.", 409)
-            dest = vault_conn.execute(
-                f"SELECT nonce, sealed_content FROM {receipt['destination_table']} WHERE id=?",
-                (receipt["destination_id"],),
-            ).fetchone()
-            if dest is None or cipher.unseal(bytes(dest["nonce"]), bytes(dest["sealed_content"]), b"") != str(row["content"]):
-                raise CoreModeError("migration_parity_failed", "Final vault verification failed; source rows were retained.", 409)
+            if not destination_matches(
+                receipt["destination_table"], int(receipt["destination_id"]), source_table, row
+            ):
+                raise CoreModeError("migration_parity_failed", "Final vault content/metadata verification failed; source rows were retained.", 409)
             verified += 1
 
         if _failure_hook is not None:
