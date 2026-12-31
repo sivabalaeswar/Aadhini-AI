@@ -39,3 +39,10 @@ Read-only review of the current Aadhini-OS PR #4 source, its Android manifest, W
 ## Safety / decision
 
 This is a source and CI evidence review only. No live service, port, DB/WAL/SHM, secret, key, device, APK install/rollout or production source was touched. PR #4 remains OPEN/DRAFT. **WebView hardening is NOT ACCEPTED yet; authenticated IPC integration remains blocked. Production security sign-off remains NOT GRANTED.**
+
+
+## Follow-up execution — CI trigger unblock attempt
+
+Aadhini-OS base branch `develop` workflow was inspected and confirmed to trigger pull requests only for `main`. A separate workflow-only draft PR [Aadhini-OS #5](https://github.com/sivabalaeswar/Aadhini-OS/pull/5) was created on branch `ci/wrk06-webview-develop-pr-trigger` at `f81e61a62a27a1a34a1064024c403c581993948b`. It changes only `pull_request.branches` to include `develop`. This is intentionally not merged; owner review/merge is required before PR #4 can receive the new base-workflow trigger.
+
+Aadhini-OS PR #4 description and issue discussion were updated with the exact CI result and the PR #5 dependency. No fresh CI run can be triggered for PR #4 until PR #5 is merged by the repository owner. This checkpoint therefore remains blocked on that owner-controlled merge and a subsequent exact-head CI run.
