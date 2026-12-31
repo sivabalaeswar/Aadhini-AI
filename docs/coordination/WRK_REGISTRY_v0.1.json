@@ -382,7 +382,7 @@
       "id": "WRK-07",
       "name": "Aadhini OS Visual UI Studio and live-preview developer workflow",
       "status": "IN_PROGRESS",
-      "status_note": "Initial developer-only browser UI Studio foundation extended with responsive touch-first mobile layout: mobile component and properties drawers, compact preview controls, and pointer-based touch reordering. Desktop layout remains preserved. Mobile implementation is source-updated; JavaScript syntax, browser interaction, physical Android testing and source-preservation validation remain pending.",
+      "status_note": "Responsive mobile UI Studio source and documentation are committed on Aadhini-OS PR #9. Latest Android CI run 52977237080: Gradle assembleDebug PASS (BUILD SUCCESSFUL in 2m40s), but run failed because Android emulator timed out before instrumentation stage. app/build.gradle.kts does not declare androidx.test:runner; workflow was corrected to detect instrumentation suite on host and skip emulator startup when none is configured. Rerun for workflow fix pending.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-OS",
       "branch": "feat/ui-studio-visual-editor",
@@ -392,9 +392,11 @@
         "tools/ui-studio/README.md",
         "Embedded JavaScript parser-level syntax check PASS (31-Dec-2026)",
         "Aadhini-OS UI Studio mobile update on PR #9 branch; commits e17c022fe64dd49084a0bd1a13dc84a5c18dc187, 11d4662d842dc90b8bbe201f6aa78793cb944a88, 43303e0bdbf05bd39490752adc1d32310659d153 (31-Dec-2026)",
-        "Responsive mobile CSS, touch panel controls and pointer-event drag reorder added; physical Android validation not yet performed."
+        "Responsive mobile CSS, touch panel controls and pointer-event drag reorder added; physical Android validation not yet performed.",
+        "CI run 52977237080 on mobile implementation: `gradle --no-daemon assembleDebug` PASS; Android emulator failed to boot (`Timeout waiting for emulator to boot`); no APK artifact step reached.",
+        "Workflow correction commit 2cc279c7e06de6e07faa4fd9aa4aec4c85e1b33e: detect instrumentation runner/test source before launching emulator; current app/build.gradle.kts does not declare androidx.test:runner."
       ],
-      "next_action": "Validate the updated UI Studio on desktop Chrome/Edge and physical Motorola Edge 60 Pro Chrome: import trusted app HTML, open mobile drawers, select/edit/add/delete, touch-reorder, undo/redo and export. Confirm canonical app HTML is unchanged; then update evidence and PR."
+      "next_action": "Verify the CI rerun for commit 2cc279c7e06de6e07faa4fd9aa4aec4c85e1b33e. If APK build and artifact upload pass, inspect artifact and then proceed with browser/mobile UI tests. Keep WRK-07 IN_PROGRESS until browser/device and source-preservation tests pass."
     }
   ],
   "rules": {
