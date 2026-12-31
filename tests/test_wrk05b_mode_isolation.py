@@ -578,6 +578,51 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_08e_destination_metadata_tamper_blocks_source_deletion(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.execute(
+                "CREATE TABLE memory_items(id INTEGER PRIMARY KEY, category TEXT, content TEXT, pinned INTEGER, expires_at REAL, created_at REAL)"
+            )
+            conn.execute(
+                "INSERT INTO memory_items VALUES(1, 'intimacy', 'private memory', 1, NULL, 4.0)"
+            )
+            conn.commit()
+            conn.close()
+
+            def interrupt(stage, table, count):
+                if stage == "after_stage":
+                    raise RuntimeError("stop after encrypted receipt")
+
+            with self.assertRaises(RuntimeError):
+                migrate_legacy_intimacy_rows_staged(
+                    main_path, vault_path, intimacy_key=key, _failure_hook=interrupt
+                )
+            vault = sqlite3.connect(str(vault_path))
+            vault.execute("UPDATE intimacy_memory_items SET pinned=0 WHERE id=1")
+            vault.commit()
+            vault.close()
+
+            with self.assertRaises(CoreModeError) as mismatch:
+                migrate_legacy_intimacy_rows_staged(main_path, vault_path, intimacy_key=key)
+            self.assertEqual(mismatch.exception.code, "migration_parity_failed")
+            source = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM memory_items").fetchone()[0], 1)
+            finally:
+                source.close()
+
+    def test_08f_same_database_path_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "same.db"
+            with self.assertRaises(CoreModeError) as invalid:
+                migrate_legacy_intimacy_rows_staged(path, path, intimacy_key=os.urandom(32))
+            self.assertEqual(invalid.exception.code, "invalid_request")
+            self.assertFalse(path.exists())
+
     def test_09_persistent_store_requires_externally_provisioned_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             main_path = Path(tmp) / "core.db"
