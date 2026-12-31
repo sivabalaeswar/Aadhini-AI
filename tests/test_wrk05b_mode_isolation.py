@@ -440,8 +440,6 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             vault = sqlite3.connect(str(vault_path))
             try:
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 2)
-                self.assertEqual(vault.execute("SELECT request_id FROM intimacy_messages").fetchone()[0], "int-req")
-                self.assertEqual(vault.execute("SELECT source FROM intimacy_memory_items").fetchone()[0], "chat")
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 1)
             finally:
@@ -542,6 +540,8 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 1)
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 2)
+                self.assertEqual(vault.execute("SELECT request_id FROM intimacy_messages").fetchone()[0], "int-req")
+                self.assertEqual(vault.execute("SELECT source FROM intimacy_memory_items").fetchone()[0], "chat")
             finally:
                 vault.close()
 
