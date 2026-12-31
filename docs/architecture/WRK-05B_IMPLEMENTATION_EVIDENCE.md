@@ -48,11 +48,11 @@ Audit performed against existing Android, Gateway, Core, and documented runtime 
      - Atomic mode switch + first `message` execution invoking `_provider_fn` prior to `COMMIT` and rolling back both mode override and chat messages on provider failure, backed by canonical JSON SHA-256 `idempotency_records` (`409 idempotency_conflict` on payload mismatch).
      - One-turn hint (`mode_hint` on `chat`) never persisting or altering `mode_override`.
      - Dedicated `__legacy_default__` slot for legacy `POST /chat` turns, blocking `intimacy` (`403 permission_denied`).
-     - Strict `vault_scope` immutability (`standard` vs `intimacy`) and authenticated stream-cipher encryption (`_VaultCipher`, HMAC-SHA256 CTR + Encrypt-then-MAC) for `intimacy_messages` and `intimacy_memory_items`.
+     - Strict `vault_scope` immutability (`standard` vs `intimacy`) and AES-256-GCM authenticated encryption (`_VaultCipher`, 96-bit nonce; key supplied externally; ephemeral key permitted only for in-memory tests) for `intimacy_messages` and `intimacy_memory_items`.
      - Standard modes query `main_db` only and never enumerate or read Intimacy IDs, dates, quotes, messages, or memories.
-     - Interactive unlock tracking (`_unlocked_intimacy` keyed to in-memory `_session_epoch`) cleared by `reset_session` (`POST /v1/session/reset`) so app close/reopen resets to `normal` without requiring a Core-process restart and blocks Intimacy auto-resumption while preserving Intimacy vault history.
+     - Interactive unlock tracking (`_unlocked_intimacy` keyed to in-memory `_session_epoch`) cleared by `reset_session` (`POST /v1/session/reset`) so the new app session starts in `normal` without overwriting the persistent global default, and blocks Intimacy auto-resumption while preserving Intimacy vault history.
      - Character identity trait pipeline (`propose_identity_trait`, `decide_identity_trait`, `remove_identity_trait`) enforcing non-verbatim abstraction (`400` on quotes/verbatim substrings), storing no Intimacy conversation IDs in `main_db`, requiring `user_interactive` approval (`403` otherwise), and never deleting Intimacy history on rejection or removal.
-     - Non-destructive additive migration helper (`migrate_legacy_core_tables`) updating both `conversation_messages` and `memory_items`, clamping legacy `companion`/`intimacy` global defaults to `normal`, and quarantining any Intimacy-tagged rows into encrypted `intimacy_db`.
+     - Migration helper (`migrate_legacy_core_tables`) requires an externally provisioned stable 32-byte key and refuses, before mutation, if legacy Intimacy message or memory rows are detected. Cross-database copy/delete is not claimed safe; a staged/replay-safe migration remains pending.
 2. **Stateless Gateway Reconciliation ([`gateway_contract.py`](../../gateway_contract.py), [`gateway_server.py`](../../gateway_server.py)):**
    - Removed global `_mode_lock` and eliminated `/mode/switch` + message-only `/chat` calls from `/v1/chat`.
    - Enforces required `conversation_id` on canonical `/v1/chat` (`400 invalid_request`), forwards full request context to Core `POST /v1/chat`, and adds stateless routing for `GET`/`PUT /v1/mode/default`, `GET`/`PUT /v1/conversations/{conversation_id}/mode`, and `POST /v1/session/reset`.
@@ -75,7 +75,7 @@ Audit performed against existing Android, Gateway, Core, and documented runtime 
 - Test suite (`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -v`):
   - **Tier 1 (Unit & Mocked Gateway + Isolated SQLite `CoreModeStore`):** 36 tests (`test_gateway_contract.py`: 15 tests; `test_gateway_server.py`: 13 tests; `test_wrk05b_mode_isolation.py` `WRK05BCoreAuthorityUnitTests`: 8 tests including temp-DB legacy migration).
   - **Tier 2 (Live Local Loopback HTTP `Gateway` <-> `CoreModeHTTPHandler` via `ThreadingHTTPServer` on `127.0.0.1:0`):** 1 multi-step concurrent end-to-end test (`WRK05BLoopbackHTTPTests.test_end_to_end_gateway_core_mode_isolation_and_reset`).
-  - **Result:** 37 passed, 0 failed, 0 errors.
+  - **Result:** Original 37-test local report belongs to the parent candidate and does not cover this correction. The new exact-head CI run is pending; no corrected test-pass claim is made here.
 
 ### C. Device Evidence (Explicit Separation)
 - **Not executed on physical device or live Termux services.**
@@ -85,7 +85,7 @@ Audit performed against existing Android, Gateway, Core, and documented runtime 
 
 ## 5. Unresolved Gaps & Downstream Dependencies
 
-1. **Live Termux Core Deployment & Migration:** `backend/core_mode_isolation.py` reconciles the Core mode authority in-repo; integrating it into the live Termux Core entrypoint and running `migrate_legacy_core_tables` against a backed-up Termux SQLite database remains an operator deployment task outside this branch.
+1. **Live Termux Core Deployment & Migration:** `backend/core_mode_isolation.py` reconciles the Core mode authority in-repo; integrating it into the live Termux Core entrypoint and running `migrate_legacy_core_tables` is currently fail-closed for any legacy Intimacy rows; a staged, crash-recoverable migration with parity and rollback evidence remains required before any data migration.
 2. **Android & WebView Client Wiring:** `MainActivity.kt` L26 still instantiates local `AadhiniCore()` rather than calling Gateway endpoints (`/v1/session/reset` on app launch, client-generated persistent `conversation_id`, and `PUT /v1/conversations/{id}/mode` for explicit user-initiated switches / `activation_source="user_interactive"` for Intimacy).
-3. **Device Keystore Binding:** `_VaultCipher` uses HMAC-SHA256 authenticated stream encryption with an injected `intimacy_key` parameter; binding `intimacy_key` to Android Keystore / OS keyring (per WRK-06) rather than process memory remains a device-security dependency.
+3. **Device Keystore Binding:** `_VaultCipher` uses AES-256-GCM with an externally supplied 32-byte key. Persistent stores fail closed when no key is supplied. In-memory tests may use an ephemeral test-only key. Binding the key to Android Keystore and proving lifecycle/recovery (per WRK-06) remains a device-security dependency.
 4. **Separate WRK Scopes:** WRK-05D (Bridge governance), WRK-05E (full HTTP client retry/deadline harness), and WRK-06 (`X-Aadhini-Auth` IPC authentication and TLS/localhost hardening) remain outside WRK-05B and require integration before production release.
