@@ -382,7 +382,7 @@
       "id": "WRK-07",
       "name": "Aadhini OS Visual UI Studio and live-preview developer workflow",
       "status": "IN_PROGRESS",
-      "status_note": "Initial developer-only browser UI Studio foundation added on Aadhini-OS PR #9. It imports the existing WebView HTML, provides a live preview, viewport presets, click selection, drag reorder, component insertion, basic properties, duplicate/move/delete, undo/redo and separate draft export. Embedded JavaScript syntax check PASS; manual browser interaction, source-preservation test and APK build/device verification remain pending. Not part of the Android APK.",
+      "status_note": "Initial developer-only browser UI Studio foundation extended with responsive touch-first mobile layout: mobile component and properties drawers, compact preview controls, and pointer-based touch reordering. Desktop layout remains preserved. Mobile implementation is source-updated; JavaScript syntax, browser interaction, physical Android testing and source-preservation validation remain pending.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-OS",
       "branch": "feat/ui-studio-visual-editor",
@@ -390,9 +390,11 @@
         "https://github.com/sivabalaeswar/Aadhini-OS/pull/9",
         "tools/ui-studio/index.html",
         "tools/ui-studio/README.md",
-        "Embedded JavaScript parser-level syntax check PASS (31-Dec-2026)"
+        "Embedded JavaScript parser-level syntax check PASS (31-Dec-2026)",
+        "Aadhini-OS UI Studio mobile update on PR #9 branch; commits e17c022fe64dd49084a0bd1a13dc84a5c18dc187, 11d4662d842dc90b8bbe201f6aa78793cb944a88, 43303e0bdbf05bd39490752adc1d32310659d153 (31-Dec-2026)",
+        "Responsive mobile CSS, touch panel controls and pointer-event drag reorder added; physical Android validation not yet performed."
       ],
-      "next_action": "Run the UI Studio locally in a desktop browser using a trusted copy of app/src/main/assets/aadhini_os.html; verify import, selection, add/edit/delete, drag reorder, undo/redo, preview mode and draft export. Confirm the original app asset is unchanged. Then review/port only accepted UI changes through a separate source change and Android build/device tests."
+      "next_action": "Validate the updated UI Studio on desktop Chrome/Edge and physical Motorola Edge 60 Pro Chrome: import trusted app HTML, open mobile drawers, select/edit/add/delete, touch-reorder, undo/redo and export. Confirm canonical app HTML is unchanged; then update evidence and PR."
     }
   ],
   "rules": {
