@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "project": "Aadhini OS",
-  "updated_on": "2026-12-30",
+  "updated_on": "2026-12-31",
   "registry_owner": "Aadhini Organizer (ChatGPT)",
   "source_of_truth": "GitHub main contains the master handoff, canonical repository/WRK registry, decision anchors and verified WRK evidence. Refresh live branches, commits, PRs, issues and CI before every task.",
   "repositories": [
@@ -377,6 +377,22 @@
         "scope": "isolated Python verifier + Gateway-boundary helper + Android canonical request-vector verifier; physical Android-generated canonical vector verification PASS (owner-reported). No HTTP client/pairing/live Core/Gateway integration. WebView source audit shows file-origin document and no actual Gateway request; runtime Origin unverified.",
         "physical_android_vector": "PASS — owner-reported physical Motorola Edge 60 Pro / Termux verification of canonical Android Keystore P-256 vector; tampered body rejected; disposable POC key and JSON vector subsequently deleted by owner."
       }
+    },
+    {
+      "id": "WRK-07",
+      "name": "Aadhini OS Visual UI Studio and live-preview developer workflow",
+      "status": "IN_PROGRESS",
+      "status_note": "Initial developer-only browser UI Studio foundation added on Aadhini-OS PR #9. It imports the existing WebView HTML, provides a live preview, viewport presets, click selection, drag reorder, component insertion, basic properties, duplicate/move/delete, undo/redo and separate draft export. Embedded JavaScript syntax check PASS; manual browser interaction, source-preservation test and APK build/device verification remain pending. Not part of the Android APK.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-OS",
+      "branch": "feat/ui-studio-visual-editor",
+      "evidence": [
+        "https://github.com/sivabalaeswar/Aadhini-OS/pull/9",
+        "tools/ui-studio/index.html",
+        "tools/ui-studio/README.md",
+        "Embedded JavaScript parser-level syntax check PASS (31-Dec-2026)"
+      ],
+      "next_action": "Run the UI Studio locally in a desktop browser using a trusted copy of app/src/main/assets/aadhini_os.html; verify import, selection, add/edit/delete, drag reorder, undo/redo, preview mode and draft export. Confirm the original app asset is unchanged. Then review/port only accepted UI changes through a separate source change and Android build/device tests."
     }
   ],
   "rules": {
