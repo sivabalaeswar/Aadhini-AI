@@ -1750,6 +1750,12 @@ def migrate_legacy_intimacy_rows_staged(
     final transaction leaves source rows intact; rerun verifies receipts and resumes.
     """
     cipher = _VaultCipher(intimacy_key)
+    if str(Path(legacy_db_path).expanduser().resolve()) == str(Path(intimacy_db_path).expanduser().resolve()):
+        raise CoreModeError(
+            "invalid_request",
+            "Legacy Core and Intimacy vault must use separate database files.",
+            400,
+        )
     main_conn = _open_sqlite(legacy_db_path)
     vault_conn = _open_sqlite(intimacy_db_path)
     main_conn.execute("PRAGMA synchronous=FULL")
