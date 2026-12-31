@@ -203,3 +203,18 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 7. WRK-07 — Aadhini OS Visual UI Studio (31 December 2026)
+- **Status: IN_PROGRESS.** A developer-only, dependency-free browser UI Studio has been added in Aadhini-OS draft [PR #9](https://github.com/sivabalaeswar/Aadhini-OS/pull/9), branch `feat/ui-studio-visual-editor` based on `develop` at `1da9057c5a74643065f14ed21073de56db97790c`.
+- Tool files: `tools/ui-studio/index.html` and `tools/ui-studio/README.md`.
+- Initial features: open a trusted local HTML file, live iframe preview, phone/tablet/responsive viewport presets, click-to-select, drag-to-reorder within the same parent, add basic components, edit text and common style properties, duplicate/move/delete, undo/redo and export a separate draft HTML.
+- **Architecture boundary:** this is a local developer tool only; it is not included in the Android APK and does not overwrite the canonical app asset. It does not change Kotlin, AadhiniNative, permissions, Gateway/Core, Termux, databases, keys or ports. The existing Kotlin Activity + WebView + HTML/JS architecture is preserved.
+- **Evidence:** embedded JavaScript syntax parser check PASS. Manual browser interaction, source-preservation test, Android build and physical-device UI verification are pending. The tool is not yet accepted as complete and no exported draft has been promoted into the app.
+- Next: perform desktop-browser validation with the trusted `app/src/main/assets/aadhini_os.html`, verify export and original-source preservation, then review any proposed app UI changes independently.
+
+
+**WRK-07 mobile UI Studio update (31-Dec-2026):** Aadhini-OS PR #9 branch now includes responsive touch-first mobile CSS, mobile Components/Properties drawers, compact preview controls and pointer-event touch reordering. Desktop three-panel layout remains intact at desktop breakpoints. README now documents Android browser usage and clearly marks physical-device validation pending. Implementation commits: `e17c022fe64dd49084a0bd1a13dc84a5c18dc187`, `11d4662d842dc90b8bbe201f6aa78793cb944a88`, `43303e0bdbf05bd39490752adc1d32310659d153`. No app source, APK, Kotlin, bridge, Gateway/Core, Termux service, database, key or production setting was changed. Mobile browser/device testing and JavaScript syntax recheck remain pending; WRK-07 remains IN_PROGRESS and PRs remain draft/unmerged.
+
+
+**WRK-07 CI failure diagnosis and correction (31-Dec-2026):** Android Actions run `52977237080` completed FAILURE, but log confirms `gradle --no-daemon assembleDebug` completed with `BUILD SUCCESSFUL in 2m 40s`. Failure occurred only at emulator startup: `Timeout waiting for emulator to boot`, followed by `adb: device 'emulator-5554' not found`. Source check of `app/build.gradle.kts` confirms no `androidx.test:runner` dependency is declared. Updated Aadhini-OS PR #9 workflow at commit `2cc279c7e06de6e07faa4fd9aa4aec4c85e1b33e` to detect an actual configured instrumentation suite before starting the emulator, avoiding emulator boot for build-only branches. Rerun for the workflow correction has not yet appeared; no CI success or APK artifact is claimed. WRK-07 remains IN_PROGRESS.
