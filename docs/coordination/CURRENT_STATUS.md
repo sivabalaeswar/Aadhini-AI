@@ -203,3 +203,15 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+### WRK-05B correction checkpoint — 31 December 2026
+- Original Antigravity candidate `feat/wrk-05b-mode-isolation` @ `dbd5e7195d16ff346bd8b02a848536fd8e1bcf11` remains preserved and unmodified.
+- Correction branch `fix/wrk-05b-security-reset-migration-v2` latest head `411d0c87690e0c872dc2e534fe7c411e46e51a14`; draft PR #24 targets the candidate's declared G1 base.
+- F-01: custom cipher replaced with AES-256-GCM via pinned cryptography 46.0.4; persistent store fails closed before DB creation without an externally provisioned 32-byte key. In-memory ephemeral key is test-only.
+- F-02: session reset preserves the saved global default while clearing ephemeral Intimacy unlocks and reporting the new active session as Normal.
+- F-03: unsafe legacy Intimacy migration now refuses before mutation if legacy Intimacy rows exist. A staged/idempotent/crash-recoverable migration with parity and rollback remains NOT DONE.
+- CI run 52886999994 SUCCESS on code/test head `22f47591566c653d6f6e5e24ab053e51a0b69e66`: Python compilation PASS; full suite 38 tests OK. Later commits on latest PR head update migration docstring/evidence only; latest-head CI rerun not yet observed.
+- No physical-device, Android Keystore integration, Tier-3 migration, live Core/Gateway or production evidence. WRK-05B remains NOT ACCEPTED / CORRECTIONS IN PROGRESS. PR #24 remains OPEN/DRAFT and must not merge yet.
+
+- **Staged Intimacy migration checkpoint:** isolated branch `fix/wrk-05b-staged-intimacy-migration` with draft PR #26. Stable source IDs + SHA-256 receipts; encrypted destination row and receipt commit together; persisted ciphertext decrypt/parity verification; all candidates verified before source deletion in one legacy DB transaction; rerun reuses receipts; changed-source mismatch blocks deletion. This is a recoverable two-database saga, not cross-DB ACID. Latest staged migration code/test head `ce408cd65d96eeb8d50965fd88fd2cace444f4d2` and schema-aligned follow-up `050fa4f115f947363d1db8b1b5241721cd120cd5`: push run 52888368571 PASS (43 tests OK), PR run 52888374457 PASS (43 tests OK), Gateway run 52888374487 PASS. Final checkpoint report head `8500516ffd05ea2403a7c4bfe090246118696b1f`; Actions run 52888439638 SUCCESS (43 tests OK). No live data/device/runtime touched. Independent review, broader Tier-3, SQLCipher and WRK-06 Keystore integration remain pending; WRK-05B NOT ACCEPTED.

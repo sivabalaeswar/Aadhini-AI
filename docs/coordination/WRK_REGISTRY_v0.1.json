@@ -255,7 +255,7 @@
       "id": "WRK-05",
       "name": "Gateway/Core contract implementation and source-conformance remediation",
       "status": "IN_PROGRESS",
-      "status_note": "Policy/design complete (13/13 Owner decisions; final WRK-05A–F); read-only source evidence complete (WRK-05.1 #11, .2 #15, .3 #16 closed). Evidence reports were promoted to main via PR #17. Source conformance identifies real G1/Core v3/Bridge v02 gaps; implementation, DB/schema/encryption audit, Tier 1–3 tests and security gates remain open. Parent #3 and children #5–#10 remain open. Live integration/production NO-GO.",
+      "status_note": "Policy/design complete (13/13 Owner decisions; final WRK-05A–F); read-only source evidence complete (WRK-05.1 #11, .2 #15, .3 #16 closed). Evidence reports were promoted to main via PR #17. Source conformance identifies real G1/Core v3/Bridge v02 gaps; implementation, DB/schema/encryption audit, Tier 1–3 tests and security gates remain open. Parent #3 and children #5–#10 remain open. Live integration/production NO-GO. WRK-05B correction checkpoint 31-Dec: F-01 AES-256-GCM + fail-closed persistent key requirement implemented; F-02 reset preserves persistent global default; F-03 unsafe Intimacy migration fails closed pending staged migration. Correction branch fix/wrk-05b-security-reset-migration-v2 @ 411d0c87690e0c872dc2e534fe7c411e46e51a14, draft PR #24. CI run 52886999994 passed 38 tests on code/test head 22f47591566c653d6f6e5e24ab053e51a0b69e66; latest doc-only head CI rerun not observed. WRK-05B remains NOT ACCEPTED / CORRECTIONS IN PROGRESS; no merge or production integration. Staged Intimacy migration added in draft PR #26 (branch fix/wrk-05b-staged-intimacy-migration): stable source IDs, encrypted destination receipts, source hash + decrypt parity, retry reuse, fail-closed changed-source mismatch, source deletion only after all candidates verify. Latest code/test heads ce408cd65d96eeb8d50965fd88fd2cace444f4d2 / 050fa4f115f947363d1db8b1b5241721cd120cd5: push run 52888368571 and PR run 52888374457 passed 43 tests; Gateway run 52888374487 passed. Final checkpoint report head 8500516ffd05ea2403a7c4bfe090246118696b1f; CI run 52888439638 passed 43 tests. No live data/device touched; WRK-05B remains NOT ACCEPTED pending independent review, Tier-3, SQLCipher and WRK-06.",
       "next_action": "Complete WRK-06 P0 Android Keystore proof before implementing encrypted Core persistence/auth. Then begin isolated Core implementation from the verified 29-Dec source inventory; do not patch live Termux or Gateway until one-writer branch, local tests and Core contract alignment are prepared.",
       "owner": "Aadhini Organizer (ChatGPT)",
       "repository": "sivabalaeswar/Aadhini-AI",
@@ -296,7 +296,18 @@
           "id": "WRK-05B",
           "name": "Conversation mode isolation",
           "status": "DESIGN_DONE_IMPLEMENTATION_OPEN",
-          "issue": 6
+          "issue": 6,
+          "status_note": "AES-256-GCM + persistent missing-key fail-closed; reset preserves global default; staged Intimacy migration with stable source IDs, encrypted receipts, source hash + ciphertext and metadata parity (including request_id/source), retry recovery, final source re-read under write lock, complete source-set equality, fail-closed changed-source/destination mismatch, same-path rejection. PR #26 draft/open. Latest code/test push/PR CI 43/43 PASS (runs 52888368571, 52888374457); Gateway run 52888374487 PASS; final report commit CI 52888439638 43/43 PASS. Independent review, broader Tier-3/power-loss tests, SQLCipher and Android Keystore/WRK-06 integration pending. NOT ACCEPTED.",
+          "evidence": [
+            "docs/coordination/WRK-05B_CORRECTION_IMPLEMENTATION_CHECKPOINT_2026-12-31.md (correction branch)",
+            "PR #24; Actions run 52886999994 (38 tests OK on code/test head)",
+            "docs/coordination/WRK-05B_STAGED_INTIMACY_MIGRATION_CHECKPOINT_2026-12-31.md",
+            "PR #26; Actions runs 52887736312 (40 tests OK), 52887742422 (PR suite pass), 52887742441 (Gateway suite pass)",
+            "docs/coordination/WRK-05B_STAGED_INTIMACY_MIGRATION_CHECKPOINT_2026-12-31.md",
+            "PR #26; Actions runs 52888051338 (43 tests OK), 52888059077 (43 tests OK), 52888059071 (Gateway PASS)",
+            "docs/coordination/WRK-05B_STAGED_INTIMACY_MIGRATION_CHECKPOINT_2026-12-31.md",
+            "PR #26; Actions runs 52888368571 (43 tests OK), 52888374457 (43 tests OK), 52888374487 (Gateway PASS), 52888439638 (43 tests OK)"
+          ]
         },
         {
           "id": "WRK-05C",
