@@ -3,7 +3,7 @@ name: WRK-05B correction tests
 on:
   push:
     branches:
-      - fix/wrk-05b-security-reset-migration-v2
+      - fix/wrk-05b-*
   pull_request:
     branches:
       - main
