@@ -1741,11 +1741,12 @@ def migrate_legacy_core_tables(
     *,
     intimacy_key: Optional[bytes] = None,
 ) -> Dict[str, Any]:
-    """Non-destructive additive migration covering both conversation_messages and memory_items.
+    """Migrate standard legacy rows only; fail closed on Intimacy rows.
 
-    Clamps legacy global default modes ('companion' -> 'normal', 'intimacy' -> 'normal'),
-    adds conversation_id + vault_scope to legacy rows mapped to '__legacy_default__',
-    and moves any Intimacy-tagged rows into the isolated encrypted Intimacy vault.
+    An externally provisioned stable key is mandatory. Because the legacy and
+    Intimacy databases do not share an atomic transaction, this helper refuses
+    any Intimacy-tagged source rows until a staged migration proves parity,
+    replay safety, crash recovery and rollback on disposable copies.
     """
     if intimacy_key is None:
         raise CoreModeError(
