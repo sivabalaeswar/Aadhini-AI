@@ -2147,6 +2147,7 @@ def migrate_legacy_core_tables(
                 scope_type TEXT NOT NULL DEFAULT 'intimacy_vault',
                 vault_scope TEXT NOT NULL DEFAULT 'intimacy' CHECK(vault_scope = 'intimacy'),
                 category TEXT NOT NULL DEFAULT 'intimacy_note',
+                source TEXT NULL,
                 nonce BLOB NOT NULL,
                 sealed_content BLOB NOT NULL,
                 mac BLOB NOT NULL,
