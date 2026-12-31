@@ -62,6 +62,50 @@ class AndroidCanonicalIpcVectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsafe vector marker"):
             verify_vector(changed)
 
+    def test_physical_android_vector_passes_core_verify_and_claim(self):
+        import tempfile
+        from pathlib import Path
+        from ipc_auth import IPCAuthStore
+
+        public_key = serialization.load_der_public_key(
+            base64.b64decode(self.vector["public_key_x509_der_b64"], validate=True)
+        )
+        public_pem = public_key.public_bytes(
+            serialization.Encoding.PEM,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        ).decode("ascii")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            store = IPCAuthStore(Path(temp_dir) / "disposable-android-vector.sqlite3")
+            code = store.issue_pairing_code(
+                owner_confirmed=True, now=self.vector["timestamp"]
+            )
+            store.register_client(
+                pairing_code=code,
+                client_id=self.vector["client_id"],
+                public_key_pem=public_pem,
+                now=self.vector["timestamp"],
+            )
+            envelope = {
+                "client_id": self.vector["client_id"],
+                "timestamp": self.vector["timestamp"],
+                "nonce": self.vector["nonce"],
+                "request_id": self.vector["request_id"],
+                "method": self.vector["method"],
+                "target": self.vector["target"],
+                "body_sha256": self.vector["body_sha256"],
+                "signature": self.vector["signature_b64"],
+            }
+            result = store.verify_and_claim(
+                envelope,
+                body=base64.b64decode(self.vector["body_b64"], validate=True),
+                method=self.vector["method"],
+                target=self.vector["target"],
+                now=self.vector["timestamp"],
+            )
+            self.assertEqual(result.outcome, "accepted")
+            self.assertEqual(result.client_id, self.vector["client_id"])
+            self.assertEqual(result.request_id, self.vector["request_id"])
+
 
 if __name__ == "__main__":
     unittest.main()
