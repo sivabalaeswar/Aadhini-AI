@@ -483,6 +483,65 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
                 conn.close()
 
 
+    def test_08c_migration_entrypoint_runs_staged_intimacy_and_standard_rows(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.executescript(
+                """
+                CREATE TABLE session_state(id INTEGER PRIMARY KEY, current_mode TEXT NOT NULL);
+                INSERT INTO session_state VALUES (1, 'work');
+                CREATE TABLE conversation_messages(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    mode TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                );
+                INSERT INTO conversation_messages(mode, role, content, created_at)
+                VALUES ('work', 'user', 'standard message', 10.0),
+                       ('intimacy', 'user', 'private staged message', 11.0);
+                CREATE TABLE memory_items(
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    category TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    source TEXT NOT NULL,
+                    created_at REAL NOT NULL
+                );
+                INSERT INTO memory_items(category, content, source, created_at)
+                VALUES ('note', 'standard memory', 'chat', 12.0),
+                       ('intimacy', 'private staged memory', 'chat', 13.0);
+                """
+            )
+            conn.commit()
+            conn.close()
+
+            result = migrate_legacy_core_tables(main_path, vault_path, intimacy_key=key)
+            self.assertEqual(result["normalized_global_default"], "work")
+            self.assertEqual(result["intimacy_migration"]["verified"], 2)
+            self.assertEqual(result["intimacy_migration"]["source_rows_deleted"], 2)
+            self.assertEqual(result["migrated_messages"], 1)
+            self.assertEqual(result["migrated_memories"], 1)
+
+            main = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(main.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 1)
+                self.assertEqual(main.execute("SELECT content FROM conversation_messages").fetchone()[0], "standard message")
+                self.assertEqual(main.execute("SELECT COUNT(*) FROM memory_items").fetchone()[0], 1)
+                self.assertEqual(main.execute("SELECT content FROM memory_items").fetchone()[0], "standard memory")
+            finally:
+                main.close()
+
+            vault = sqlite3.connect(str(vault_path))
+            try:
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 2)
+            finally:
+                vault.close()
+
     def test_09_persistent_store_requires_externally_provisioned_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             main_path = Path(tmp) / "core.db"
