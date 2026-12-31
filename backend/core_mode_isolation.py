@@ -325,6 +325,7 @@ class CoreModeStore:
                     scope_type TEXT NOT NULL DEFAULT 'intimacy_vault',
                     vault_scope TEXT NOT NULL DEFAULT 'intimacy' CHECK(vault_scope = 'intimacy'),
                     category TEXT NOT NULL DEFAULT 'intimacy_note',
+                    source TEXT NULL,
                     nonce BLOB NOT NULL,
                     sealed_content BLOB NOT NULL,
                     mac BLOB NOT NULL,
@@ -1787,6 +1788,7 @@ def migrate_legacy_intimacy_rows_staged(
                 scope_type TEXT NOT NULL DEFAULT 'intimacy_vault',
                 vault_scope TEXT NOT NULL DEFAULT 'intimacy' CHECK(vault_scope = 'intimacy'),
                 category TEXT NOT NULL DEFAULT 'intimacy_note',
+                source TEXT NULL,
                 nonce BLOB NOT NULL,
                 sealed_content BLOB NOT NULL,
                 mac BLOB NOT NULL,
@@ -1810,6 +1812,11 @@ def migrate_legacy_intimacy_rows_staged(
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()
         }
+        vault_memory_cols = {
+            r["name"] for r in vault_conn.execute("PRAGMA table_info(intimacy_memory_items)").fetchall()
+        }
+        if "source" not in vault_memory_cols:
+            vault_conn.execute("ALTER TABLE intimacy_memory_items ADD COLUMN source TEXT NULL")
         candidates: List[Tuple[str, str, Dict[str, Any]]] = []
         if "conversation_messages" in tables:
             cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(conversation_messages)").fetchall()}
@@ -1850,6 +1857,7 @@ def migrate_legacy_intimacy_rows_staged(
                     destination_table == "intimacy_messages"
                     and dest["role"] == source_row["role"]
                     and dest["mode_used"] == "intimacy"
+                    and dest["request_id"] == source_row.get("request_id")
                     and float(dest["created_at"]) == float(source_row.get("created_at") or dest["created_at"])
                 )
             source_expiry = source_row.get("expires_at")
@@ -1863,6 +1871,7 @@ def migrate_legacy_intimacy_rows_staged(
             return (
                 destination_table == "intimacy_memory_items"
                 and dest["category"] == str(source_row.get("category") or "intimacy_note")
+                and dest["source"] == source_row.get("source")
                 and int(dest["pinned"]) == int(source_row.get("pinned") or 0)
                 and expiry_matches
                 and float(dest["created_at"]) == float(source_row.get("created_at") or dest["created_at"])
@@ -1911,16 +1920,16 @@ def migrate_legacy_intimacy_rows_staged(
                         """INSERT INTO intimacy_messages(
                             conversation_id, vault_scope, role, nonce, sealed_content, mac,
                             mode_used, request_id, created_at
-                        ) VALUES (?, 'intimacy', ?, ?, ?, ?, 'intimacy', NULL, ?)""",
-                        (conversation_id, row["role"], nonce, sealed, mac, created_at),
+                        ) VALUES (?, 'intimacy', ?, ?, ?, ?, 'intimacy', ?, ?)""",
+                        (conversation_id, row["role"], nonce, sealed, mac, row.get("request_id"), created_at),
                     )
                     destination_table = "intimacy_messages"
                 else:
                     cur = vault_conn.execute(
                         """INSERT INTO intimacy_memory_items(
                             conversation_id, scope_type, vault_scope, category,
-                            nonce, sealed_content, mac, pinned, expires_at, created_at
-                        ) VALUES (?, 'intimacy_vault', 'intimacy', ?, ?, ?, ?, ?, ?, ?)""",
+                            nonce, sealed_content, mac, pinned, expires_at, created_at, source
+                        ) VALUES (?, 'intimacy_vault', 'intimacy', ?, ?, ?, ?, ?, ?, ?, ?)""",
                         (
                             conversation_id,
                             str(row.get("category") or "intimacy_note"),
@@ -1930,6 +1939,7 @@ def migrate_legacy_intimacy_rows_staged(
                             int(row.get("pinned") or 0),
                             row.get("expires_at"),
                             created_at,
+                            row.get("source"),
                         ),
                     )
                     destination_table = "intimacy_memory_items"
