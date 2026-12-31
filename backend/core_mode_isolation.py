@@ -7,7 +7,7 @@ so live Termux services and production databases are never touched.
 from __future__ import annotations
 
 import hashlib
-import hmac
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import json
 import secrets
 import sqlite3
@@ -150,52 +150,30 @@ def _validate_canonical_mode(mode: Any, *, allow_none: bool = False) -> Optional
 
 
 class _VaultCipher:
-    """Pure-stdlib authenticated stream cipher (HMAC-SHA256 CTR + EtM tag) for Intimacy vault."""
+    """AES-256-GCM wrapper. Key custody is external; this class never creates a durable key."""
 
     def __init__(self, key: bytes) -> None:
-        if not isinstance(key, (bytes, bytearray)) or len(key) < 16:
-            raise ValueError("intimacy_key must be at least 16 bytes.")
-        master = bytes(key)
-        self._enc_key = hmac.new(master, b"aadhini-intimacy-enc-v1", hashlib.sha256).digest()
-        self._mac_key = hmac.new(master, b"aadhini-intimacy-mac-v1", hashlib.sha256).digest()
-
-    def _keystream(self, nonce: bytes, length: int) -> bytes:
-        blocks: List[bytes] = []
-        counter = 0
-        produced = 0
-        while produced < length:
-            block = hmac.new(
-                self._enc_key,
-                nonce + counter.to_bytes(4, "big"),
-                hashlib.sha256,
-            ).digest()
-            blocks.append(block)
-            produced += len(block)
-            counter += 1
-        return b"".join(blocks)[:length]
+        if not isinstance(key, (bytes, bytearray)) or len(key) != 32:
+            raise ValueError("intimacy_key must be exactly 32 bytes (AES-256).")
+        self._aead = AESGCM(bytes(key))
 
     def seal(self, plaintext: str) -> Tuple[bytes, bytes, bytes]:
-        raw = plaintext.encode("utf-8")
-        nonce = secrets.token_bytes(16)
-        stream = self._keystream(nonce, len(raw))
-        ciphertext = bytes(a ^ b for a, b in zip(raw, stream))
-        tag = hmac.new(self._mac_key, b"v1|" + nonce + ciphertext, hashlib.sha256).digest()
-        return nonce, ciphertext, tag
+        nonce = secrets.token_bytes(12)
+        sealed = self._aead.encrypt(nonce, plaintext.encode("utf-8"), b"aadhini-intimacy-v2")
+        # AESGCM appends its 16-byte authentication tag to the ciphertext.
+        return nonce, sealed, b""
 
     def unseal(self, nonce: bytes, ciphertext: bytes, tag: bytes) -> str:
-        expected_tag = hmac.new(
-            self._mac_key,
-            b"v1|" + nonce + ciphertext,
-            hashlib.sha256,
-        ).digest()
-        if not hmac.compare_digest(expected_tag, tag):
+        if tag:
+            raise CoreModeError("permission_denied", "Unsupported legacy vault authentication format.", 403)
+        try:
+            raw = self._aead.decrypt(nonce, ciphertext, b"aadhini-intimacy-v2")
+        except Exception as exc:
             raise CoreModeError(
                 "permission_denied",
-                "Intimacy vault integrity verification failed.",
+                "Intimacy vault authentication failed.",
                 403,
-            )
-        stream = self._keystream(nonce, len(ciphertext))
-        raw = bytes(a ^ b for a, b in zip(ciphertext, stream))
+            ) from exc
         return raw.decode("utf-8")
 
 
@@ -238,7 +216,15 @@ class CoreModeStore:
         self._main_db = _open_sqlite(main_db_path)
         self._intimacy_db = _open_sqlite(intimacy_db_path)
         self._provider_fn = provider_fn or _default_provider
-        self._cipher = _VaultCipher(intimacy_key or secrets.token_bytes(32))
+        persistent_store = str(main_db_path) != ":memory:" or str(intimacy_db_path) != ":memory:"
+        if intimacy_key is None and persistent_store:
+            raise CoreModeError(
+                "key_unavailable",
+                "A durable externally provisioned Intimacy key is required for persistent storage.",
+                503,
+            )
+        self._test_only_ephemeral_key = intimacy_key is None
+        self._cipher = _VaultCipher(intimacy_key if intimacy_key is not None else secrets.token_bytes(32))
         self._session_epoch = 1
         # Intimacy interactive unlocks stay ephemeral in memory for the live session only
         # and are cleared on app close/reopen (`reset_session`).
@@ -931,14 +917,6 @@ class CoreModeStore:
                 self._main_db.execute(
                     """
                     INSERT INTO system_settings(key, value, updated_at)
-                    VALUES ('global_default_mode', ?, ?)
-                    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-                    """,
-                    (DEFAULT_MODE, now),
-                )
-                self._main_db.execute(
-                    """
-                    INSERT INTO system_settings(key, value, updated_at)
                     VALUES ('session_epoch', ?, ?)
                     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
                     """,
@@ -956,7 +934,7 @@ class CoreModeStore:
                     "ok": True,
                     "request_id": req_id,
                     "active_mode": DEFAULT_MODE,
-                    "global_default_mode": DEFAULT_MODE,
+                    "global_default_mode": self._get_setting("global_default_mode", DEFAULT_MODE),
                     "intimacy_active": False,
                     "intimacy_resumed": False,
                     "session_epoch": next_epoch,
@@ -1769,11 +1747,48 @@ def migrate_legacy_core_tables(
     adds conversation_id + vault_scope to legacy rows mapped to '__legacy_default__',
     and moves any Intimacy-tagged rows into the isolated encrypted Intimacy vault.
     """
+    if intimacy_key is None:
+        raise CoreModeError(
+            "key_unavailable",
+            "Migration requires an externally provisioned stable 32-byte Intimacy key; no fallback key is generated.",
+            503,
+        )
+    cipher = _VaultCipher(intimacy_key)
     main_conn = _open_sqlite(legacy_db_path)
     int_conn = _open_sqlite(intimacy_db_path)
-    cipher = _VaultCipher(intimacy_key or secrets.token_bytes(32))
     now = time.time()
     try:
+        tables = {
+            r["name"]
+            for r in main_conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        # Cross-database copy-and-delete is not atomic. Refuse any legacy Intimacy
+        # rows until a separately reviewed staged migration can prove parity/recovery.
+        intimacy_rows = 0
+        if "conversation_messages" in tables:
+            cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(conversation_messages)").fetchall()}
+            if "mode" in cols:
+                intimacy_rows += int(main_conn.execute(
+                    "SELECT COUNT(*) FROM conversation_messages WHERE LOWER(mode)='intimacy'"
+                ).fetchone()[0])
+            elif "mode_used" in cols:
+                intimacy_rows += int(main_conn.execute(
+                    "SELECT COUNT(*) FROM conversation_messages WHERE LOWER(mode_used)='intimacy'"
+                ).fetchone()[0])
+        if "memory_items" in tables:
+            cols = {r["name"] for r in main_conn.execute("PRAGMA table_info(memory_items)").fetchall()}
+            if "category" in cols:
+                intimacy_rows += int(main_conn.execute(
+                    "SELECT COUNT(*) FROM memory_items WHERE LOWER(category)='intimacy'"
+                ).fetchone()[0])
+        if intimacy_rows:
+            raise CoreModeError(
+                "migration_requires_review",
+                "Legacy Intimacy rows detected. Migration refused before mutation because cross-database atomicity and recovery are not yet proven.",
+                409,
+            )
         int_conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS intimacy_conversations (
@@ -1809,13 +1824,6 @@ def migrate_legacy_core_tables(
             );
             """
         )
-
-        tables = {
-            r["name"]
-            for r in main_conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'"
-            ).fetchall()
-        }
 
         previous_mode: Optional[str] = None
         if "session_state" in tables:
