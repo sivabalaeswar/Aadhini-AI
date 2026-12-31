@@ -41,7 +41,7 @@ The HTTP adapter must read these headers and construct the server-side envelope:
 
 The server, not the client, supplies method and the exact request-target to the verifier. The signed message is ASCII fields separated by LF, prefixed with AADHINI-IPC-V1 plus LF, in this order: client_id, timestamp, nonce, request_id, uppercase method, exact path?query, lowercase body_sha256.
 
-The exact request-target is retained, not silently normalized. Dot segments, fragments, backslashes, malformed percent escapes and non-origin-form targets are rejected. Percent escapes must be uppercase. Android Keystore SHA256withECDSA DER format has a prior device-scoped compatibility PASS. A new disposable Android POC control now signs this exact canonical envelope and exports a public-only vector; the matching Python verifier and tests are included here. Physical-device verification of the canonical request vector is still pending.
+The exact request-target is retained, not silently normalized. Dot segments, fragments, backslashes, malformed percent escapes and non-origin-form targets are rejected. Percent escapes must be uppercase. Android Keystore SHA256withECDSA DER format has a prior device-scoped compatibility PASS. A new disposable Android POC control now signs this exact canonical envelope and exports a public-only vector; the matching Python verifier and tests are included here. Owner-supplied physical Android vector verification is now recorded below (2027-01-01).
 
 ## Local test
 
@@ -77,3 +77,16 @@ From this directory run:
 The verifier checks the exact canonical envelope, raw body SHA-256, P-256 public key, DER signature and rejection of a tampered body. Automated fixtures are in `tests/test_android_ipc_vector.py`. These are software-generated fixtures; they do not replace the owner's physical Android vector run.
 
 The Android app signing vector is a disposable compatibility test only. Pairing UI/registration, Android network client, TLS/pinning, real Origin, Core/Gateway integration, persistent encrypted replay storage and production authorization remain unimplemented.
+
+
+## Owner-supplied physical Android canonical vector — offline verifier evidence (2027-01-01)
+
+- Input: owner-supplied `wrk06_canonical_ipc_vector.json` exported by the disposable WRK-06 Android Keystore POC on Motorola Edge 60 Pro / Android 17 / API 37.
+- Verification used the current POC `verify_android_ipc_vector.py` verification logic and the matching `canonical_envelope_bytes` rules from `ipc_auth.py`, executed offline against the supplied JSON.
+- `ANDROID_CANONICAL_REQUEST_SIGNATURE_VERIFY=PASS`
+- `BODY_SHA256_MATCH=PASS`
+- `TAMPERED_BODY_REJECTED=PASS`
+- `PUBLIC_KEY_CURVE=P-256`; `SIGNATURE_ENCODING=DER`
+- Vector markers: `PRIVATE_KEY_EXPORTED=NO`; `PRODUCTION_DATA_TOUCHED=NO`.
+- This verifies the supplied Android-generated signature and body binding against the POC canonical-byte contract. It does **not** execute `IPCAuthStore.verify_and_claim`, pairing/registration, timestamp freshness, nonce replay protection or request-ID claim against a Core database. No live Core/Gateway endpoint was contacted.
+- Scope remains offline/disposable POC evidence only; no production security sign-off.
