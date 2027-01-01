@@ -25,7 +25,7 @@ from backend.core_mode_isolation import (
     migrate_legacy_core_tables,
     migrate_legacy_intimacy_rows_staged,
 )
-from gateway_server import Gateway, Handler
+from gateway_server import Gateway, Handler, UpstreamFailure
 
 
 class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
