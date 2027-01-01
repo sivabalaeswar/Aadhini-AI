@@ -58,6 +58,7 @@ LEGACY_DEFAULT_CONVERSATION_ID = "__legacy_default__"
 VAULT_STANDARD = "standard"
 VAULT_INTIMACY = "intimacy"
 DEFAULT_MODE = "normal"
+IDEMPOTENCY_RETENTION_SECONDS = 30 * 24 * 60 * 60
 
 _CONVERSATION_MODE_PATH_PREFIX = "/v1/conversations/"
 _CONVERSATION_MODE_PATH_SUFFIX = "/mode"
@@ -368,6 +369,12 @@ class CoreModeStore:
         operation: str,
         payload_hash: str,
     ) -> Optional[Tuple[int, Dict[str, Any]]]:
+        # Only completed responses are persisted in this table. Expire them after
+        # the contract's 30-day replay window before resolving a new request ID.
+        self._main_db.execute(
+            "DELETE FROM idempotency_records WHERE created_at < ?",
+            (time.time() - IDEMPOTENCY_RETENTION_SECONDS,),
+        )
         row = self._main_db.execute(
             "SELECT operation, payload_hash, http_status, response_json FROM idempotency_records WHERE request_id = ?",
             (request_id,),
