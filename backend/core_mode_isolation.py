@@ -2045,10 +2045,16 @@ def migrate_legacy_intimacy_rows_staged(
                         "Not all staged source rows were deleted; transaction rolled back.",
                         409,
                     )
+                if _failure_hook is not None:
+                    _failure_hook("before_source_delete_commit", "", deleted)
                 main_conn.execute("COMMIT")
             except Exception:
                 main_conn.execute("ROLLBACK")
                 raise
+            # This hook is intentionally outside the transaction handler: it
+            # models a process loss after SQLite has durably committed deletion.
+            if _failure_hook is not None:
+                _failure_hook("after_source_delete_commit", "", deleted)
         return {"staged": staged, "reused_receipts": reused, "verified": verified, "source_rows_deleted": len(candidates)}
     finally:
         main_conn.close()
