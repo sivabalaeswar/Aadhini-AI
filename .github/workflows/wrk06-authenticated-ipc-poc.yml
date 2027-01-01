@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - security/wrk-06-authenticated-ipc-poc
+      - security/wrk06-ipc-request-target-hardening
     paths:
       - 'tools/wrk06-ipc-poc/**'
       - '.github/workflows/wrk06-authenticated-ipc-poc.yml'
