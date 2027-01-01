@@ -90,3 +90,15 @@ The Android app signing vector is a disposable compatibility test only. Pairing 
 - Vector markers: `PRIVATE_KEY_EXPORTED=NO`; `PRODUCTION_DATA_TOUCHED=NO`.
 - This verifies the supplied Android-generated signature and body binding against the POC canonical-byte contract. It does **not** execute `IPCAuthStore.verify_and_claim`, pairing/registration, timestamp freshness, nonce replay protection or request-ID claim against a Core database. No live Core/Gateway endpoint was contacted.
 - Scope remains offline/disposable POC evidence only; no production security sign-off.
+
+
+## Request-target ambiguity hardening (follow-up)
+
+The follow-up hardens the canonical origin-form target validator before the verifier signs or routes a request:
+
+- Reject percent-encoded path dot segments, slash and backslash so framework decoding cannot create alternate route paths after verification.
+- Reject percent-encoded ASCII control bytes (including CR/LF/NUL) in path or query.
+- Preserve safe uppercase percent escapes byte-for-byte; lowercase or malformed escapes remain rejected.
+- Tests cover encoded traversal, encoded separators, encoded controls and safe query/path escapes.
+
+This is still an isolated protocol POC. The actual HTTP server must supply the exact raw request-target and route using the same representation; this change does not establish live Gateway integration or production approval.
