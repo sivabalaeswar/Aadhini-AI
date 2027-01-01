@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - engineering/aadhini-gateway-v1
+      - fix/wrk-05b-staged-intimacy-migration
+      - feat/wrk05e-core-idempotency-retention
   pull_request:
     branches:
       - engineering/aadhini-gateway-v1
