@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - engineering/aadhini-gateway-v1
+      - feat/wrk-05e-gateway-deadline-errors
   pull_request:
     branches:
       - engineering/aadhini-gateway-v1
