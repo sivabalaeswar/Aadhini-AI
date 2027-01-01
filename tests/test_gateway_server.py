@@ -110,7 +110,7 @@ class GatewayIntegrationTests(unittest.TestCase):
             raise OSError("SECRET_API_KEY=abc")
         gateway = Gateway(broken, "http://127.0.0.1:18766", "http://127.0.0.1:18765")
         status, raw, _ = gateway.dispatch("POST", "/v1/chat", b'{"conversation_id":"c1","message":"hello"}')
-        self.assertEqual(status, 503)
+        self.assertEqual(status, 504)
         self.assertNotIn(b"SECRET_API_KEY", raw)
 
     def test_v1_chat_retries_transient_failure_with_same_request_id_and_body(self):
@@ -168,6 +168,16 @@ class GatewayIntegrationTests(unittest.TestCase):
         status, raw, _ = self.gateway.dispatch("POST", "/chat", b'{"message":"legacy"}')
         self.assertEqual(status, 503)
         self.assertEqual(len(self.mock.calls), 1)
+
+    def test_unknown_timeout_outcome_is_not_automatically_retried(self):
+        self.mock.failures.append(UpstreamFailure(504))
+        status, raw, _ = self.gateway.dispatch(
+            "POST", "/v1/chat",
+            b'{"request_id":"retry-timeout-1","conversation_id":"c1","message":"hello"}'
+        )
+        self.assertEqual(status, 504)
+        self.assertEqual(len(self.mock.calls), 1)
+        self.assertEqual(json.loads(raw)["error"]["code"], "upstream_timeout")
 
     def test_http_error_response_is_not_automatically_retried(self):
         self.response(503, {"error":{"code":"core_unavailable"}})
