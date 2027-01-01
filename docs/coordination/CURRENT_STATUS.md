@@ -223,3 +223,11 @@ a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608  /data/data/com
 The returned SHA-256 exactly matches the owner-confirmed preserved source snapshot. **Core v3 file-content identity gate: PASS.** This is owner-supplied evidence, not a command independently executed by the coordinator.
 
 This does not resolve the separate Git worktree/branch/commit identity blocker: `$HOME/aadhini_core` was previously confirmed not to be a Git worktree. WRK-06 production transport and protected-persistence gates remain open. No source, DB/WAL/SHM, secret, key, service, port, APK or device state was changed.
+
+
+## 1-Jan-2027 — WRK-06 evidence refresh
+
+- **Aadhini-AI PR #18** remains OPEN/DRAFT, head `7ed1986c6c56127e6961257bd38cc80b8527a05d`. Exact-head Actions run `53025574957` SUCCESS; job log confirms 28 tests, OK, under Python 3.13.18. This is an isolated verifier/boundary POC only, not live Core/Gateway integration.
+- **Aadhini-OS PR #3** remains OPEN/DRAFT, head `a72df1a6fad11d3e8c168d7c3b38ec153ef79d11`. Actions run `52758412600` SUCCESS; disposable Keystore POC APK artifact uploaded. Owner-reported physical Android canonical IPC vector verification is recorded in PR #18; exact disposable-vector interoperability only.
+- **Aadhini-OS PR #4** remains OPEN (not draft), head `73018d8a443d8ed78c52c2463ee539d453c1615b`. Actions run `53101862480`: Gradle debug build PASS, emulator instrumentation failed before test execution because `emulator-5554` was not found / emulator boot timed out. The failed job was re-run; latest retry result must be refreshed before any claim. CSP `unsafe-inline`, lockfile reproducibility, hostile navigation/subresource tests, physical Motorola validation, TLS/pinning, pairing and authenticated Gateway client remain open.
+- WRK-06 production security sign-off remains NOT GRANTED. No live Core/Gateway, service, port, production DB/key, production APK or deployment was changed.
