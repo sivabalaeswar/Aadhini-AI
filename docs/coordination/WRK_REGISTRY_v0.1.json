@@ -413,6 +413,43 @@
         "No live service/port, production DB/key, deployment or APK rollout without existing gates"
       ],
       "status_gate": "READY for planning; implementation dependency-gated. No source implementation or acceptance evidence yet."
+    },
+    {
+      "id": "WRK-08",
+      "name": "TinyASR reference adoption — offline multilingual voice input",
+      "status": "READY",
+      "status_note": "TinyASR main README, INTEGRATION.md, Cargo.toml and C API headers reviewed. Adopt as a candidate offline-first push-to-talk/dictation ASR engine, with Tamil/English evaluation, native Android JNI integration, version-compatible model management and strict local-audio privacy. Planning only; no dependency, model, source, APK or runtime permission added.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "implementation_repository": "sivabalaeswar/Aadhini-OS",
+      "priority": "P2",
+      "evidence": [
+        "docs/coordination/WRK-08_TINYASR_OFFLINE_VOICE_ADOPTION_PLAN_v1.0.md",
+        "https://github.com/dkaraush/tinyasr — main branch README, INTEGRATION.md, Cargo.toml, include/tinyasr.h and include/tinylid.h inspected on 2027-01-01",
+        "Upstream Tamil benchmark values: FLEURS WER/CER 25.0/8.2; Common Voice 17 WER/CER 28.6/4.8; upstream-reported only, not Aadhini device evidence"
+      ],
+      "dependencies": [
+        "Aadhini-OS native microphone/audio/JNI integration audit and supported Android ABI/toolchain verification",
+        "WRK-06 authenticated Gateway boundary before connecting transcript submission to protected routes",
+        "Owner-device Tamil, English and code-switching quality/performance/privacy acceptance"
+      ],
+      "next_action": "Keep READY for planning/evaluation. After current WRK-06 PR #11 and relevant security boundary work, inspect the actual Aadhini native audio architecture, build a disposable ARM64/JNI proof-of-concept on an isolated branch, and benchmark on Motorola Edge 60 Pro before deciding whether to integrate or enable by default.",
+      "scope": [
+        "Offline-first user-initiated push-to-talk/dictation; no always-on microphone",
+        "Rust static library through a narrow JNI adapter for ARM64 Android",
+        "Tamil and English speech models, Silero VAD and optional constrained tinylid language detection",
+        "Version-compatible manifest resolver, integrity validation, atomic model updates and app-private model cache",
+        "Streaming partial/committed/final transcript UI with edit/discard/accept",
+        "Local-only audio processing; explicit model downloads; no silent audio upload"
+      ],
+      "exclusions": [
+        "No wake-word/always-on/background capture",
+        "No TTS/avatar lip-sync or automatic command execution",
+        "No wholesale fork or source copy",
+        "No transcript/audio persistence by default",
+        "No new dependency/model/APK/native runtime changes until device and security gates pass"
+      ],
+      "status_gate": "READY for planning/evaluation only; native integration and owner-device quality/resource/privacy acceptance pending. No source/runtime implementation yet."
     }
   ],
   "rules": {
