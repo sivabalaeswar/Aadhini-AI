@@ -271,6 +271,38 @@ class GatewayBoundaryTests(unittest.TestCase):
                 allowed_origins=self.allowed, requested_method="DELETE",
             )
 
+    def test_options_rejects_unapproved_requested_header(self):
+        with self.assertRaises(IPCAuthError) as ctx:
+            validate_gateway_boundary(
+                method="OPTIONS", host=self.expected_host, origin=next(iter(self.allowed)),
+                content_type=None, expected_host=self.expected_host,
+                allowed_origins=self.allowed, requested_method="POST",
+                requested_headers="content-type, x-unknown-header",
+            )
+        self.assertEqual(ctx.exception.code, "preflight_headers_not_allowed")
+
+    def test_options_accepts_canonical_ipc_header_allowlist(self):
+        validate_gateway_boundary(
+            method="OPTIONS", host=self.expected_host, origin=next(iter(self.allowed)),
+            content_type=None, expected_host=self.expected_host,
+            allowed_origins=self.allowed, requested_method="POST",
+            requested_headers=(
+                "Content-Type, X-Aadhini-Client-ID, X-Aadhini-Timestamp, "
+                "X-Aadhini-Nonce, X-Aadhini-Request-ID, "
+                "X-Aadhini-Body-SHA256, X-Aadhini-Signature"
+            ),
+        )
+
+    def test_options_rejects_malformed_requested_header_list(self):
+        with self.assertRaises(IPCAuthError) as ctx:
+            validate_gateway_boundary(
+                method="OPTIONS", host=self.expected_host, origin=next(iter(self.allowed)),
+                content_type=None, expected_host=self.expected_host,
+                allowed_origins=self.allowed, requested_method="POST",
+                requested_headers="content-type,,x-aadhini-signature",
+            )
+        self.assertEqual(ctx.exception.code, "preflight_headers_invalid")
+
     def test_unsupported_method_rejected(self):
         with self.assertRaises(IPCAuthError) as ctx:
             validate_gateway_boundary(
