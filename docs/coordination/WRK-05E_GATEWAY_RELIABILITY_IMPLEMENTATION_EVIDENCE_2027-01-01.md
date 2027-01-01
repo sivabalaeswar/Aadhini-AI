@@ -4,7 +4,7 @@
 **Repository:** `sivabalaeswar/Aadhini-AI`  
 **Branch:** `feat/wrk05e-safe-retries-deadline`  
 **Pull request:** [#35 — WRK-05B + WRK-05E integrated candidate](https://github.com/sivabalaeswar/Aadhini-AI/pull/35)  
-**Source commit verified:** `fbb25dc8c1cc8a8801e07013045343bff2da81e9`
+**Source commit verified:** `9ffc6fbe60d1ec508a59b633be71b7664d08f3b4`
 
 ## 1. Implemented scope
 
@@ -23,12 +23,11 @@ Gateway changes in this follow-up:
 
 ## 2. Exact-head verification
 
-GitHub Actions run [#53145834983](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53145834983) on source commit `fbb25dc8c1cc8a8801e07013045343bff2da81e9`:
-
-- Python compile: PASS.
-- Full unittest discovery: **53 tests, OK**.
-- Gateway unit and mocked integration suite: PASS.
-- Added coverage includes same-ID/body retry identity for chat, default-mode, conversation-mode and session-reset operations; initial + two retry ceiling; legacy route exclusion; no retry for HTTP error responses; no automatic retry for ambiguous timeout; and deadline-bounded backoff.
+Gateway reliability tests:
+- [Actions run #53145834983](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53145834983) on source commit `fbb25dc8c1cc8a8801e07013045343bff2da81e9`: Python compile PASS; **53 tests, OK**.
+- [Actions run #53145977235](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53145977235) on source commit `9ffc6fbe60d1ec508a59b633be71b7664d08f3b4`: Python compile PASS; **55 tests, OK**.
+- The latest run additionally verifies concurrent same-ID/same-payload requests produce one provider call and one durable result, while concurrent same-ID/different-payload requests produce one success and one HTTP 409 idempotency conflict.
+- Gateway unit and mocked integration suite: PASS. Added retry coverage includes same-ID/body identity for chat, default-mode, conversation-mode and session-reset; initial + two retry ceiling; legacy route exclusion; no retry for HTTP error responses or ambiguous timeout; and deadline-bounded backoff.
 
 This is exact-head hosted CI evidence for the isolated branch. It is not Tier 2 local HTTP/concurrency, Tier 3 crash/power-loss or physical-device evidence.
 
