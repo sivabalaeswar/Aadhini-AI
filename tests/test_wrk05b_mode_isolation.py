@@ -548,8 +548,21 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 2)
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
                 self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_memory_items").fetchone()[0], 1)
+                self.assertEqual(
+                    vault.execute("PRAGMA integrity_check").fetchone()[0],
+                    "ok",
+                )
+                sealed_memory = vault.execute(
+                    "SELECT sealed_content FROM intimacy_memory_items LIMIT 1"
+                ).fetchone()[0]
+                self.assertNotIn(b"private memory beta", bytes(sealed_memory))
             finally:
                 vault.close()
+            source = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(source.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            finally:
+                source.close()
 
     def test_08b_staged_migration_refuses_changed_source_after_receipt(self):
         key = os.urandom(32)
