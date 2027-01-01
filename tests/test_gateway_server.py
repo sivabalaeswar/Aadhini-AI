@@ -133,6 +133,36 @@ class GatewayIntegrationTests(unittest.TestCase):
         self.assertEqual(len(self.mock.calls), 3)
         self.assertTrue(json.loads(raw)["error"]["retryable"])
 
+    def test_default_mode_mutation_retries_with_same_request_id(self):
+        self.mock.failures.append(UpstreamFailure(503))
+        self.response(200, {"global_default_mode":"work"})
+        body = b'{"request_id":"retry-default-1","mode":"work"}'
+        status, raw, _ = self.gateway.dispatch("PUT", "/v1/mode/default", body)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(self.mock.calls), 2)
+        self.assertEqual(self.mock.calls[0][2], self.mock.calls[1][2])
+        self.assertEqual(json.loads(self.mock.calls[1][2])["request_id"], "retry-default-1")
+
+    def test_conversation_mode_mutation_retries_with_same_request_id(self):
+        self.mock.failures.append(UpstreamFailure(503))
+        self.response(200, {"conversation_id":"c-retry","effective_mode":"task"})
+        body = b'{"request_id":"retry-mode-1","mode":"task"}'
+        status, raw, _ = self.gateway.dispatch("PUT", "/v1/conversations/c-retry/mode", body)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(self.mock.calls), 2)
+        self.assertEqual(self.mock.calls[0][2], self.mock.calls[1][2])
+        self.assertEqual(json.loads(self.mock.calls[1][2])["request_id"], "retry-mode-1")
+
+    def test_session_reset_mutation_retries_with_same_request_id(self):
+        self.mock.failures.append(UpstreamFailure(503))
+        self.response(200, {"active_mode":"normal","intimacy_active":False})
+        body = b'{"request_id":"retry-reset-1","reason":"app_close_reopen"}'
+        status, raw, _ = self.gateway.dispatch("POST", "/v1/session/reset", body)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(self.mock.calls), 2)
+        self.assertEqual(self.mock.calls[0][2], self.mock.calls[1][2])
+        self.assertEqual(json.loads(self.mock.calls[1][2])["request_id"], "retry-reset-1")
+
     def test_non_idempotent_legacy_route_is_never_retried(self):
         self.mock.failures.append(UpstreamFailure(503))
         status, raw, _ = self.gateway.dispatch("POST", "/chat", b'{"message":"legacy"}')
