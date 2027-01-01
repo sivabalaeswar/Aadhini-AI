@@ -185,7 +185,7 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             message="first logical request",
             request_id="retention-request",
         )
-        self.assertEqual(first["reply"], "[normal] (conv-retention) first logical request")
+        self.assertEqual(first["reply"], "normal::conv-retention::first logical request")
         self.store._main_db.execute(
             "UPDATE idempotency_records SET created_at = ? WHERE request_id = ?",
             (time.time() - (30 * 24 * 60 * 60) - 1, "retention-request"),
@@ -199,7 +199,7 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             message="second logical request after expiry",
             request_id="retention-request",
         )
-        self.assertEqual(second["reply"], "[normal] (conv-retention) second logical request after expiry")
+        self.assertEqual(second["reply"], "normal::conv-retention::second logical request after expiry")
         self.assertEqual(len(self.store.get_conversation_history("conv-retention")), 4)
 
         # A fresh record is still replay-safe within the retention window.
