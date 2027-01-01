@@ -4,7 +4,7 @@
 **Repository:** `sivabalaeswar/Aadhini-AI`  
 **Branch:** `feat/wrk05e-safe-retries-deadline`  
 **Pull request:** [#35 — WRK-05B + WRK-05E integrated candidate](https://github.com/sivabalaeswar/Aadhini-AI/pull/35)  
-**Source commit verified:** `bed6019e4ea2adb2134a36a012d4419284142f76`
+**Source commit verified:** `724392d98b888f0737f616d055194d90c88c6cfa`
 
 ## 1. Implemented scope
 
@@ -32,7 +32,9 @@ Gateway reliability tests:
 - [Actions run #53146261389](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146261389) on source commit `bed6019e4ea2adb2134a36a012d4419284142f76`: Gateway compile and **57 tests, OK**.
 - [Actions run #53146261140](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146261140) on the same source commit: WRK-05B full compile/test workflow and **57 tests, OK**.
 - Tier 3 fixture-level migration checks simulate interruption after staging, receipt reuse on resume, source mutation and destination metadata tampering. The latest assertions include SQLite `PRAGMA integrity_check=ok` on both disposable source and vault fixtures and encrypted-memory plaintext-canary absence.
-- These are synthetic temporary-database fixtures, not a filesystem/power-loss test against a verified backup copy of user data; full Tier 3 sign-off is not claimed.
+- [Actions run #53146395533](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146395533) and [#53146395624](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146395624) on source commit `724392d98b888f0737f616d055194d90c88c6cfa`: both workflows compile and run **59 tests, OK**.
+- Added migration failure injection immediately before source-delete commit (transaction rolls back; source remains; rerun reuses staged receipts) and immediately after source-delete commit (source deletion is already durable; rerun is idempotent and does not duplicate destination rows).
+- These are synthetic temporary-database/process-boundary fixtures, not a hardware/filesystem power-loss test against a verified backup copy of user data; full Tier 3 sign-off is not claimed.
 - Gateway unit and mocked integration suite: PASS. Retry coverage includes same-ID/body identity for chat, default-mode, conversation-mode and session-reset; initial + two retry ceiling; legacy route exclusion; no retry for HTTP error responses or ambiguous timeout; and deadline-bounded backoff.
 
 This is exact-head hosted CI evidence for the isolated branch. It is not Tier 2 local HTTP/concurrency, Tier 3 crash/power-loss or physical-device evidence.
