@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import tempfile
+import time
 import threading
 import unittest
 import urllib.error
@@ -177,6 +178,38 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             self.assertEqual(conflict.exception.code, "idempotency_conflict")
         finally:
             store.close()
+
+    def test_05_idempotency_records_expire_after_30_days(self):
+        first = self.store.chat(
+            conversation_id="conv-retention",
+            message="first logical request",
+            request_id="retention-request",
+        )
+        self.assertEqual(first["reply"], "[normal] (conv-retention) first logical request")
+        self.store._main_db.execute(
+            "UPDATE idempotency_records SET created_at = ? WHERE request_id = ?",
+            (time.time() - (30 * 24 * 60 * 60) - 1, "retention-request"),
+        )
+        self.store._main_db.commit()
+
+        # After the retention window, the expired ID is no longer a replay
+        # identity and can be treated as a new logical request.
+        second = self.store.chat(
+            conversation_id="conv-retention",
+            message="second logical request after expiry",
+            request_id="retention-request",
+        )
+        self.assertEqual(second["reply"], "[normal] (conv-retention) second logical request after expiry")
+        self.assertEqual(len(self.store.get_conversation_history("conv-retention")), 4)
+
+        # A fresh record is still replay-safe within the retention window.
+        replay = self.store.chat(
+            conversation_id="conv-retention",
+            message="second logical request after expiry",
+            request_id="retention-request",
+        )
+        self.assertEqual(replay, second)
+        self.assertEqual(len(self.store.get_conversation_history("conv-retention")), 4)
 
     def test_05_intimacy_guards_cross_vault_immutability_and_cipher(self):
         # Global default cannot be intimacy.
