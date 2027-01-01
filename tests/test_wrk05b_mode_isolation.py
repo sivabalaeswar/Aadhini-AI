@@ -916,5 +916,129 @@ class WRK05BLoopbackHTTPTests(unittest.TestCase):
         self.assertTrue(results["verified"])
 
 
+    def test_gateway_core_http_concurrent_same_id_executes_one_provider_side_effect(self):
+        provider_calls = []
+        provider_lock = threading.Lock()
+
+        def provider(ctx):
+            with provider_lock:
+                provider_calls.append(ctx["message"])
+            time.sleep(0.03)
+            return {"reply": "single accepted result"}
+
+        store = CoreModeStore(provider_fn=provider, intimacy_key=os.urandom(32))
+        core_server = ThreadingHTTPServer(("127.0.0.1", 0), make_core_handler(store))
+        core_port = core_server.server_address[1]
+        core_thread = threading.Thread(target=core_server.serve_forever, daemon=True)
+        core_thread.start()
+        gateway = Gateway(
+            core_url=f"http://127.0.0.1:{core_port}",
+            bridge_url="http://127.0.0.1:1",
+        )
+
+        class TestGatewayHandler(Handler):
+            pass
+
+        TestGatewayHandler.gateway = gateway
+        gw_server = ThreadingHTTPServer(("127.0.0.1", 0), TestGatewayHandler)
+        gw_port = gw_server.server_address[1]
+        gw_url = f"http://127.0.0.1:{gw_port}"
+        gw_thread = threading.Thread(target=gw_server.serve_forever, daemon=True)
+        gw_thread.start()
+        barrier = threading.Barrier(8)
+
+        def submit():
+            barrier.wait(timeout=3)
+            return self._http_json(
+                f"{gw_url}/v1/chat",
+                method="POST",
+                payload={
+                    "request_id": "http-concurrent-r1",
+                    "conversation_id": "http-concurrent-c1",
+                    "message": "same logical HTTP request",
+                },
+            )
+
+        try:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(lambda _index: submit(), range(8)))
+            self.assertTrue(all(status == 200 for status, _body in results))
+            self.assertTrue(all(body == results[0][1] for _status, body in results))
+            self.assertEqual(provider_calls, ["same logical HTTP request"])
+            self.assertEqual(len(store.get_conversation_history("http-concurrent-c1")), 2)
+        finally:
+            gw_server.shutdown()
+            gw_server.server_close()
+            core_server.shutdown()
+            core_server.server_close()
+            store.close()
+
+    def test_gateway_response_loss_after_core_commit_recovers_by_same_id(self):
+        provider_calls = []
+
+        def provider(ctx):
+            provider_calls.append(ctx["message"])
+            return {"reply": "committed once"}
+
+        store = CoreModeStore(provider_fn=provider, intimacy_key=os.urandom(32))
+        core_server = ThreadingHTTPServer(("127.0.0.1", 0), make_core_handler(store))
+        core_port = core_server.server_address[1]
+        core_thread = threading.Thread(target=core_server.serve_forever, daemon=True)
+        core_thread.start()
+        core_url = f"http://127.0.0.1:{core_port}"
+        lost = {"first": True}
+
+        def response_lost_once(method, url, body=None, timeout=None):
+            headers = {"Accept": "application/json"}
+            if body is not None:
+                headers["Content-Type"] = "application/json; charset=utf-8"
+            req = urllib.request.Request(url, data=body, headers=headers, method=method)
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                result = (response.status, response.read(), dict(response.headers))
+            if lost["first"]:
+                lost["first"] = False
+                raise UpstreamFailure(504)
+            return result
+
+        gateway = Gateway(
+            transport=response_lost_once,
+            core_url=core_url,
+            bridge_url="http://127.0.0.1:1",
+        )
+
+        class TestGatewayHandler(Handler):
+            pass
+
+        TestGatewayHandler.gateway = gateway
+        gw_server = ThreadingHTTPServer(("127.0.0.1", 0), TestGatewayHandler)
+        gw_port = gw_server.server_address[1]
+        gw_url = f"http://127.0.0.1:{gw_port}"
+        gw_thread = threading.Thread(target=gw_server.serve_forever, daemon=True)
+        gw_thread.start()
+        payload = {
+            "request_id": "response-loss-r1",
+            "conversation_id": "response-loss-c1",
+            "message": "commit then lose response",
+        }
+
+        try:
+            status1, body1 = self._http_json(f"{gw_url}/v1/chat", method="POST", payload=payload)
+            self.assertEqual(status1, 504)
+            self.assertEqual(body1["error"]["code"], "upstream_timeout")
+            self.assertEqual(provider_calls, ["commit then lose response"])
+
+            status2, body2 = self._http_json(f"{gw_url}/v1/chat", method="POST", payload=payload)
+            self.assertEqual(status2, 200)
+            self.assertEqual(body2["reply"], "committed once")
+            self.assertEqual(provider_calls, ["commit then lose response"])
+            self.assertEqual(len(store.get_conversation_history("response-loss-c1")), 2)
+        finally:
+            gw_server.shutdown()
+            gw_server.server_close()
+            core_server.shutdown()
+            core_server.server_close()
+            store.close()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
