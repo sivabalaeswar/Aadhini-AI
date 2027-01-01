@@ -1,15 +1,20 @@
 import json
 import unittest
-from gateway_server import Gateway
+from gateway_server import Gateway, UpstreamFailure
 
 
 class MockTransport:
     def __init__(self):
         self.calls = []
         self.responses = []
+        self.failures = []
+        self.timeouts = []
 
-    def __call__(self, method, url, body=None):
+    def __call__(self, method, url, body=None, timeout=None):
         self.calls.append((method, url, body))
+        self.timeouts.append(timeout)
+        if self.failures:
+            raise self.failures.pop(0)
         if not self.responses:
             raise AssertionError("Unexpected upstream call")
         return self.responses.pop(0)
@@ -101,12 +106,65 @@ class GatewayIntegrationTests(unittest.TestCase):
         self.assertNotIn("model", data)
 
     def test_upstream_failure_is_redacted(self):
-        def broken(*args):
+        def broken(*args, **kwargs):
             raise OSError("SECRET_API_KEY=abc")
         gateway = Gateway(broken, "http://127.0.0.1:18766", "http://127.0.0.1:18765")
         status, raw, _ = gateway.dispatch("POST", "/v1/chat", b'{"conversation_id":"c1","message":"hello"}')
-        self.assertEqual(status, 504)
+        self.assertEqual(status, 503)
         self.assertNotIn(b"SECRET_API_KEY", raw)
+
+    def test_v1_chat_retries_transient_failure_with_same_request_id_and_body(self):
+        self.mock.failures.append(UpstreamFailure(503))
+        self.response(200, {"reply":"recovered","mode":"normal"})
+        body = b'{"request_id":"retry-r1","conversation_id":"c1","message":"hello"}'
+        status, raw, _ = self.gateway.dispatch("POST", "/v1/chat", body)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(raw)["reply"], "recovered")
+        self.assertEqual(len(self.mock.calls), 2)
+        self.assertEqual(self.mock.calls[0][2], self.mock.calls[1][2])
+        self.assertEqual(json.loads(self.mock.calls[1][2])["request_id"], "retry-r1")
+        self.assertTrue(all(timeout is not None and timeout <= 60.0 for timeout in self.mock.timeouts))
+
+    def test_v1_chat_stops_after_initial_plus_two_retry_attempts(self):
+        self.mock.failures.extend([UpstreamFailure(503), UpstreamFailure(503), UpstreamFailure(503)])
+        body = b'{"request_id":"retry-r2","conversation_id":"c1","message":"hello"}'
+        status, raw, _ = self.gateway.dispatch("POST", "/v1/chat", body)
+        self.assertEqual(status, 503)
+        self.assertEqual(len(self.mock.calls), 3)
+        self.assertTrue(json.loads(raw)["error"]["retryable"])
+
+    def test_non_idempotent_legacy_route_is_never_retried(self):
+        self.mock.failures.append(UpstreamFailure(503))
+        status, raw, _ = self.gateway.dispatch("POST", "/chat", b'{"message":"legacy"}')
+        self.assertEqual(status, 503)
+        self.assertEqual(len(self.mock.calls), 1)
+
+    def test_http_error_response_is_not_automatically_retried(self):
+        self.response(503, {"error":{"code":"core_unavailable"}})
+        status, _, _ = self.gateway.dispatch(
+            "POST", "/v1/chat",
+            b'{"request_id":"retry-r3","conversation_id":"c1","message":"hello"}'
+        )
+        self.assertEqual(status, 503)
+        self.assertEqual(len(self.mock.calls), 1)
+
+    def test_retry_backoff_cannot_extend_request_deadline(self):
+        def always_refused(method, url, body=None, timeout=None):
+            raise UpstreamFailure(503)
+        gateway = Gateway(
+            always_refused,
+            "http://127.0.0.1:18766",
+            "http://127.0.0.1:18765",
+            deadline_seconds=0.05,
+            retry_backoff_seconds=0.1,
+            sleeper=lambda _delay: None,
+        )
+        status, raw, _ = gateway.dispatch(
+            "POST", "/v1/chat",
+            b'{"request_id":"retry-r4","conversation_id":"c1","message":"hello"}'
+        )
+        self.assertEqual(status, 504)
+        self.assertEqual(json.loads(raw)["error"]["code"], "upstream_timeout")
 
     def test_planning_and_approval_are_not_success(self):
         from gateway_contract import bridge_action_status
