@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - engineering/aadhini-gateway-v1
+      - fix/wrk-05b-staged-intimacy-migration
+      - feat/wrk05e-core-idempotency-retention
+      - feat/wrk05e-safe-retries-deadline
   pull_request:
     branches:
       - engineering/aadhini-gateway-v1
+      - fix/wrk-05b-staged-intimacy-migration
   workflow_dispatch:
 
 permissions:
@@ -22,6 +26,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Core crypto dependency
+        run: python -m pip install -r requirements-wrk05b.txt
       - name: Compile Gateway modules
         run: python -m py_compile gateway_contract.py gateway_server.py
       - name: Run Gateway unit and mocked integration tests
