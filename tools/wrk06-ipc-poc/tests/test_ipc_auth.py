@@ -187,6 +187,28 @@ class IPCAuthTests(unittest.TestCase):
             canonical_target("/v1/../chat")
         self.assertEqual(ctx.exception.code, "invalid_target")
 
+    def test_canonical_target_rejects_encoded_dot_segments(self):
+        from ipc_auth import canonical_target
+        for target in ("/v1/%2E%2E/chat", "/v1/%2e%2e/chat"):
+            with self.subTest(target=target), self.assertRaises(IPCAuthError):
+                canonical_target(target)
+
+    def test_canonical_target_rejects_encoded_path_separators(self):
+        from ipc_auth import canonical_target
+        for target in ("/v1%2Fadmin", "/v1%5Cadmin"):
+            with self.subTest(target=target), self.assertRaises(IPCAuthError):
+                canonical_target(target)
+
+    def test_canonical_target_rejects_encoded_controls(self):
+        from ipc_auth import canonical_target
+        for target in ("/v1/chat%0A", "/v1/chat?value=%00"):
+            with self.subTest(target=target), self.assertRaises(IPCAuthError):
+                canonical_target(target)
+
+    def test_canonical_target_preserves_safe_uppercase_escape(self):
+        from ipc_auth import canonical_target
+        self.assertEqual(canonical_target("/v1/items/%20?tag=a%2Fb"), "/v1/items/%20?tag=a%2Fb")
+
 
 class GatewayBoundaryTests(unittest.TestCase):
     def setUp(self):
