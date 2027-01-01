@@ -35,3 +35,12 @@
 - Isolated feature branch only. No live Termux service, listener, port, database, key, secret, Android device, APK or deployment was changed.
 - Gateway remains stateless; no local durable idempotency store was added.
 - This candidate is suitable for code review and further isolated tests only. It does not complete WRK-05E and does not authorize live integration or production rollout.
+
+
+## Exact-head CI verification refresh — 1 January 2027
+
+- Latest source-bearing commit tested: `c0091a1009f7a8c24bfce49a59558c45babedbea`.
+- GitHub Actions run [53114241186](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53114241186) completed **SUCCESS** on that exact commit.
+- Python 3.12.16; `py_compile` PASS; `unittest discover -s tests -v`: **32 tests, 0 failures, 0 errors**.
+- Passing coverage includes canonical error catalogue, request-ID extraction and preservation, connection-refusal 503, timeout 504, remaining-budget propagation across two hops, legacy route passthrough, and existing Gateway contract checks.
+- The exact-head test is mocked/unit-level only. It does not prove Core durable idempotency, retry safety, request-ID forwarding, atomic mode/chat, Android timeout configuration, authenticated transport or live integration.
