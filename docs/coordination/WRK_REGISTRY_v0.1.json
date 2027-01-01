@@ -378,6 +378,41 @@
         "scope": "isolated Python verifier + Gateway-boundary helper + Android canonical request-vector verifier; physical Android-generated canonical vector verification PASS (owner-reported). No HTTP client/pairing/live Core/Gateway integration. WebView source audit shows file-origin document and no actual Gateway request; runtime Origin unverified.",
         "physical_android_vector": "PASS — owner-reported physical Motorola Edge 60 Pro / Termux verification of canonical Android Keystore P-256 vector; tampered body rejected; disposable POC key and JSON vector subsequently deleted by owner."
       }
+    },
+    {
+      "id": "WRK-07",
+      "name": "OpenUltron reference adoption — Aadhini Android Action Agent and Teach-a-task",
+      "status": "READY",
+      "status_note": "Owner requested adapting selected OpenUltron concepts for Aadhini. Architecture/adoption plan created; no OpenUltron source/APK/dependency copied or installed and no Aadhini source/runtime changed. Adopt native permission-scoped Android action execution, typed allowlisted actions, explicit STOP/approval, semantic screen targeting with pre/postcondition checks, versioned Teach-a-task recipes, existing Aadhini local/cloud routing and Core-owned Universal Memory. Notification assistance is later opt-in scope. Reject localStorage as canonical memory and Tailscale/PC pairing as a requirement; Aadhini's current topology is same-device Android + Termux loopback.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "implementation_repository": "sivabalaeswar/Aadhini-OS",
+      "priority": "P1",
+      "evidence": [
+        "docs/coordination/WRK-07_OPENULTRON_REFERENCE_ADOPTION_PLAN_v1.0.md",
+        "OpenUltron main inspected at 881ddba9c5fd29bb017a0e80c9a455c2aa47b849; Android release android-v1.0.12-test is pre-release and 14 commits behind main"
+      ],
+      "dependencies": [
+        "WRK-06 WebView/origin/bridge hardening and authenticated IPC integration gates",
+        "WRK-05 Core identity, memory, task, approval and idempotency contracts"
+      ],
+      "next_action": "Keep READY. Finish current Aadhini-OS PR #11 and satisfy WRK-06/WRK-05 dependencies first. Then create an isolated implementation branch beginning with read-only Android screen inspection/redaction, followed by one reversible typed action vertical slice. Teach-a-task only after executor acceptance; notifications later as a separate opt-in scope.",
+      "scope": [
+        "Android Action Agent using native Accessibility APIs with explicit user permission and visible STOP",
+        "Typed action schema and native allowlisted executor; no eval/exec/shell/arbitrary Intent",
+        "Semantic target resolution, stale-screen detection, preconditions and postconditions",
+        "Core-owned approvals/idempotency and metadata-only audit",
+        "Teach-a-task as versioned, owner-controlled recipes",
+        "Later opt-in notification reader with app allowlist, redaction and approval for replies"
+      ],
+      "exclusions": [
+        "No wholesale OpenUltron fork or source copy",
+        "No Tailscale/PC dependency; same-device loopback remains target",
+        "No localStorage or plaintext canonical memory",
+        "No autonomous banking/payment/credential/OTP actions",
+        "No live service/port, production DB/key, deployment or APK rollout without existing gates"
+      ],
+      "status_gate": "READY for planning; implementation dependency-gated. No source implementation or acceptance evidence yet."
     }
   ],
   "rules": {
