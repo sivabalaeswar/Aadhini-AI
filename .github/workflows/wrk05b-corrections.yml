@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - fix/wrk-05b-*
+      - feat/wrk05e-core-idempotency-retention
   pull_request:
     branches:
       - main
       - engineering/aadhini-gateway-v1
+      - fix/wrk-05b-staged-intimacy-migration
 
 permissions:
   contents: read
