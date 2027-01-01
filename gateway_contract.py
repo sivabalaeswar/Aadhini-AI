@@ -96,7 +96,7 @@ def safe_error(code, http_status, request_id, retryable=None):
         409: ("idempotency_conflict", "The request ID conflicts with a previous request.", False),
         429: ("rate_limited", "Too many requests. Try again later.", False),
         500: ("internal_error", "The request could not be completed.", False),
-        503: ("core_unavailable", "Aadhini Core is temporarily unavailable.", True),
+        503: ("core_unavailable", "Aadhini Core is temporarily unavailable.", False),
         504: ("upstream_timeout", "The request deadline was exceeded.", False),
     }
     safe_code, message, default_retryable = mapping.get(http_status, mapping[500])
