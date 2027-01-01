@@ -396,7 +396,7 @@
     "distinguish_ci_success_from_physical_device_acceptance": true,
     "distinguish_documentation_done_from_runtime_integration_done": true
   },
-  "coordination_checkpoint": "31-Dec-2026: WRK-05D source review complete; isolated implementation readiness blocked pending verified Core Git worktree/source baseline and WRK-06 security prerequisites. See docs/coordination/WRK-05D_ISOLATED_IMPLEMENTATION_READINESS_2026-12-31.md.",
+  "coordination_checkpoint": "1-Jan-2027: WRK-05D source file-content identity refreshed PASS against preserved Core v3 snapshot; Git worktree/branch/commit identity and WRK-06 production security prerequisites remain blockers. See WRK-05D readiness report and PR #32 Core v3 portability audit.",
   "coordination_pr": {
     "url": "https://github.com/sivabalaeswar/Aadhini-AI/pull/1",
     "state": "MERGED",
@@ -436,6 +436,7 @@
   },
   "owner_authorization_2026_12_30": "Standing permission for routine, low-risk, reversible Aadhini OS / NiRa project work through completion, including isolated implementation, testing, documentation and GitHub checkpointing. Does not override platform/tool restrictions, project guardrails, or explicit confirmation gates for materially consequential/irreversible operations.",
   "evidence": [
-    "Owner-reported physical Motorola Edge 60 Pro / Termux canonical IPC vector verification 30-Dec-2026: ANDROID_CANONICAL_REQUEST_SIGNATURE_VERIFY=PASS; TAMPERED_BODY_REJECTED=PASS; PUBLIC_KEY_CURVE=P-256; SIGNATURE_ENCODING=DER; PRIVATE_KEY_EXPORTED=NO; PRODUCTION_DATA_TOUCHED=NO; OVERALL=PASS. Exact disposable-vector interoperability only; no live IPC or production sign-off."
+    "Owner-reported physical Motorola Edge 60 Pro / Termux canonical IPC vector verification 30-Dec-2026: ANDROID_CANONICAL_REQUEST_SIGNATURE_VERIFY=PASS; TAMPERED_BODY_REJECTED=PASS; PUBLIC_KEY_CURVE=P-256; SIGNATURE_ENCODING=DER; PRIVATE_KEY_EXPORTED=NO; PRODUCTION_DATA_TOUCHED=NO; OVERALL=PASS. Exact disposable-vector interoperability only; no live IPC or production sign-off.",
+    "Owner-supplied read-only Termux SHA-256 check on 1-Jan-2027 for $HOME/aadhini_core/app/aadhini_engine_v3.py returned a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608, exactly matching preserved GitHub Core v3 source provenance. File-content identity PASS; Git worktree/branch/commit identity remains unestablished; WRK-06 security gate remains open."
   ]
 }
