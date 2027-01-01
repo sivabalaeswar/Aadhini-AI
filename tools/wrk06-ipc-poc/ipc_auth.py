@@ -35,6 +35,15 @@ _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{22,86}$")
 _HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _PERCENT_RE = re.compile(r"%(?![0-9A-F]{2})")
+_ALLOWED_CORS_HEADERS = {
+    "content-type",
+    "x-aadhini-client-id",
+    "x-aadhini-timestamp",
+    "x-aadhini-nonce",
+    "x-aadhini-request-id",
+    "x-aadhini-body-sha256",
+    "x-aadhini-signature",
+}
 
 
 class IPCAuthError(Exception):
@@ -388,7 +397,8 @@ class IPCAuthStore:
 def validate_gateway_boundary(*, method: str, host: str, origin: Optional[str],
                                content_type: Optional[str], expected_host: str,
                                allowed_origins: set[str],
-                               requested_method: Optional[str] = None) -> None:
+                               requested_method: Optional[str] = None,
+                               requested_headers: Optional[str] = None) -> None:
     """Strict pre-auth HTTP boundary for the POC (not wired into live Gateway)."""
     if not isinstance(host, str) or host != expected_host or "," in host or "@" in host:
         raise IPCAuthError("invalid_host", 400)
@@ -400,6 +410,20 @@ def validate_gateway_boundary(*, method: str, host: str, origin: Optional[str],
             raise IPCAuthError("origin_not_allowed", 403)
         if requested_method not in {"GET", "POST"}:
             raise IPCAuthError("preflight_method_not_allowed", 405)
+        if requested_headers is not None:
+            if not isinstance(requested_headers, str):
+                raise IPCAuthError("preflight_headers_invalid", 400)
+            raw_headers = requested_headers.split(",")
+            if not raw_headers or any(not item.strip() for item in raw_headers):
+                raise IPCAuthError("preflight_headers_invalid", 400)
+            normalized_headers = set()
+            for item in raw_headers:
+                header = item.strip().lower()
+                if not re.fullmatch(r"[a-z0-9-]+", header):
+                    raise IPCAuthError("preflight_headers_invalid", 400)
+                normalized_headers.add(header)
+            if not normalized_headers.issubset(_ALLOWED_CORS_HEADERS):
+                raise IPCAuthError("preflight_headers_not_allowed", 403)
         return
 
     if method not in {"GET", "POST"}:
