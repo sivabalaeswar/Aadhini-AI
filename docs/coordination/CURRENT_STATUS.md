@@ -1,6 +1,6 @@
 # Aadhini Organizer — Master Project State & New-Chat Handoff
 
-**Snapshot:** 30 December 2026 (Asia/Kolkata)
+**Snapshot:** 31 December 2026 (Asia/Kolkata)
 **Coordinator:** Aadhini Organizer (ChatGPT)
 **Canonical index:** `docs/coordination/WRK_REGISTRY_v0.1.json`
 **Strict rule:** After every completed job/WRK, reread this handoff, the registry and applicable design/security rules; compare acceptance criteria; update the same checkpoint before moving on. Do this even when the owner does not remind you.
@@ -78,6 +78,12 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 - **Read-only evidence complete:** WRK-05.1 #11, WRK-05.2 #15 and WRK-05.3 #16 are closed. Six Termux source files were hash-identified; structural inventory and allowlisted semantic review completed.
 - **Engineering not complete:** parent [Issue #3](https://github.com/sivabalaeswar/Aadhini-AI/issues/3) and child #5–#10 remain open. The 29-Dec conformance audit verified significant G1/Core v3/Bridge v02 mismatches in the inspected paths.
 - **Live/production gate:** NO-GO for live integration, APK rollout or production deployment. No runtime source, DB, APK, UI, service or port was changed by read-only reviews.
+
+#### WRK-05D — Core-owned tasks/schedules/approvals (31-Dec source checkpoint)
+- Design contract remains complete; owner-supplied Core v3 and Bridge v02 source identity and scoped logic/handler review have been recorded in Issue #8 and `WRK-05D_ISOLATED_IMPLEMENTATION_READINESS_2026-12-31.md`.
+- Core v3 excerpts show no task/schedule/approval routes or tables; Bridge task/scheduler/approval files use three separate legacy SQLite stores and do not meet Core authority, actor binding, atomic consumption or idempotency requirements.
+- **Source identity refreshed PASS; implementation readiness remains BLOCKED:** On 1-Jan-2027, the owner re-ran `sha256sum "$HOME/aadhini_core/app/aadhini_engine_v3.py"`; the live file returned `a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608`, exactly matching the preserved GitHub snapshot. This confirms file-content identity, but does not create a Git worktree or establish a source branch/commit identity for the live directory. No existing authoritative worktree mapping is established. WRK-06 authenticated transport/actor and protected persistence gates remain open; production security sign-off is not granted.
+- No code, DB, service, port, key, migration, test or device operation was performed. Next step: read-only Git worktree identity check for the Core directory, then isolated source baseline/worktree and disposable Tier-1 test harness only after the source/security gates.
 - Canonical evidence: `WRK-05_CANONICAL_CONTRACT_BASELINE_v1.0.md`, `WRK-05A_FINAL_API_CONTRACT_RECONCILIATION_v1.0.md` through `WRK-05F_FINAL_INTEGRATION_VERIFICATION_PLAN_v1.0.md`, `WRK-05_SOURCE_VS_CONTRACT_GAP_AUDIT_2026-12-29.md`, `WRK-05_SOURCE_CONFORMANCE_AND_FINAL_GATE_2026-12-29.md`.
 
 ### WRK-06 — Security and Android transport
@@ -203,3 +209,28 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 1-Jan-2027 — Fresh Core v3 source hash confirmation
+
+Owner supplied a read-only Termux command result for the current Motorola Edge 60 Pro source file:
+
+```text
+sha256sum "$HOME/aadhini_core/app/aadhini_engine_v3.py"
+a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608  /data/data/com.termux/files/home/aadhini_core/app/aadhini_engine_v3.py
+```
+
+The returned SHA-256 exactly matches the owner-confirmed preserved source snapshot. **Core v3 file-content identity gate: PASS.** This is owner-supplied evidence, not a command independently executed by the coordinator.
+
+This does not resolve the separate Git worktree/branch/commit identity blocker: `$HOME/aadhini_core` was previously confirmed not to be a Git worktree. WRK-06 production transport and protected-persistence gates remain open. No source, DB/WAL/SHM, secret, key, service, port, APK or device state was changed.
+
+
+## 1-Jan-2027 — WRK-06 evidence refresh
+
+- **Aadhini-AI PR #18** remains OPEN/DRAFT, head `7ed1986c6c56127e6961257bd38cc80b8527a05d`. Exact-head Actions run `53025574957` SUCCESS; job log confirms 28 tests, OK, under Python 3.13.18. This is an isolated verifier/boundary POC only, not live Core/Gateway integration.
+- **Aadhini-OS PR #3** remains OPEN/DRAFT, head `a72df1a6fad11d3e8c168d7c3b38ec153ef79d11`. Actions run `52758412600` SUCCESS; disposable Keystore POC APK artifact uploaded. Owner-reported physical Android canonical IPC vector verification is recorded in PR #18; exact disposable-vector interoperability only.
+- **Aadhini-OS PR #4** remains OPEN (not draft), head `73018d8a443d8ed78c52c2463ee539d453c1615b`. Owner-supplied local verification evidence committed in the PR records `npm ci`/asset build PASS (73 packages), `assembleDebug` PASS, `assembleDebugAndroidTest` PASS, and `connectedDebugAndroidTest` PASS on Motorola Edge 60 Pro / Android 17 / API 37 (2 tests, 0 failures). The app/test source files are unchanged between the tested snapshot and current PR head; later commits only changed CI/docs/evidence. GitHub Actions run `53101862480` also built the debug APK successfully, but hosted emulator instrumentation did not execute because `emulator-5554` was unavailable and boot timed out; retry is in progress. The lockfile and negative navigation/subresource cases are now present. Remaining: CSP `unsafe-inline` (1 inline script + 89 event handlers), interaction parity after extraction, full visual/bridge regression, TLS/pinning, pairing, authenticated Gateway client and Core/Gateway integration.
+- WRK-06 production security sign-off remains NOT GRANTED. No live Core/Gateway, service, port, production DB/key, production APK or deployment was changed.
+
+
+**PR #4 local evidence clarification (1-Jan-2027):** The physical Motorola instrumentation result is accepted only for the exact local source/test snapshot identified in the committed evidence. The current PR head is five commits ahead of that snapshot; GitHub compare confirms those intervening commits changed workflow/documentation/evidence files, not app source or instrumentation tests. The evidence is therefore applicable to the current app/test source, but it is not a substitute for the hosted CI emulator run or full security acceptance.
