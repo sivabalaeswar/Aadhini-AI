@@ -58,13 +58,17 @@ def _transport(method, url, body=None, timeout=None):
         reason = exc.reason
         if isinstance(reason, (TimeoutError, socket.timeout)):
             raise UpstreamFailure(504)
-        if isinstance(reason, (ConnectionRefusedError, OSError)):
+        if isinstance(reason, ConnectionRefusedError):
             raise UpstreamFailure(503)
-        raise UpstreamFailure(503)
+        # Other URL/socket errors may occur after bytes were sent; treat the
+        # outcome as unknown rather than claiming the Core did not accept it.
+        raise UpstreamFailure(504)
     except (TimeoutError, socket.timeout):
         raise UpstreamFailure(504)
-    except (ConnectionRefusedError, OSError):
+    except ConnectionRefusedError:
         raise UpstreamFailure(503)
+    except OSError:
+        raise UpstreamFailure(504)
 
 
 def _decode_json(raw):
@@ -119,7 +123,10 @@ class Gateway:
             except (ConnectionRefusedError, OSError):
                 failure = UpstreamFailure(503)
 
-            if attempt >= retries:
+            # Only connection refusal proves that the request was not
+            # accepted. A timeout/reset can happen after Core committed; until
+            # durable in-flight coalescing exists, never auto-retry that case.
+            if attempt >= retries or failure.status != 503:
                 raise failure
             remaining = request_deadline - self.clock()
             delay = min(self.retry_backoff_seconds * (attempt + 1), remaining)
