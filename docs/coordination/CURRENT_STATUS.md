@@ -203,3 +203,34 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 1 January 2027 — WRK-06 implementation checkpoint (isolated work only)
+
+The WRK-06 security work remains **IN_PROGRESS**. Production security sign-off is **NOT GRANTED**. No PR in this checkpoint was merged; no live Core/Gateway/Termux process, production DB/WAL/SHM, production key, port, installed app, APK rollout or deployment was changed.
+
+### Android WebView hardening
+
+- Aadhini-OS PR #4: https://github.com/sivabalaeswar/Aadhini-OS/pull/4 — branch `security/wrk06-webview-assetloader-hardening`, head `48497b5bcf7acbe93edc21a7f4621d713df8d97b`, OPEN. WebViewAssetLoader exact appassets origin, local-only resources, CSP, navigation controls and Android instrumentation source remain under review.
+- PR #4 exact-head Actions run [53158803871](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/53158803871): source/build steps PASS, debug APK build PASS; Android emulator instrumentation was still IN_PROGRESS at this checkpoint. The 2 GB userdata setting is a CI-only adjustment following a prior hosted-runner disk allocation failure. No emulator instrumentation PASS is claimed here.
+- Aadhini-OS PR #12: https://github.com/sivabalaeswar/Aadhini-OS/pull/12 — branch `security/wrk06-strict-csp-event-delegation`, head `003a976cdb593cfb6a0b0790961d5660c45adbef`, OPEN/DRAFT. It removes inline event handlers, uses a strict delegated action allowlist, removes `unsafe-inline` from script/style CSP, and adds a runtime instrumentation test for UI actions.
+- PR #12 branch was reconciled with latest PR #4 head using a two-parent Git merge commit; this only updates the isolated branch and does not merge either PR. PR #12 exact-head Actions run [53159063777](https://github.com/sivabalaeswar/Aadhini-OS/actions/runs/53159063777): strict-CSP source verifier PASS and debug APK build PASS; Android emulator instrumentation was still IN_PROGRESS at this checkpoint. Earlier attempts that failed before emulator startup were caused by insufficient hosted-runner space for the AVD userdata partition; tests did not execute in those failed attempts.
+- The earlier PR #4 physical Motorola Edge 60 Pro / Android 17 / API 37 evidence covers two WebView resource/navigation tests. It does not cover the new strict-CSP UI-action test. PR #12 physical UI regression remains pending.
+
+### Authenticated IPC verifier POC
+
+- Aadhini-AI PR #18 remains OPEN/DRAFT: https://github.com/sivabalaeswar/Aadhini-AI/pull/18. It is the offline verifier/pairing/replay POC and is not wired into Core, Gateway or an Android HTTP client.
+- Aadhini-AI PR #36: https://github.com/sivabalaeswar/Aadhini-AI/pull/36 — branch `security/wrk06-ipc-request-target-hardening`, current head `cb25dd562b649a43a2a622ae88965be343e0e447`, OPEN/DRAFT. It rejects encoded route aliases and hardens the disposable Gateway-boundary OPTIONS check with an explicit allowlist of canonical Aadhini request headers; malformed and unknown requested headers are rejected.
+- Exact-head Actions run [53159322762](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53159322762) and push run [53159317317](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53159317317) both completed SUCCESS. Logs report **35 tests, OK**. This is isolated Python POC evidence only; not live Gateway enforcement.
+
+### Remaining WRK-06 acceptance blockers
+
+1. Implement and review a real Android-native GatewayClient that signs canonical requests with the non-exportable Keystore key, uses explicit one-time pairing, and handles key revocation/reinstall lifecycle.
+2. Select and implement loopback TLS/certificate pinning for the actual Termux Gateway endpoint. Signed requests alone do not protect response confidentiality or integrity. No trust-all certificate handling or global cleartext fallback.
+3. Wire Gateway Host/Origin/CSRF/Content-Type/preflight enforcement and Core signature/pairing/replay checks before every protected read or mutation. The current auth code is a POC helper and protects no production route.
+4. Persist client registry, pairing state and nonce/request claims in approved encrypted storage; prove key custody across Android Keystore ↔ Termux without exporting master keys. The existing SQLCipher cross-runtime pass used a public disposable test passphrase and is not production key custody.
+5. Implement Core-owned approval actor identity, exact action/parameter binding, expiry, atomic one-time consumption and replay protection; reconcile dependencies on WRK-05 Core authority/idempotency before any live integration.
+6. Verify separate main DB and Intimacy vault keys, backup/restore, rotation, WAL/interrupted writes, lock-screen/reinstall/key-loss lifecycle, metadata-only logging, secret/canary absence and full integrated negative tests.
+7. Complete exact-head Android instrumentation and physical Motorola UI regression. Any live pilot, production DB/key/service/port change, APK installation/rollout or deployment requires a separate scoped approval and review.
+
+**Disposition:** accept only the scoped POC/device tests listed above. Do not mark SEC-01–SEC-06 or parent WRK-06 DONE. Keep production security sign-off NOT GRANTED.
