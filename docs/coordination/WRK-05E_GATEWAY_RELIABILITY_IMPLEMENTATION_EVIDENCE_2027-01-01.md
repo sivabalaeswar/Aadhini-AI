@@ -4,7 +4,7 @@
 **Repository:** `sivabalaeswar/Aadhini-AI`  
 **Branch:** `feat/wrk05e-safe-retries-deadline`  
 **Pull request:** [#35 — WRK-05B + WRK-05E integrated candidate](https://github.com/sivabalaeswar/Aadhini-AI/pull/35)  
-**Source commit verified:** `fb74b8d022bf00d9ac1a6d1ace5a22aad2e361a2`
+**Source commit verified:** `bed6019e4ea2adb2134a36a012d4419284142f76`
 
 ## 1. Implemented scope
 
@@ -29,6 +29,10 @@ Gateway reliability tests:
 - [Actions run #53146148359](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146148359) on source commit `fb74b8d022bf00d9ac1a6d1ace5a22aad2e361a2`: Python compile PASS; **57 tests, OK**.
 - Tier 2 local-loopback HTTP coverage verifies concurrent same-ID/same-payload requests produce one provider call and one durable result; concurrent same-ID/different-payload requests produce one success and one HTTP 409 conflict.
 - A response-loss-after-Core-commit simulation returns 504 without an unsafe automatic retry; a later same-ID recovery request replays the committed result and does not call the provider twice.
+- [Actions run #53146261389](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146261389) on source commit `bed6019e4ea2adb2134a36a012d4419284142f76`: Gateway compile and **57 tests, OK**.
+- [Actions run #53146261140](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53146261140) on the same source commit: WRK-05B full compile/test workflow and **57 tests, OK**.
+- Tier 3 fixture-level migration checks simulate interruption after staging, receipt reuse on resume, source mutation and destination metadata tampering. The latest assertions include SQLite `PRAGMA integrity_check=ok` on both disposable source and vault fixtures and encrypted-memory plaintext-canary absence.
+- These are synthetic temporary-database fixtures, not a filesystem/power-loss test against a verified backup copy of user data; full Tier 3 sign-off is not claimed.
 - Gateway unit and mocked integration suite: PASS. Retry coverage includes same-ID/body identity for chat, default-mode, conversation-mode and session-reset; initial + two retry ceiling; legacy route exclusion; no retry for HTTP error responses or ambiguous timeout; and deadline-bounded backoff.
 
 This is exact-head hosted CI evidence for the isolated branch. It is not Tier 2 local HTTP/concurrency, Tier 3 crash/power-loss or physical-device evidence.
