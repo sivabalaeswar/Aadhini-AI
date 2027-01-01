@@ -181,6 +181,11 @@ The existing Hall RPM, ultrasonic, INA219 and PC817 candidates remain candidates
 
 No existing WRK is closed, merged, or re-scoped by this proposal. New WRK decomposition should follow review of this architecture and a source/branch/PR refresh.
 
+
+## 12A. Soul and Body compatibility contract
+
+The device-independent intelligence boundary is specified in [`AADHINI_SOUL_BODY_COMPATIBILITY_CONTRACT_v0.1.md`](AADHINI_SOUL_BODY_COMPATIBILITY_CONTRACT_v0.1.md). It defines one Aadhini Soul/Core, replaceable Body clients, versioned ports and capability manifests, authenticated request/event envelopes, offline journaling, compatibility negotiation and conformance tests. This contract is subordinate to D-01–D-04 and WRK-05/06; it is a draft design artifact and does not imply implementation or production acceptance. Body choice remains deferred.
+
 ## 13. Phased implementation proposal
 
 **Phase 0 — Architecture and evidence**
