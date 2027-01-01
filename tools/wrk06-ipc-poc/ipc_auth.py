@@ -81,6 +81,17 @@ def canonical_target(target: str) -> str:
         raise IPCAuthError("invalid_target", 400)
     if _PERCENT_RE.search(target):
         raise IPCAuthError("invalid_target", 400)
+    # Reject encoded control bytes everywhere: downstream URL parsers must not
+    # receive hidden CR/LF/NUL characters after percent-decoding.
+    for match in re.finditer(r"%([0-9A-F]{2})", target):
+        octet = int(match.group(1), 16)
+        if octet < 0x20 or octet == 0x7F:
+            raise IPCAuthError("invalid_target", 400)
+    # Encoded path separators and dots can be decoded or normalized by an
+    # upstream framework after signature verification, creating route aliases.
+    encoded_path_octets = re.findall(r"%([0-9A-F]{2})", parts.path)
+    if any(value in {"2E", "2F", "5C"} for value in encoded_path_octets):
+        raise IPCAuthError("invalid_target", 400)
     if any(segment in (".", "..") for segment in parts.path.split("/")):
         raise IPCAuthError("invalid_target", 400)
     return target
