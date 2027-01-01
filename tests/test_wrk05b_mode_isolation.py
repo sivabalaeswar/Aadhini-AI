@@ -8,6 +8,7 @@ import tempfile
 import time
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -210,6 +211,78 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
         )
         self.assertEqual(replay, second)
         self.assertEqual(len(self.store.get_conversation_history("conv-retention")), 4)
+
+    def test_concurrent_same_request_id_same_payload_replays_one_side_effect(self):
+        provider_calls = []
+        provider_lock = threading.Lock()
+
+        def provider(ctx):
+            with provider_lock:
+                provider_calls.append(ctx["message"])
+            time.sleep(0.02)
+            return {"reply": "one durable result"}
+
+        store = CoreModeStore(provider_fn=provider)
+        barrier = threading.Barrier(8)
+
+        def submit():
+            barrier.wait(timeout=3)
+            return store.chat(
+                conversation_id="concurrent-same",
+                message="same logical request",
+                request_id="concurrent-same-r1",
+            )
+
+        try:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(lambda _index: submit(), range(8)))
+            self.assertEqual(len(provider_calls), 1)
+            self.assertTrue(all(result == results[0] for result in results))
+            self.assertEqual(len(store.get_conversation_history("concurrent-same")), 2)
+            count = store._main_db.execute(
+                "SELECT COUNT(*) FROM idempotency_records WHERE request_id = ?",
+                ("concurrent-same-r1",),
+            ).fetchone()[0]
+            self.assertEqual(count, 1)
+        finally:
+            store.close()
+
+    def test_concurrent_same_request_id_different_payload_conflicts(self):
+        provider_calls = []
+        provider_lock = threading.Lock()
+
+        def provider(ctx):
+            with provider_lock:
+                provider_calls.append(ctx["message"])
+            time.sleep(0.02)
+            return {"reply": "one accepted payload"}
+
+        store = CoreModeStore(provider_fn=provider)
+        barrier = threading.Barrier(2)
+
+        def submit(message):
+            barrier.wait(timeout=3)
+            try:
+                return ("ok", store.chat(
+                    conversation_id="concurrent-conflict",
+                    message=message,
+                    request_id="concurrent-conflict-r1",
+                ))
+            except CoreModeError as exc:
+                return ("error", exc.http_status, exc.code)
+
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(submit, ("payload-A", "payload-B")))
+            successes = [item for item in results if item[0] == "ok"]
+            conflicts = [item for item in results if item[0] == "error"]
+            self.assertEqual(len(successes), 1)
+            self.assertEqual(len(conflicts), 1)
+            self.assertEqual(conflicts[0][1:], (409, "idempotency_conflict"))
+            self.assertEqual(len(provider_calls), 1)
+            self.assertEqual(len(store.get_conversation_history("concurrent-conflict")), 2)
+        finally:
+            store.close()
 
     def test_05_intimacy_guards_cross_vault_immutability_and_cipher(self):
         # Global default cannot be intimacy.
