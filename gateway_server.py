@@ -174,7 +174,8 @@ class Gateway:
         except ContractError as exc:
             return self._error(_canonical_upstream_status(exc.http_status), request_id, exc.code)
         except UpstreamFailure as exc:
-            return self._error(exc.status, request_id)
+            # A connection refusal is known to occur before Core accepts the request.
+            return self._error(exc.status, request_id, retryable=(exc.status == 503))
         except Exception:
             return self._error(500, request_id)
 
@@ -184,8 +185,8 @@ class Gateway:
         return {"Content-Type": content_type}
 
     @staticmethod
-    def _error(status, request_id=None, code="internal_error"):
-        return status, _json_bytes(safe_error(code, status, request_id)), {
+    def _error(status, request_id=None, code="internal_error", retryable=None):
+        return status, _json_bytes(safe_error(code, status, request_id, retryable=retryable)), {
             "Content-Type": "application/json; charset=utf-8"
         }
 
