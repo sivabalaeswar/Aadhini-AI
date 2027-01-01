@@ -745,6 +745,106 @@ class WRK05BCoreAuthorityUnitTests(unittest.TestCase):
             self.assertEqual(invalid.exception.code, "invalid_request")
             self.assertFalse(path.exists())
 
+    def test_08g_source_delete_transaction_rolls_back_before_commit_and_resumes(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.execute(
+                "CREATE TABLE conversation_messages(id INTEGER PRIMARY KEY, conversation_id TEXT, mode TEXT, role TEXT, content TEXT, created_at REAL)"
+            )
+            conn.execute(
+                "INSERT INTO conversation_messages VALUES(1, 'old-c', 'intimacy', 'user', 'sealed-before-delete', 10.0)"
+            )
+            conn.commit()
+            conn.close()
+
+            def interrupt_before_commit(stage, _table, _count):
+                if stage == "before_source_delete_commit":
+                    raise RuntimeError("simulated process loss before source delete commit")
+
+            with self.assertRaises(RuntimeError):
+                migrate_legacy_intimacy_rows_staged(
+                    main_path, vault_path, intimacy_key=key, _failure_hook=interrupt_before_commit
+                )
+
+            source = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 1)
+                self.assertEqual(source.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            finally:
+                source.close()
+            vault = sqlite3.connect(str(vault_path))
+            try:
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            finally:
+                vault.close()
+
+            resumed = migrate_legacy_intimacy_rows_staged(main_path, vault_path, intimacy_key=key)
+            self.assertEqual(resumed["staged"], 0)
+            self.assertEqual(resumed["reused_receipts"], 1)
+            self.assertEqual(resumed["verified"], 1)
+            self.assertEqual(resumed["source_rows_deleted"], 1)
+            vault = sqlite3.connect(str(vault_path))
+            try:
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 1)
+            finally:
+                vault.close()
+
+    def test_08h_process_loss_after_source_delete_commit_is_idempotently_recoverable(self):
+        key = os.urandom(32)
+        with tempfile.TemporaryDirectory() as tmp:
+            main_path = Path(tmp) / "legacy_core.db"
+            vault_path = Path(tmp) / "intimacy_vault.db"
+            conn = sqlite3.connect(str(main_path))
+            conn.execute(
+                "CREATE TABLE conversation_messages(id INTEGER PRIMARY KEY, conversation_id TEXT, mode TEXT, role TEXT, content TEXT, created_at REAL)"
+            )
+            conn.execute(
+                "INSERT INTO conversation_messages VALUES(1, 'old-c', 'intimacy', 'user', 'committed-before-process-loss', 11.0)"
+            )
+            conn.commit()
+            conn.close()
+
+            def interrupt_after_commit(stage, _table, _count):
+                if stage == "after_source_delete_commit":
+                    raise RuntimeError("simulated process loss after source delete commit")
+
+            with self.assertRaises(RuntimeError):
+                migrate_legacy_intimacy_rows_staged(
+                    main_path, vault_path, intimacy_key=key, _failure_hook=interrupt_after_commit
+                )
+
+            source = sqlite3.connect(str(main_path))
+            try:
+                self.assertEqual(source.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 0)
+                self.assertEqual(source.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            finally:
+                source.close()
+            vault = sqlite3.connect(str(vault_path))
+            try:
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+            finally:
+                vault.close()
+
+            resumed = migrate_legacy_intimacy_rows_staged(main_path, vault_path, intimacy_key=key)
+            self.assertEqual(resumed["staged"], 0)
+            self.assertEqual(resumed["reused_receipts"], 0)
+            self.assertEqual(resumed["verified"], 0)
+            self.assertEqual(resumed["source_rows_deleted"], 0)
+            vault = sqlite3.connect(str(vault_path))
+            try:
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_messages").fetchone()[0], 1)
+                self.assertEqual(vault.execute("SELECT COUNT(*) FROM intimacy_migration_receipts").fetchone()[0], 1)
+            finally:
+                vault.close()
+
     def test_09_persistent_store_requires_externally_provisioned_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             main_path = Path(tmp) / "core.db"
