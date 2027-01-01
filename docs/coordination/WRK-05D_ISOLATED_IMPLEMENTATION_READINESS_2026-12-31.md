@@ -2,7 +2,7 @@
 
 **Date:** 31 December 2026 (Asia/Kolkata)  
 **Workstream:** WRK-05D — Core-owned Tasks, Schedules & Approvals  
-**Disposition:** Design and supplied-source review complete; isolated implementation readiness is **BLOCKED pending reproducible Core source/worktree identity and security gate**. This is not an implementation completion report.
+**Disposition:** Design and supplied-source review complete; isolated implementation readiness remains **BLOCKED pending a reproducible Core source/worktree mapping and WRK-06 security gate**. The fresh file-content hash gate passed on 1-Jan-2027. This is not an implementation completion report.
 
 ## 1. Authority and constraints
 
@@ -91,3 +91,24 @@ Observed output:
 This confirms that `$HOME/aadhini_core` is a plain directory/source tree rather than a Git worktree. It does not establish whether another existing repository contains the exact source. No attempt was made to initialise Git, clone a repository, move files, or create a new repository.
 
 **Updated blocker:** the source must be mapped to an existing authoritative repository/worktree or supplied as an owner-approved, complete source snapshot with provenance before implementation. Do not initialise Git inside the live Termux directory or invent a new repository. The WRK-06 security gate remains independently open.
+
+
+## 9. Fresh Core v3 file-content identity confirmation — 1-Jan-2027
+
+The owner supplied the result of this read-only Termux command from the Motorola Edge 60 Pro:
+
+```bash
+sha256sum "$HOME/aadhini_core/app/aadhini_engine_v3.py"
+```
+
+Returned file:
+`/data/data/com.termux/files/home/aadhini_core/app/aadhini_engine_v3.py`
+
+Returned SHA-256:
+`a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608`
+
+This exactly matches the SHA-256 in the preserved GitHub source provenance for `backend/python-core/app/aadhini_engine_v3.py`. The current device file content therefore matches the preserved source snapshot at the time of this owner-supplied check.
+
+**Gate update:** source file-content identity = PASS. Git worktree/branch/commit identity = still NOT ESTABLISHED. The previous read-only Git checks showed that `$HOME/aadhini_core` is not a Git worktree. The hash does not prove repository ownership, branch ancestry or a full source-tree identity. Do not initialize Git in the live Termux directory or create a new repository. A complete owner-approved snapshot/worktree mapping is still required before WRK-05D implementation.
+
+WRK-06 authenticated transport, actor binding, encrypted persistence and key custody remain independently open. This hash check does not waive those gates. No source, database, WAL/SHM, private memory, secret, key, service, port, APK, migration or physical device state was changed.
