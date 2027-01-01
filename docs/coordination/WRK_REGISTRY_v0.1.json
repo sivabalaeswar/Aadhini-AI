@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "project": "Aadhini OS",
-  "updated_on": "2027-01-01",
+  "updated_on": "2027-01-02",
   "registry_owner": "Aadhini Organizer (ChatGPT)",
   "source_of_truth": "GitHub main contains the master handoff, canonical repository/WRK registry, decision anchors and verified WRK evidence. Refresh live branches, commits, PRs, issues and CI before every task.",
   "repositories": [
@@ -452,6 +452,44 @@
         "No new dependency/model/APK/native runtime changes until device and security gates pass"
       ],
       "status_gate": "READY for planning/evaluation only; native integration and owner-device quality/resource/privacy acceptance pending. No source/runtime implementation yet."
+    },
+    {
+      "id": "WRK-09",
+      "name": "NOCA-informed cross-device agent orchestration — Aadhini phone, laptop and cloud",
+      "status": "READY",
+      "status_note": "Owner approved one Aadhini ecosystem across phone, laptop and cloud with one NiRa identity and shared Aadhini Core/Gateway/Universal Memory. NOCA is a design reference for planner/executor/assessor, isolated desktop/browser/terminal execution, approvals and audit; no source, binary, container or dependency installed and no runtime changed.",
+      "owner": "Aadhini Organizer (ChatGPT)",
+      "repository": "sivabalaeswar/Aadhini-AI",
+      "implementation_repository": "sivabalaeswar/Aadhini-OS",
+      "priority": "P1",
+      "evidence": [
+        "docs/coordination/WRK-09_NOCA_CROSS_DEVICE_AGENT_ORCHESTRATION_PLAN_v1.0.md",
+        "https://github.com/NVIDIA/NOCA — README and architecture description inspected 2027-01-02"
+      ],
+      "dependencies": [
+        "WRK-06 authenticated transport, WebView/origin/bridge and security integration gates",
+        "WRK-05 Core identity, task, approval, durable idempotency and audit authority",
+        "WRK-07 Android action boundary and Teach-a-task prerequisites",
+        "Laptop OS, sandbox, filesystem, browser, terminal and network threat-model audit"
+      ],
+      "next_action": "Keep READY for planning. Complete active WRK-06 and WRK-05 gates, then WRK-07 prerequisites. Afterward audit laptop execution environment and create an isolated laptop-only read-only prototype before reversible actions or cross-device handoff.",
+      "scope": [
+        "One Aadhini identity and policy authority across phone, laptop and cloud",
+        "NOCA-inspired Planner/Executor/Assessor separation",
+        "Isolated laptop desktop/browser/terminal worker adapters",
+        "Task-scoped typed allowlists, least-privilege sandbox and provider credential separation",
+        "Core-owned approvals, request IDs, idempotency, task recovery and audit",
+        "Cross-device task correlation, cancellation and independently verified outcomes"
+      ],
+      "exclusions": [
+        "No wholesale NOCA fork or source/binary/container/dependency copy",
+        "No NOCA/OpenShell installation or VM provisioning under this plan",
+        "No second brain, identity plane or canonical memory store",
+        "No unrestricted shell, filesystem, browser or network access",
+        "No autonomous banking/payment/credential/OTP or destructive actions",
+        "No live service/port, production DB/key, deployment, cloud worker rollout or APK rollout"
+      ],
+      "status_gate": "READY for architecture planning only; implementation dependency-gated. No source/runtime implementation or device acceptance evidence yet."
     }
   ],
   "rules": {
