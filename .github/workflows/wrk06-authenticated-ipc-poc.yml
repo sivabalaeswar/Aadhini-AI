@@ -1,0 +1,37 @@
+name: WRK-06 Authenticated IPC POC Tests
+
+on:
+  push:
+    branches:
+      - security/wrk-06-authenticated-ipc-poc
+      - security/wrk06-ipc-request-target-hardening
+    paths:
+      - 'tools/wrk06-ipc-poc/**'
+      - '.github/workflows/wrk06-authenticated-ipc-poc.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tools/wrk06-ipc-poc/**'
+      - '.github/workflows/wrk06-authenticated-ipc-poc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tools/wrk06-ipc-poc/requirements-test.txt
+      - name: Install test dependency
+        run: python -m pip install -r tools/wrk06-ipc-poc/requirements-test.txt
+      - name: Run isolated IPC security tests
+        working-directory: tools/wrk06-ipc-poc
+        run: python -m unittest discover -s tests -v
