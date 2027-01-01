@@ -169,3 +169,23 @@ Do not move Excel COM or GUI automation into a non-interactive Windows Service. 
 **Windows runtime readiness: NOT READY.** The source is Python-portable in principle, but it is not contract-conformant or production-secure as-is. The next engineering task is a contract-first Core boundary and adapter implementation on an isolated branch, after fresh source provenance and WRK-06 storage/transport design are established.
 
 No production source, live database, WAL/SHM, secret, key, service, port, firewall, APK, personal file or physical device was changed. No service was started. No deployment or migration was performed.
+
+## 10. Fresh owner-supplied source identity confirmation (1 January 2027)
+
+After the static audit was committed, the owner executed the following read-only command directly in Termux on the Motorola Edge 60 Pro:
+
+```bash
+sha256sum "$HOME/aadhini_core/app/aadhini_engine_v3.py"
+```
+
+Returned path:
+`/data/data/com.termux/files/home/aadhini_core/app/aadhini_engine_v3.py`
+
+Returned SHA-256:
+`a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608`
+
+This exactly matches the SHA-256 recorded in the preserved source provenance for the inspected Core v3 snapshot. Therefore, as of the owner-supplied check on 1 January 2027, the live Termux source file content matches the preserved GitHub snapshot content.
+
+**Evidence class:** owner-supplied command output in the ChatGPT conversation; command is read-only. The model did not independently execute the command on the device. No source contents, DB/WAL/SHM, private memory, secrets, keys or logs were read or transferred.
+
+**Effect on disposition:** source identity/provenance freshness gate is now PASS for this file and this check. The Windows runtime readiness disposition remains **NOT READY** because authenticated transport, encrypted persistence/key custody, WRK-05 contract conformance and Windows host lifecycle remain unresolved/unproven. No runtime or deployment approval is implied.
