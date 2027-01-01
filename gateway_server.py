@@ -98,6 +98,8 @@ class Gateway:
         try:
             timeout = _TIMEOUT if deadline is None else min(_TIMEOUT, self._remaining(deadline))
             status, raw, headers = self.transport(method, url, body, timeout=timeout)
+            if deadline is not None and self.clock() >= deadline:
+                raise UpstreamFailure(504)
         except UpstreamFailure:
             raise
         except (TimeoutError, socket.timeout):
