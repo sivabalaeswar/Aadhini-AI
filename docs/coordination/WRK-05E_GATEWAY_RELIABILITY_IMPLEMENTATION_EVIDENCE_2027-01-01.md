@@ -1,0 +1,52 @@
+# WRK-05E Gateway Reliability Implementation Evidence
+
+**Date:** 1 January 2027  
+**Repository:** `sivabalaeswar/Aadhini-AI`  
+**Branch:** `feat/wrk05e-safe-retries-deadline`  
+**Pull request:** [#35 — WRK-05B + WRK-05E integrated candidate](https://github.com/sivabalaeswar/Aadhini-AI/pull/35)  
+**Source commit verified:** `fbb25dc8c1cc8a8801e07013045343bff2da81e9`
+
+## 1. Implemented scope
+
+The candidate branch contains the WRK-05B staged mode-isolation correction and the WRK-05E Core idempotency-retention + Gateway reliability work. The Gateway remains stateless; durable request identity and replay records remain Core-owned.
+
+Gateway changes in this follow-up:
+
+- Apply a 60-second upstream request deadline.
+- Bound automatic retries to a maximum of two retries after the initial attempt.
+- Enable retry only for canonical Core-owned `/v1` mutations whose request identity is durably recorded by the Core candidate: `POST /v1/chat`, `PUT /v1/mode/default`, `PUT /v1/conversations/{conversation_id}/mode`, and `POST /v1/session/reset`.
+- Reuse the exact serialized request body and the same `request_id` on every retry.
+- Retry only explicit connection refusal (HTTP-mapped 503), which establishes that the Core did not accept the request.
+- Treat socket timeout, reset and other ambiguous transport outcomes as 504 and do not automatically retry them. This avoids a second concurrent side effect while durable in-flight coalescing/recovery is not yet implemented.
+- Do not retry ordinary HTTP error responses, legacy `/chat`, or Bridge mutation routes.
+- Preserve redacted canonical error envelopes.
+
+## 2. Exact-head verification
+
+GitHub Actions run [#53145834983](https://github.com/sivabalaeswar/Aadhini-AI/actions/runs/53145834983) on source commit `fbb25dc8c1cc8a8801e07013045343bff2da81e9`:
+
+- Python compile: PASS.
+- Full unittest discovery: **53 tests, OK**.
+- Gateway unit and mocked integration suite: PASS.
+- Added coverage includes same-ID/body retry identity for chat, default-mode, conversation-mode and session-reset operations; initial + two retry ceiling; legacy route exclusion; no retry for HTTP error responses; no automatic retry for ambiguous timeout; and deadline-bounded backoff.
+
+This is exact-head hosted CI evidence for the isolated branch. It is not Tier 2 local HTTP/concurrency, Tier 3 crash/power-loss or physical-device evidence.
+
+## 3. Dependency and unresolved gates
+
+The candidate still does not establish:
+
+1. Authenticated principal binding in the Core idempotency namespace.
+2. Durable in-flight request claims, concurrent duplicate coalescing, or crash recovery while an operation is pending.
+3. Android Gateway client configuration with read timeout of at least 65 seconds; current inspected Aadhini-OS source has no verified Gateway HTTP client.
+4. Full Tier 2/3 WRK-05F verification, including concurrency and response-loss-after-commit cases.
+5. WRK-06 authenticated Android transport, Origin/Host validation, loopback TLS/certificate pinning and production key lifecycle.
+6. Integration with the live Termux Core/Bridge/Gateway, production DB migration or physical APK rollout.
+
+PR #33 remains a separate Gateway candidate based on an older source line. It must be reconciled with this branch before any merge; do not merge the overlapping PRs independently.
+
+## 4. Safety disposition
+
+All work was performed on isolated GitHub branches and disposable/mock test fixtures. No live Termux service, production database/WAL/SHM, key, secret, port, APK, physical device or production deployment was accessed or changed.
+
+**Disposition:** Gateway retry/deadline implementation is CI-verified at Tier 1 on this candidate. WRK-05E is not fully accepted; WRK-05B remains subject to independent review; WRK-05F Tier 2/3 and WRK-06 gates remain open. Keep PR #35 draft/open and do not merge or deploy.
