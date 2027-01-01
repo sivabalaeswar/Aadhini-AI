@@ -18,20 +18,34 @@ def _optional_string(payload, key):
     if not isinstance(value, str): raise ContractError("invalid_field", f"{key} must be a string.", 400)
     return value.strip() or None
 
-def validate_request(payload, raw_body=None):
+def extract_request_id(raw_body):
+    """Return only a safely extractable, valid supplied ID; never parse arbitrary malformed text."""
+    try:
+        payload = __import__("json").loads(raw_body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, AttributeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    value = payload.get("request_id")
+    if not isinstance(value, str) or not value or value != value.strip() or len(value) > 128:
+        return None
+    return value
+
+def validate_request(payload, raw_body=None, diagnostic_request_id=None):
     if raw_body is not None and len(raw_body) > MAX_BODY_BYTES:
-        raise ContractError("request_too_large", "Request body exceeds the allowed size.", 413)
+        raise ContractError("request_too_large", "Request body exceeds the allowed size.", 400)
     if not isinstance(payload, dict):
         raise ContractError("invalid_json_shape", "Request must be a JSON object.", 400)
     message = payload.get("message")
     if not isinstance(message, str) or not message.strip():
         raise ContractError("message_required", "A non-empty message is required.", 400)
     if len(message) > MAX_MESSAGE_CHARS:
-        raise ContractError("message_too_long", "Message exceeds the allowed length.", 413)
+        raise ContractError("message_too_long", "Message exceeds the allowed length.", 400)
     mode = payload.get("mode")
     if mode is not None and (not isinstance(mode, str) or mode not in SUPPORTED_MODES):
-        raise ContractError("unsupported_mode", "The requested mode is not supported.", 422)
-    out = {"request_id": _optional_string(payload,"request_id") or str(uuid4()),
+        raise ContractError("unsupported_mode", "The requested mode is not supported.", 400)
+    supplied_id = _optional_string(payload, "request_id")
+    out = {"request_id": supplied_id or diagnostic_request_id or str(uuid4()),
            "conversation_id": _optional_string(payload,"conversation_id") or str(uuid4()),
            "message": message.strip()}
     for key in ("mode","client","locale"):
@@ -41,7 +55,7 @@ def validate_request(payload, raw_body=None):
 
 def serialize_core_response(request, upstream):
     if not isinstance(upstream,dict) or not isinstance(upstream.get("reply"),str):
-        raise ContractError("upstream_invalid_response","The Core returned an invalid response.",502)
+        raise ContractError("upstream_invalid_response", "The Core returned an invalid response.", 500)
     status = upstream.get("action_status","response_only")
     if status not in VALID_STATUSES: status = "failed"
     if status == "succeeded" and upstream.get("executor_confirmed") is not True:
@@ -72,15 +86,26 @@ def bridge_action_status(response):
     if state == "executing": return "executing"
     return "response_only"
 
-def safe_error(code, http_status, request_id):
-    safe = {
-      400:("invalid_request","The request is invalid."),
-      413:("request_too_large","The request exceeds the allowed size."),
-      422:("unsupported_mode","The requested mode is not supported."),
-      502:("upstream_error","The Core returned an invalid response."),
-      503:("upstream_unavailable","The Core is temporarily unavailable."),
-      504:("upstream_timeout","The Core request timed out."),
-      500:("internal_error","The request could not be completed.")
+def safe_error(code, http_status, request_id, retryable=None):
+    """Build the stable WRK-05E error envelope without reflecting untrusted details."""
+    mapping = {
+        400: ("invalid_request", "The request is invalid.", False),
+        401: ("authentication_failed", "Authentication failed.", False),
+        403: ("permission_denied", "Permission denied.", False),
+        404: ("resource_not_found", "The requested resource was not found.", False),
+        409: ("idempotency_conflict", "The request ID conflicts with a previous request.", False),
+        429: ("rate_limited", "Too many requests. Try again later.", False),
+        500: ("internal_error", "The request could not be completed.", False),
+        503: ("core_unavailable", "Aadhini Core is temporarily unavailable.", True),
+        504: ("upstream_timeout", "The request deadline was exceeded.", False),
     }
-    safe_code, message = safe.get(http_status,safe[500])
-    return {"request_id":request_id,"status":"failed","error":{"code":safe_code,"message":message}}
+    safe_code, message, default_retryable = mapping.get(http_status, mapping[500])
+    return {
+        "ok": False,
+        "request_id": request_id or str(uuid4()),
+        "error": {
+            "code": safe_code,
+            "message": message,
+            "retryable": default_retryable if retryable is None else bool(retryable),
+        },
+    }
