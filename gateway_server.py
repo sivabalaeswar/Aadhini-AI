@@ -5,7 +5,9 @@ It forwards chat to Aadhini Core v3 and keeps Bridge endpoints separate.
 """
 import json
 import os
+import socket
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -41,18 +43,28 @@ def _json_bytes(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
-def _transport(method, url, body=None):
+def _transport(method, url, body=None, timeout=None):
     headers = {"Accept": "application/json"}
     if body is not None:
         headers["Content-Type"] = "application/json; charset=utf-8"
     request = urllib.request.Request(url, data=body, headers=headers, method=method)
+    budget = _TIMEOUT if timeout is None else max(0.001, float(timeout))
     try:
-        with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:
+        with urllib.request.urlopen(request, timeout=budget) as response:
             return response.status, response.read(MAX_BODY_BYTES + 1), dict(response.headers)
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read(MAX_BODY_BYTES + 1), dict(exc.headers or {})
-    except (urllib.error.URLError, TimeoutError, OSError):
+    except urllib.error.URLError as exc:
+        reason = exc.reason
+        if isinstance(reason, (TimeoutError, socket.timeout)):
+            raise UpstreamFailure(504)
+        if isinstance(reason, (ConnectionRefusedError, OSError)):
+            raise UpstreamFailure(503)
+        raise UpstreamFailure(503)
+    except (TimeoutError, socket.timeout):
         raise UpstreamFailure(504)
+    except (ConnectionRefusedError, OSError):
+        raise UpstreamFailure(503)
 
 
 def _decode_json(raw):
@@ -64,21 +76,57 @@ def _decode_json(raw):
 
 class Gateway:
     """Injectable dispatcher; tests mock transport without binding a socket."""
-    def __init__(self, transport=_transport, core_url=CORE_URL, bridge_url=BRIDGE_URL):
+    def __init__(
+        self,
+        transport=_transport,
+        core_url=CORE_URL,
+        bridge_url=BRIDGE_URL,
+        deadline_seconds=60.0,
+        max_retry_attempts=2,
+        retry_backoff_seconds=0.1,
+        clock=time.monotonic,
+        sleeper=time.sleep,
+    ):
         self.transport = transport
         self.core_url = core_url.rstrip("/")
         self.bridge_url = bridge_url.rstrip("/")
+        self.deadline_seconds = float(deadline_seconds)
+        self.max_retry_attempts = min(2, max(0, int(max_retry_attempts)))
+        self.retry_backoff_seconds = max(0.0, float(retry_backoff_seconds))
+        self.clock = clock
+        self.sleeper = sleeper
 
-    def _upstream(self, method, url, body=None):
-        try:
-            status, raw, headers = self.transport(method, url, body)
-        except UpstreamFailure:
-            raise
-        except (OSError, TimeoutError):
-            raise UpstreamFailure(504)
-        if len(raw) > MAX_BODY_BYTES:
-            raise ContractError("upstream_invalid_response", "The upstream response is too large.", 502)
-        return status, raw, headers
+    def _upstream(self, method, url, body=None, *, retry_safe=False, deadline=None):
+        request_deadline = self.clock() + self.deadline_seconds if deadline is None else deadline
+        retries = self.max_retry_attempts if retry_safe else 0
+        for attempt in range(retries + 1):
+            remaining = request_deadline - self.clock()
+            if remaining <= 0:
+                raise UpstreamFailure(504)
+            failure = None
+            try:
+                timeout = min(_TIMEOUT, remaining)
+                status, raw, headers = self.transport(method, url, body, timeout=timeout)
+                if self.clock() >= request_deadline:
+                    raise UpstreamFailure(504)
+                if len(raw) > MAX_BODY_BYTES:
+                    raise ContractError("upstream_invalid_response", "The upstream response is too large.", 502)
+                return status, raw, headers
+            except UpstreamFailure as exc:
+                failure = exc
+            except (TimeoutError, socket.timeout):
+                failure = UpstreamFailure(504)
+            except (ConnectionRefusedError, OSError):
+                failure = UpstreamFailure(503)
+
+            if attempt >= retries:
+                raise failure
+            remaining = request_deadline - self.clock()
+            delay = min(self.retry_backoff_seconds * (attempt + 1), remaining)
+            if delay <= 0 or delay >= remaining:
+                raise UpstreamFailure(504)
+            self.sleeper(delay)
+        raise UpstreamFailure(504)
 
     @staticmethod
     def _parse_json_object(raw_body):
@@ -136,7 +184,7 @@ class Gateway:
                 req = validate_default_mode_request(payload, raw_body=raw_body)
                 request_id = req["request_id"]
                 status, raw, _ = self._upstream(
-                    "PUT", self.core_url + "/v1/mode/default", _json_bytes(req)
+                    "PUT", self.core_url + "/v1/mode/default", _json_bytes(req), retry_safe=True
                 )
                 if status < 200 or status >= 300:
                     return self._upstream_error(status, raw, request_id)
@@ -164,7 +212,7 @@ class Gateway:
                     request_id = payload["request_id"].strip()
                 req = validate_conversation_mode_request(cid, payload, raw_body=raw_body)
                 request_id = req["request_id"]
-                status, raw, _ = self._upstream("PUT", target, _json_bytes(req))
+                status, raw, _ = self._upstream("PUT", target, _json_bytes(req), retry_safe=True)
                 if status < 200 or status >= 300:
                     return self._upstream_error(status, raw, request_id)
                 upstream = _decode_json(raw)
@@ -182,7 +230,7 @@ class Gateway:
                 req = validate_session_reset_request(payload, raw_body=raw_body)
                 request_id = req["request_id"]
                 status, raw, _ = self._upstream(
-                    "POST", self.core_url + "/v1/session/reset", _json_bytes(req)
+                    "POST", self.core_url + "/v1/session/reset", _json_bytes(req), retry_safe=True
                 )
                 if status < 200 or status >= 300:
                     return self._upstream_error(status, raw, request_id)
@@ -214,7 +262,7 @@ class Gateway:
                 request = validate_request(payload, raw_body=raw_body)
                 request_id = request["request_id"]
                 status, raw, _ = self._upstream(
-                    "POST", self.core_url + "/v1/chat", _json_bytes(request)
+                    "POST", self.core_url + "/v1/chat", _json_bytes(request), retry_safe=True
                 )
                 if status < 200 or status >= 300:
                     return self._upstream_error(status, raw, request_id)
