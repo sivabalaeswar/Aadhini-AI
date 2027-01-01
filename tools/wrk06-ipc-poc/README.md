@@ -55,6 +55,7 @@ Tests use generated ephemeral test-only P-256 key pairs and a temporary disposab
 ## Security limitations and remaining gates
 
 - Not wired into Core or Gateway. Live Core handlers still need to invoke this verifier before every protected read/mutation; the existing Gateway path must forward the authentication envelope and enforce the transport boundary. No production route is protected by this POC alone.
+- OPTIONS preflight helper enforces a narrow allowlist of canonical Aadhini IPC request headers; arbitrary browser-requested headers and malformed header lists are rejected in the isolated POC. Response-header emission and live Gateway wiring remain outside this proof.
 - No Android client implementation. No actual Android Keystore signing call, pairing UI, pinned certificate or Aadhini/NiRa integration is included.
 - No TLS/certificate pinning. Loopback HTTP is only a local/offline test assumption; signatures do not provide response confidentiality/integrity. Never treat this as a production transport.
 - No production key custody. SQLite is deliberately disposable plaintext here; client public-key registry, pairing state and replay ledger must be placed behind the approved encrypted storage/key-custody design.
