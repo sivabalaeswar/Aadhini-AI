@@ -213,3 +213,17 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 - Remaining blockers: CSP `unsafe-inline`, no npm lockfile/deterministic install, missing iframe/hostile navigation/subresource/Origin-Host tests, no physical Motorola visual/bridge verification, no real Gateway request or measured production Origin, no TLS/pinning or authenticated client.
 - Independent review report: `docs/coordination/WRK-06_WEBVIEW_ASSETLOADER_INDEPENDENT_REVIEW_2026-12-31.md`.
 - Disposition: PR #4 remains OPEN/DRAFT; WebView hardening NOT ACCEPTED; authenticated IPC integration BLOCKED; production security sign-off NOT GRANTED. No live service/port/DB/key/secret/device/APK operation performed.
+
+
+## 1 January 2027 — WebView resource-isolation physical verification refresh
+
+Aadhini-OS PR #4 current head is `73018d8a443d8ed78c52c2463ee539d453c1615b`. New owner-supplied local evidence is committed under `docs/coordination/evidence/wrk06-acceptance-f03d909-20270101/`:
+- `npm ci` installed 73 packages; local CSS/JS asset build PASS.
+- `:app:assembleDebug` and `:app:assembleDebugAndroidTest` PASS.
+- `:app:connectedDebugAndroidTest` PASS on Motorola Edge 60 Pro / Android 17 / API 37: 2 tests, 0 failures, 0 errors, 0 skipped.
+- Debug-only `.wrk06test` applicationIdSuffix used; production `com.aadhini.os` package remained installed and unchanged.
+- Instrumentation tests cover appassets origin, local assets, CSP remote-fetch denial, untrusted subresources, lookalike host, non-default port, unapproved path, hostile navigation and cross-origin iframe denial.
+
+GitHub compare confirms the current PR head is five commits ahead of the tested local snapshot; those commits changed workflow/documentation/evidence only, not the app source or instrumentation test files. Thus the physical-device evidence applies to the current app/test source. This is not full UI parity or production security acceptance.
+
+The latest exact-head hosted Actions run `53101862480` built the debug APK successfully but could not execute emulator instrumentation because the hosted emulator did not appear and boot timed out. The failed job retry is still in progress. CSP still allows `unsafe-inline` for one inline script and 89 event handlers; strict CSP refactor and interaction parity remain pending. No Gateway client, pairing, TLS/pinning or Core/Gateway integration is present. Production security sign-off remains NOT GRANTED.
