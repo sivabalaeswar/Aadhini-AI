@@ -82,7 +82,7 @@ Preserve histories. Never merge or delete projects merely because names overlap.
 #### WRK-05D — Core-owned tasks/schedules/approvals (31-Dec source checkpoint)
 - Design contract remains complete; owner-supplied Core v3 and Bridge v02 source identity and scoped logic/handler review have been recorded in Issue #8 and `WRK-05D_ISOLATED_IMPLEMENTATION_READINESS_2026-12-31.md`.
 - Core v3 excerpts show no task/schedule/approval routes or tables; Bridge task/scheduler/approval files use three separate legacy SQLite stores and do not meet Core authority, actor binding, atomic consumption or idempotency requirements.
-- **Implementation readiness BLOCKED:** Owner's read-only Git identity command confirms `$HOME/aadhini_core` is not a Git repository/worktree (all rev-parse/status calls fail); source SHA remains `a14e767f…b222608`. No existing authoritative repository mapping is established. WRK-06 authenticated transport/actor and protected persistence gates remain open; production security sign-off is not granted.
+- **Source identity refreshed PASS; implementation readiness remains BLOCKED:** On 1-Jan-2027, the owner re-ran `sha256sum "$HOME/aadhini_core/app/aadhini_engine_v3.py"`; the live file returned `a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608`, exactly matching the preserved GitHub snapshot. This confirms file-content identity, but does not create a Git worktree or establish a source branch/commit identity for the live directory. No existing authoritative worktree mapping is established. WRK-06 authenticated transport/actor and protected persistence gates remain open; production security sign-off is not granted.
 - No code, DB, service, port, key, migration, test or device operation was performed. Next step: read-only Git worktree identity check for the Core directory, then isolated source baseline/worktree and disposable Tier-1 test harness only after the source/security gates.
 - Canonical evidence: `WRK-05_CANONICAL_CONTRACT_BASELINE_v1.0.md`, `WRK-05A_FINAL_API_CONTRACT_RECONCILIATION_v1.0.md` through `WRK-05F_FINAL_INTEGRATION_VERIFICATION_PLAN_v1.0.md`, `WRK-05_SOURCE_VS_CONTRACT_GAP_AUDIT_2026-12-29.md`, `WRK-05_SOURCE_CONFORMANCE_AND_FINAL_GATE_2026-12-29.md`.
 
@@ -209,3 +209,17 @@ Known limitations: legacy inline scripts, event handlers and dynamic style attri
 
 
 **Final source checkpoint refresh:** Aadhini-OS PR #4 head `80f01e3868f11a8fe0b18b915c732b0a4f391d68` includes the WebView third-party notices and latest resource isolation report. PR remains OPEN/DRAFT against `develop`; workflow run and combined status queries remain empty. No CI or physical-device verification is claimed.
+
+
+## 1-Jan-2027 — Fresh Core v3 source hash confirmation
+
+Owner supplied a read-only Termux command result for the current Motorola Edge 60 Pro source file:
+
+```text
+sha256sum "$HOME/aadhini_core/app/aadhini_engine_v3.py"
+a14e767fb68f5d23c182142ffb60506a7c92cb5e132de5df0e2eff214b222608  /data/data/com.termux/files/home/aadhini_core/app/aadhini_engine_v3.py
+```
+
+The returned SHA-256 exactly matches the owner-confirmed preserved source snapshot. **Core v3 file-content identity gate: PASS.** This is owner-supplied evidence, not a command independently executed by the coordinator.
+
+This does not resolve the separate Git worktree/branch/commit identity blocker: `$HOME/aadhini_core` was previously confirmed not to be a Git worktree. WRK-06 production transport and protected-persistence gates remain open. No source, DB/WAL/SHM, secret, key, service, port, APK or device state was changed.
