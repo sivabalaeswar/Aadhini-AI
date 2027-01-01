@@ -120,8 +120,10 @@ class Gateway:
                 failure = exc
             except (TimeoutError, socket.timeout):
                 failure = UpstreamFailure(504)
-            except (ConnectionRefusedError, OSError):
+            except ConnectionRefusedError:
                 failure = UpstreamFailure(503)
+            except OSError:
+                failure = UpstreamFailure(504)
 
             # Only connection refusal proves that the request was not
             # accepted. A timeout/reset can happen after Core committed; until
