@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - engineering/aadhini-gateway-v1
+      - fix/wrk-05b-staged-intimacy-migration
   workflow_dispatch:
 
 permissions:
