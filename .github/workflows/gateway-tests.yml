@@ -10,6 +10,7 @@ on:
     branches:
       - engineering/aadhini-gateway-v1
       - fix/wrk-05b-staged-intimacy-migration
+      - feat/wrk05e-core-idempotency-retention
   workflow_dispatch:
 
 permissions:
