@@ -245,3 +245,8 @@ The same branch now HTML-escapes user-controlled task and chat text before inser
 ### Gateway/Core integration source boundary (1 January 2027)
 
 Read-only review of Gateway candidate code at Aadhini-AI PR #35 source commit `07f6e41022a1ddf7bab87153b27a21e28e8acde7` confirms its current HTTP Handler does not validate request Host/Origin, has no OPTIONS handler, does not pass authenticated client envelope headers to Core, and uses HTTP for loopback upstreams. The isolated IPC verifier helper is separate and not wired to either Gateway or Core. Do not insert the verifier into Gateway as a replacement for Core-owned authorization. A real Core verifier/pairing store integration and encrypted replay persistence are required before a transport PR can be considered end-to-end.
+
+
+### Android manifest/WebView baseline spot-check (1 January 2027)
+
+Read-only source checks at Aadhini-OS PR #12 head `83203c009d88125780af20b56efbabc4f3d61fdd` confirm: Android manifest sets `allowBackup=false` and `usesCleartextTraffic=false`; WebView disables file access, content access and mixed content; remote WebView resources are rejected unless served by the exact appassets origin; the message bridge checks exact `APP_ORIGIN` and main-frame status; no explicit WebView debugging enablement call exists; shipped UI JS contains no `localStorage`/IndexedDB access or literal OpenAI/Gemini provider-key strings. This is source evidence only, not dynamic penetration testing or full data-flow assurance. WebView DOM storage remains enabled but is not currently used by this JS source.
