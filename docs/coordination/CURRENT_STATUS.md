@@ -271,3 +271,14 @@ Aadhini-OS PR #12 remains OPEN + DRAFT + unmerged on branch `security/wrk06-stri
 - Owner physical-device instrumentation and visual regression remain NOT RUN. The CI packaging change does not substitute for device evidence; WRK-06 remains IN_PROGRESS and production security sign-off remains NOT GRANTED.
 
 No merge, production APK rollout, live service/port change, production DB/key access or deployment was performed.
+
+
+### App-module-only package build follow-up (2-Jan-2027)
+
+The first emulator-free workflow command used root aggregate `assembleDebug assembleDebugAndroidTest`. The build step was still in progress on runs #167/#168/#170. Workflow commit `f485206e0c566f8db14c6b70569439e77bcc9116` now scopes packaging to:
+
+```sh
+gradle --no-daemon --max-workers=1 :app:assembleDebug :app:assembleDebugAndroidTest
+```
+
+This limits packaging to the app under review and serializes Gradle workers. Exact-head push run #173 and pull-request run #174 were IN_PROGRESS at this checkpoint. The test APK build/artifact upload is still pending; no physical-device instrumentation has run. PR #12 head subsequently advanced with evidence-doc commit `0b0ffc06b0990e94e22e6215cdf02f43cd5e18b2`; refresh its PR workflow status before claiming any CI outcome.
