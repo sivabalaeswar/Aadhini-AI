@@ -1,6 +1,6 @@
 # Aadhini Organizer — Master Project State & New-Chat Handoff
 
-**Snapshot:** 30 December 2026 (Asia/Kolkata)
+**Snapshot:** 2 January 2027 (Asia/Kolkata)
 **Coordinator:** Aadhini Organizer (ChatGPT)
 **Canonical index:** `docs/coordination/WRK_REGISTRY_v0.1.json`
 **Strict rule:** After every completed job/WRK, reread this handoff, the registry and applicable design/security rules; compare acceptance criteria; update the same checkpoint before moving on. Do this even when the owner does not remind you.
@@ -257,3 +257,17 @@ Created `docs/coordination/WRK-09_NOCA_CROSS_DEVICE_AGENT_ORCHESTRATION_PLAN_v1.
 WRK-09 is registered READY for architecture planning only in `WRK_REGISTRY_v0.1.json`, commit `810bca7115c2e6b02c6a9a24a2edb4e264c24fe6`. Implementation is dependency-gated behind WRK-06 security integration, WRK-05 Core authority, WRK-07 Android action prerequisites and a laptop environment/threat-model audit. First future implementation slice is laptop-only read-only observation in an isolated branch; reversible actions and cross-device handoff follow only after evidence gates pass.
 
 No NOCA/OpenShell source, binary, container image or dependency was copied/installed. No VM was provisioned, and no phone/laptop/cloud runtime, service, port, database, key, APK or deployment was changed. This is an architecture decision and planning checkpoint, not implementation or acceptance evidence. Existing WRK-06 work remains the immediate priority; production security sign-off remains NOT GRANTED.
+
+
+## 2-Jan-2027 — PR #12 physical-device testing transition
+
+Aadhini-OS PR #12 remains OPEN + DRAFT + unmerged on branch `security/wrk06-strict-csp-event-delegation`. Current branch head at this checkpoint: `6a5257833d38fe6dc16ea1f074dac7c6abd163cd` (workflow change commit `7faaaf2630585674c4d546db57d954b5427e0a4e`, followed by the physical-device test guide commit).
+
+- Exact-head runs #163/#164 on `0352e11f9177d355335cf2e4d972b3df2a774c8c`: strict-CSP verifier and debug APK build PASS; hosted emulator ADB became unresponsive and Gradle reported `Unknown API Level` / `No compatible devices connected`.
+- Runs #165/#166 on `1263fef338a42ae06e589d46b9b89eafc58e33f2`: app-module-only instrumentation removed cross-module test fan-out, but the hosted AVD still could not install the APK. Exact runner error: `cmd: Can't find service: package`. Source verifier + debug APK build + artifact upload PASS; instrumentation assertions did not execute. This is an emulator system-service failure, not a test assertion failure.
+- New workflow commit `7faaaf2630585674c4d546db57d954b5427e0a4e` removes the hosted emulator stage. CI now runs source/CSP verification, builds `assembleDebug` and `assembleDebugAndroidTest`, and publishes both `app-debug.apk` and `app-debug-androidTest.apk` as `aadhini-os-wrk06-device-test`.
+- Owner-facing guide added: `docs/coordination/WRK-06_PHYSICAL_DEVICE_TEST_GUIDE_2027-01-02.md`. On the physical Motorola Edge 60 Pro, connect ADB from an authorized host and run `gradle --no-daemon --max-workers=1 :app:connectedDebugAndroidTest` from this isolated branch. This runs the actual WebView instrumentation suite on the phone; manual app smoke checks are separate evidence.
+- Runs #167/#168 for workflow commit `7faaaf2630585674c4d546db57d954b5427e0a4e` and follow-up PR run #170 for head `6a5257833d38fe6dc16ea1f074dac7c6abd163cd` were IN_PROGRESS at checkpoint. Source verifier passed; app + instrumentation APK assembly was still in progress. Do not claim build/artifact PASS until those exact-head runs complete.
+- Owner physical-device instrumentation and visual regression remain NOT RUN. The CI packaging change does not substitute for device evidence; WRK-06 remains IN_PROGRESS and production security sign-off remains NOT GRANTED.
+
+No merge, production APK rollout, live service/port change, production DB/key access or deployment was performed.
