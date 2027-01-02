@@ -282,3 +282,12 @@ gradle --no-daemon --max-workers=1 :app:assembleDebug :app:assembleDebugAndroidT
 ```
 
 This limits packaging to the app under review and serializes Gradle workers. Exact-head push run #173 and pull-request run #174 were IN_PROGRESS at this checkpoint. The test APK build/artifact upload is still pending; no physical-device instrumentation has run. PR #12 head subsequently advanced with evidence-doc commit `0b0ffc06b0990e94e22e6215cdf02f43cd5e18b2`; refresh its PR workflow status before claiming any CI outcome.
+
+
+### Final CI/device execution split (2-Jan-2027)
+
+The cloud `assembleDebugAndroidTest` packaging path remained slow/in-progress; it is not needed for physical-device instrumentation because `:app:connectedDebugAndroidTest` builds the instrumentation APK as part of execution on the connected ADB host. Final workflow commit `090303ea296db0102c6fa7fb8cb4a3ff2b73bffa` therefore keeps hosted CI to `gradle --no-daemon --max-workers=1 :app:assembleDebug` and publishes only the app debug APK as `aadhini-os-wrk06-device-build`.
+
+The owner test guide was corrected in `0a00a83cb358c53071ebfce24b44288e3f34725e`; PR/evidence description refresh is `654e5f8e613e677a2baad8f754b4a2213701aae7`. On the physical Motorola Edge 60 Pro, use an authorized ADB host and run `gradle --no-daemon --max-workers=1 :app:connectedDebugAndroidTest` from the isolated PR branch. This generates and installs the test APK locally and runs all three instrumentation methods on the phone.
+
+Latest PR head `654e5f8e613e677a2baad8f754b4a2213701aae7` Actions push run #181 and pull-request run #182 were IN_PROGRESS at checkpoint. Source/CSP verification result and final app APK build result are pending in these runs. Owner physical-device instrumentation and visual regression remain NOT RUN. PR #12 remains OPEN/DRAFT/unmerged. WRK-06 remains IN_PROGRESS; production security sign-off NOT GRANTED.
